@@ -1,10 +1,5 @@
 # Zmiany w grze
 
-## 115 · Start bez darmowych punktów
-
-- **Nowa postać nie dostaje już 5 wolnych punktów cech.** Zaczynasz z piątką w każdej cesze. Możesz obniżyć jedną, żeby podnieść inną, a kolejne punkty zdobywasz awansami.
-- Zapisane postacie zostają bez zmian.
-
 ## 114 · Jedna wspólna mapa
 
 - **Skłot, Psia Dziura i stawy są na tej samej mapie co Zajezdnia.** Koniec z przenoszeniem przez drogowskaz: idziesz drogą pod wiadukt na zachód albo ścieżką za Bractwem Rzęsy na południe.
@@ -15,6 +10,7 @@
 - **Widok 3D startuje szybciej i nie zacina się przy zmianie okolicy.** Świat buduje się kawałkami wokół gracza. Nasypy i wąwozy mają wreszcie wysokość, a woda w stawie nie świeci już na biało.
 - **Znaczniki zadań prowadzą prosto do celu,** a nie do drogowskazu.
 - **Minimapa pokazuje okolicę gracza.** Wcześniej po wyjściu z Zajezdni gracz z niej znikał.
+- **Nowa postać nie dostaje już 5 wolnych punktów cech.** Zaczynasz z piątką w każdej cesze. Możesz obniżyć jedną, żeby podnieść inną, a kolejne punkty zdobywasz awansami. Zapisane postacie zostają bez zmian.
 - **Stare zapisy działają.** Przy pierwszym wczytaniu gra robi kopię i przenosi postęp na nową mapę.
 - Do gry online wszyscy potrzebują wersji 114. Starsze wersje jej nie widzą, bo mają inną mapę.
 

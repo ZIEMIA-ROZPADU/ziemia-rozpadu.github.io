@@ -23096,11 +23096,11 @@ function ropUI(){
 const DIFF_DEF={base:5,free:0,hp0:0,xp:1,ehp:1,edmg:1,heal:1,loot:1};
 const DIFF=Object.assign({},DIFF_DEF);
 try{const o=JSON.parse(localStorage.getItem('zr-diff')||'{}');if(o.pool!=null&&o.free==null){o.free=Math.max(0,o.pool-25)}delete o.pool;
-  if(!(o.v>=115)&&o.free===5)delete o.free;   // 5 było dawną wartością domyślną, a nie wyborem gracza
+  if(!(o.v>=114)&&o.free===5)delete o.free;   // 5 było dawną wartością domyślną, a nie wyborem gracza
   delete o.v;Object.assign(DIFF,o)}catch(e){}
 function diffPool(){POOL=DIFF.base*5+DIFF.free;for(const k in cre)cre[k]=DIFF.base;try{if(state.mode==='title'&&$('#crows'))renderCreate()}catch(e){}}
 diffPool();
-const diffSave=()=>{try{localStorage.setItem('zr-diff',JSON.stringify(Object.assign({v:115},DIFF)))}catch(e){}};
+const diffSave=()=>{try{localStorage.setItem('zr-diff',JSON.stringify(Object.assign({v:114},DIFF)))}catch(e){}};
 const DLOG={list:[],cur:null,start:Date.now()};
 try{DLOG.list=JSON.parse(localStorage.getItem('zr-difflog')||'[]')}catch(e){}
 const dlogSave=()=>{try{localStorage.setItem('zr-difflog',JSON.stringify(DLOG.list.slice(-80)))}catch(e){}};
