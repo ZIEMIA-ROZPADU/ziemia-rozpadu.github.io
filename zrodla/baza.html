@@ -13768,9 +13768,9 @@ const F3_STAGES=[cl=>{const sc=cl.g;
    for(const[mat,L]of groups){const mm=new THREE.Mesh(mergeG(L),mat);mm.geometry.userData.own=1;mm.castShadow=true;mm.receiveShadow=true;sc.add(mm)}}
   // drzewa — 3 warianty scalone
   const bark=matC('#3a2b21',{roughness:1});const tv=f3Once('drzewa',()=>[0,1,2].map(v=>deadTreeGeo(v)));
-  for(let v=0;v<3;v++){const L=trees.filter(t=>t.p.seed%3===v);if(!L.length)continue;const im=new THREE.InstancedMesh(tv[v],bark,L.length);im.castShadow=true;L.forEach((t,k)=>{const m=M4(t.x,0,t.y,0,(t.p.seed%628)/100,0,1,.9+(t.p.seed%40)/100,1);im.setMatrixAt(k,m);F3.treeInst[idx(t.x,t.y)]={im,k,m}});sc.add(im)}
+  for(let v=0;v<3;v++){const L=trees.filter(t=>t.p.seed%3===v);if(!L.length)continue;const im=new THREE.InstancedMesh(tv[v],bark,L.length);im.castShadow=true;L.forEach((t,k)=>{const m=M4(t.x,hTile(t.x,t.y),t.y,0,(t.p.seed%628)/100,0,1,.9+(t.p.seed%40)/100,1);im.setMatrixAt(k,m);F3.treeInst[idx(t.x,t.y)]={im,k,m}});sc.add(im)}
   if(rocks.length)f3Rocks(sc,rocks);
-  if(reeds.length){const bl=new THREE.PlaneGeometry(.035,1);bl.translate(0,.5,0);const cnt=reeds.length*10,im=new THREE.InstancedMesh(bl,new THREE.MeshStandardMaterial({color:0x6a6a34,side:THREE.DoubleSide,roughness:.9}),cnt);let k=0;for(const t of reeds){const Rr=mulberry32(t.p.seed);for(let i=0;i<10;i++)im.setMatrixAt(k++,M4(t.x+(Rr()-.5)*.8,0,t.y+(Rr()-.5)*.8,(Rr()-.5)*.25,Rr()*3,(Rr()-.5)*.25,1,.7+Rr()*.9,1))}im.castShadow=true;sc.add(im)}
+  if(reeds.length){const bl=new THREE.PlaneGeometry(.035,1);bl.translate(0,.5,0);const cnt=reeds.length*10,im=new THREE.InstancedMesh(bl,new THREE.MeshStandardMaterial({color:0x6a6a34,side:THREE.DoubleSide,roughness:.9}),cnt);let k=0;for(const t of reeds){const Rr=mulberry32(t.p.seed);for(let i=0;i<10;i++)im.setMatrixAt(k++,M4(t.x+(Rr()-.5)*.8,hTile(t.x,t.y),t.y+(Rr()-.5)*.8,(Rr()-.5)*.25,Rr()*3,(Rr()-.5)*.25,1,.7+Rr()*.9,1))}im.castShadow=true;sc.add(im)}
   },cl=>{f3Details(cl.g);try{f3Terrain(cl.g,cl)}catch(e){console.warn('teren',e)}
   },cl=>{try{archBuild(cl.g)}catch(e){console.warn('architektura',e)}}];
 /* jeden etap budowy kawałka: wspólne listy sceny są na ten czas podmienione na listy kawałka */
@@ -15709,7 +15709,9 @@ function beetleModel(a){
 }
 /* ================= TEREN 3D: urwiska Czarciego Jaru i stoki Łysicy (siatka wysokości) ================= */
 function hMesh(fx,fy){
-  const tx=Math.round(fx),ty=Math.round(fy);if(!inb(tx,ty))return 0;
+  // brzeg urwiska faluje, zamiast iść po kratce
+  const kx=(Math.sin(fy*2.3+fx*.7)*.6+Math.sin(fy*5.1-fx*1.3)*.4)*.2,ky=(Math.sin(fx*2.1-fy*.9)*.6+Math.sin(fx*4.7+fy*1.1)*.4)*.2;
+  const tx=Math.round(fx+kx),ty=Math.round(fy+ky);if(!inb(tx,ty))return 0;
   if(!isCliff(tx,ty))return hWalk(fx,fy);
   const x0=Math.floor(fx),y0=Math.floor(fy),ax=fx-x0,ay=fy-y0,own=ELEV[idx(tx,ty)];
   const v=(x,y)=>isCliff(x,y)?ELEV[idx(x,y)]:own;

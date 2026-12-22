@@ -69,7 +69,7 @@ function g2Skyline(Lx,Rx,Ty,By){if(!g2Surf()||state.mode==='title')return;if(!G2
 
 /* ---- urwiska ---- */
 function g2CliffImg(w,x,y,dark){
-  const is=(a,b)=>inb(a,b)?!!(walls[idx(a,b)]&&walls[idx(a,b)].t===w.t):true,h0=w.t==='rock'?WH-6:Math.min(58,w.h),h=clamp(Math.round((h0+(fnoise(x/4.2,y/4.2,641)-.5)*22)/5)*5,24,62);
+  const is=(a,b)=>inb(a,b)?!!(walls[idx(a,b)]&&walls[idx(a,b)].t===w.t&&(w.nh==null||walls[idx(a,b)].nh==null||walls[idx(a,b)].nh>=w.nh-8)):true,h0=w.t==='rock'?WH-6:Math.min(58,w.h),h=w.nh!=null?clamp(Math.round(w.nh/16)*16,32,112):clamp(Math.round((h0+(fnoise(x/4.2,y/4.2,641)-.5)*22)/5)*5,24,62);
   const fl=(is(x,y+1)?0:1)|(is(x+1,y)?0:2)|(is(x-1,y)?0:4)|(is(x,y-1)?0:8),v=tileHash(x+9,y+3)&3,moss=w.t==='rock'?0:clamp(Math.floor(fnoise(x/5,y/5,642)*4),0,3),tn=clamp(Math.floor(fnoise(x/6,y/6,643)*4),0,3),key=[w.t[0],h,fl,v,moss,tn,dark?1:0].join();let c=G2.cl.get(key);if(c)return c;
   if(dark){const b=g2CliffImg(w,x,y,false);c=document.createElement('canvas');c.width=b.width;c.height=b.height;const g=c.getContext('2d');g.drawImage(b,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(9,8,9,${G2F})`;g.fillRect(0,0,c.width,c.height);c._h=h;G2.cl.set(key,c);return c}
   const S=2;c=document.createElement('canvas');c.width=(TW+10)*S;c.height=(TH+h+18)*S;c._h=h;const g=c.getContext('2d');g.scale(S,S);const cx=TW/2+5,cy=h+10+TH/2,R=mulberry32(v*77+h*3+moss*11+5),rk=w.t==='rock';

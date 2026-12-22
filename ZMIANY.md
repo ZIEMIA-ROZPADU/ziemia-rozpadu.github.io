@@ -8,6 +8,9 @@
 - **Wysypisko Smolarza leży dalej od Zajezdni.** Dzieli je teraz szerokie, osmolone pole z tablicą ostrzegawczą.
 - **Nowe okolice między starymi:** cmentarz autobusów, ogródki działkowe „Kalina”, zagajnik pod masztem, stary poligon, hałda, łąki z polem namiotowym nad stawem i cyrkowa polana w lesie. W każdej jest coś do znalezienia.
 - Wąwozy, drogi, tory i gazociąg są dłuższe, ale prowadzą tam, gdzie zawsze. Wszystkie zadania i przystanki zostają na swoich miejscach.
+- **Skały mają naturalne kształty.** Czarci Jar, kanion Psiej Dziury, nasyp wiaduktu, kopalnia i podnóże Łysicy nie są już prostokątami od linijki. Mają poszarpane brzegi, zatoczki, grzbiety różnej wysokości i głazy u stóp, w widoku z góry i w 3D.
+- Sadzawki mają zatoczki i miękki, nierówny brzeg zamiast prostych boków.
+- W trybie 3D drzewa w wąwozie nie wiszą już w powietrzu.
 - Przy włazie do Kolektora leży torba z amunicją i opatrunkami.
 
 **Bossowie**

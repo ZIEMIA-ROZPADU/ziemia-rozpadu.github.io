@@ -14,8 +14,8 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=D)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 U = f'http://127.0.0.1:{srv.server_port}/'; err = []
 MAPA = r'''(()=>{const o=[],at=d=>{const a=actors.find(a=>a.dlg===d);return a||{x:NaN,y:NaN}},zy=at('zyga'),wo=at('stWojt');
-  // dawna mapa jest tylko rozsunięta: każdy mur z planu stoi dokładnie tam, gdzie wskazuje mp()
-  let h=5381;for(let y=0;y<128;y++)for(let x=0;x<94;x++){if(y>14&&y<33&&x<5)continue;const z=mp(x,y),w=walls[idx(z.x,z.y)];h=(h*33^(w?w.h+w.t.length:0))>>>0}if(h!==2410996240)o.push('zmienił się układ miejsc z planu '+h);
+  // dawna mapa jest tylko rozsunięta: każdy mur z planu (poza skałami, te mają naturalne kształty) stoi dokładnie tam, gdzie wskazuje mp()
+  let h=5381;for(let y=0;y<128;y++)for(let x=0;x<94;x++){if(y>14&&y<33&&x<5)continue;const z=mp(x,y),w=walls[idx(z.x,z.y)];h=(h*33^(w&&!skala(w)?w.h+w.t.length:0))>>>0}if(h!==1133890878)o.push('zmienił się układ miejsc z planu '+h);
   for(let y=0;y<156;y++)for(let x=-108;x<100;x++){const z=mp(x,y),s=stare(z.x,z.y);if(s.x!==x||s.y!==y||s.n){o.push('mp i stare nie pasują do siebie: '+x+','+y);y=999;break}}
   // wszędzie da się dojść pieszo
   const droga=(n,a,b,c,d)=>{if(!findPath(a,b,c,d,{adj:true,max:99999}))o.push('nie ma dojścia: '+n)};

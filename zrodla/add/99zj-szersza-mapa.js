@@ -43,7 +43,7 @@ function rozsun(){
   for(const L of LORE_AT){if(!L.at)continue;const p=mp(L.at.x,L.at.y),q=L.nx!=null&&!L.flat?mp(L.nx,L.ny):null,s=iso(p.x+(L.cx||0),p.y+(L.cy||0));L.at=p;L.px=s.x;L.py=s.y;if(q){L.nx=q.x;L.ny=q.y}}
   geoSet(1);
   Object.assign(STW.sum,{x:30+STO[0],y:44+STO[1],vx:0,vy:0,tx:0,ty:0,gx:30+STO[0],gy:44+STO[1]});
-  zachod116();miejsca116();zarosla116();WORLD_GEN++;SX_BUS=null}
+  zachod116();miejsca116();try{sadzawki116();skaly116()}catch(e){console.error('skały',e)}zarosla116();WORLD_GEN++;SX_BUS=null}
 
 /* ---------- pędzle ---------- */
 const n116=(x,y)=>inb(x,y)&&!!M116.nowe[idx(x,y)];

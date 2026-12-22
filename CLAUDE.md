@@ -15,6 +15,7 @@
 - Okno, które gra otwiera sama (bez kliknięcia), zawsze przez `whenFree(...)`, a notatkę przez `noteQueue([id])`, żeby nic nie zasłoniło otwartego okna.
 - Mapa: jedna siatka `MW`×`MH`, x od `WX0` (ujemne) do `WX1-1`. Indeks pola tylko przez `idx(x,y)`, z powrotem przez `xOf(i)`, `yOf(i)`. Pętle po mapie: `GX0..GX1`, `0..GY1`.
 - Szersza mapa (od v116): `buildWorld` układa świat w starych współrzędnych („plan”), a `99zj-szersza-mapa.js` rozsuwa go na siatkę świata. Budowa (`buildWorld`, `SPAWNS`, `LORE`…) = współrzędne planu. Działanie gry = współrzędne świata: punkt przez `mp(x,y)`, warunek „czy ktoś tam jest” przez `wPl(p,x0,y0,x1,y1)` albo `stare(x,y)`, stała z miejscem w `geo(...)`. Odstępy między miejscami: `XG`, `YG` w bazie. Test pilnuje, że miejsca z planu są całe i że wszędzie da się dojść.
+- Skały (`cliff`, `rock`) buduj w planie prosto, a naturalny kształt nada im `skaly116()` (`99zk-skaly.js`). Omija ona budynki, drogi, skrzynie, postacie i pola z listy `znak(...)`. Nowe ważne miejsce przy skale: dopisz je tam. Po zmianie sprawdź, czy da się dojść.
 - Bossowie stojący na mapie mają w `SMY` (`99zf-akty.js`) zasięg od swojego miejsca. Nowy boss = nowy wpis, inaczej jeden gracz sprowadzi go drugiemu.
 - Skłot i stawy mają plany we własnych współrzędnych; na mapę przenoszą je `SKO`, `PDO`, `STO`. „Czy gracz tam jest”: `SKL.z`, `STW.z`, `zoneAt(x,y)`.
 - 3D powierzchni buduje się kawałkami (`F3_STAGES`). Wspólne tekstury i bryły przez `f3Once`, pętle po polach kawałka przez `f3Tiles` albo `VX0..VY1`.
