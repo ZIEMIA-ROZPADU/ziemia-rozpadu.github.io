@@ -46,7 +46,7 @@ def csp(t, w, net='', gis=''):
     i = t.index('<head>') + 6 if '<head>' in t else t.index('<meta')
     m = re.compile(r'<meta charset=[^>]*>').search(t); i = m.end() if m else i
     return t[:i] + f'<meta http-equiv="Content-Security-Policy" content="{p}"><meta name="referrer" content="no-referrer">' + fonts(w) + t[i:]
-NET = 'wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081 ' + SITE
+NET = 'wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081 https://abacus.jasoncameron.dev ' + SITE
 
 for d in ('_site', '_wydanie'):
     shutil.rmtree(os.path.join(D, d), ignore_errors=True)

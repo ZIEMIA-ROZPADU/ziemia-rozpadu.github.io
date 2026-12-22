@@ -1,5 +1,11 @@
 # Zmiany w grze
 
+## 115 · Czas gry i licznik graczy
+
+- **Czas gry.** W menu podczas gry widzisz, ile grasz tą postacią i ile łącznie w tej przeglądarce. Ukryta karta i dłuższa przerwa się nie liczą.
+- **Czas przy każdym z trzech zapisów** w menu startowym, pod imieniem postaci. W zapisach z wcześniejszych wersji czas liczy się od teraz.
+- **Licznik wejść i graczy** w menu startowym. Jest anonimowy: gra dodaje „jeden” w zewnętrznej usłudze i nie wysyła imienia ani zapisu.
+
 ## 114 · Jedna wspólna mapa
 
 - **Skłot, Psia Dziura i stawy są na tej samej mapie co Zajezdnia.** Koniec z przenoszeniem przez drogowskaz: idziesz drogą pod wiadukt na zachód albo ścieżką za Bractwem Rzęsy na południe.
