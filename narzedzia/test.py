@@ -26,7 +26,8 @@ def mapa(b):
     try:
         c = b.new_context(bypass_csp=True, viewport={'width': 1000, 'height': 700}); c.add_init_script("localStorage.setItem('zr-net2','off')"); g = c.new_page()
         g.route('**/three.min.js', lambda r: r.fulfill(path=T, content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'}))
-        g.goto(U + 'gra/_test.html'); g.wait_for_timeout(4000); g.fill('#nameIn', 'Test'); g.click('#tStart'); g.wait_for_timeout(2500)
+        g.set_default_timeout(120000); g.goto(U + 'gra/_test.html', wait_until='domcontentloaded', timeout=120000); g.wait_for_function('typeof window.__E==="function"'); g.wait_for_timeout(4000)
+        g.fill('#nameIn', 'Test'); g.click('#tStart'); g.wait_for_function('document.querySelector("#title").hidden'); g.wait_for_timeout(2500)
         err.extend('mapa: ' + q for q in g.evaluate('s=>__E(s)', MAPA)); c.close()
     finally: os.remove(tst)
 with sync_playwright() as p:
@@ -38,8 +39,8 @@ with sync_playwright() as p:
         if a != PORTFELE: err.append('zmienione adresy do wpłat')
         g.fill('#nameIn', 'Test'); g.click('#tStart'); g.click('#ask12 [data-i="1"]'); g.wait_for_timeout(6000)
         if not g.evaluate("document.querySelector('#title').hidden"): err.append(f'gra nie wystartowała {vp}')
-        if vp['width'] == 1280: mapa(b)
         g.context.close()
+    mapa(b)                                                     # dopiero po zamknięciu poprzednich gier: maszyna testowa jest wolna
     g = b.new_page(); g.on('pageerror', lambda e: err.append('strona: ' + str(e)[:400])); g.goto(U)
     if not g.query_selector('a[href="gra/"]'): err.append('strona: brak przycisku gry')
     b.close()
