@@ -8814,7 +8814,7 @@ body.strobo #view canvas{filter:invert(1) hue-rotate(180deg) contrast(1.2)}
         <input id="nameIn" maxlength="18" value="Wędrowiec" autocomplete="off" spellcheck="false">
         <div class="lab" style="margin-bottom:2px">Cechy</div>
         <div id="crows"></div>
-        <div class="pool"><span>Wolne punkty (mogą poczekać)</span><b id="poolN">5</b></div>
+        <div class="pool"><span id="poolT">Obniż jedną cechę, żeby podnieść inną</span><b id="poolN" hidden>0</b></div>
         <div class="modepick"><span class="lab">Walka</span><div class="seg" role="group" aria-label="Tryb walki"><button class="segb" id="tmAkcja" aria-pressed="true">Akcja</button><button class="segb" id="tmTurowa" aria-pressed="false">Turowa</button></div><span class="dim" id="tmDesc">walka w czasie rzeczywistym</span></div>
         <div class="t-btns">
           <button class="btn primary" id="tStart">Wyrusz</button>
@@ -12939,11 +12939,11 @@ openMenu=function(){_openMenu0();const mn=modal.querySelector('.menu'),pp=mn&&[.
   $('#tLoadIn').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{audio();loadFromText(String(r.result))};r.readAsText(f)}})();
 $('#bSave').onclick=()=>{if(modalKind)closeModal();quickSave()};
 /* ================= title / new game ================= */
-const cre={krzepa:5,refleks:5,oko:5,hart:5,gadka:5};let POOL=30;
+const cre={krzepa:5,refleks:5,oko:5,hart:5,gadka:5};let POOL=25;
 function renderCreate(){
   const used=Object.values(cre).reduce((a,b)=>a+b,0),left=POOL-used;
   $('#crows').innerHTML=STATS.map(([k,n,d])=>`<div class="crow"><span class="nm">${n}</span><span class="ds">${d}</span><span class="stepper"><button class="ib" data-d="${k}" aria-label="Zmniejsz ${n}" ${cre[k]<=((typeof DIFF!=='undefined'&&DIFF.base===0)?0:1)?'disabled':''}>−</button><output>${cre[k]}</output><button class="ib" data-i="${k}" aria-label="Zwiększ ${n}" ${left<=0||cre[k]>=10?'disabled':''}>+</button></span></div>`).join('');
-  $('#poolN').textContent=left;
+  $('#poolN').textContent=left;$('#poolN').hidden=left<=0;$('#poolT').textContent=left>0?'Wolne punkty (mogą poczekać)':'Obniż jedną cechę, żeby podnieść inną';
   $('#crows').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{cre[b.dataset.d]--;sfx('ui');renderCreate();const n=$(`#crows [data-d="${b.dataset.d}"]`);n&&!n.disabled&&n.focus()});
   $('#crows').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{cre[b.dataset.i]++;sfx('ui');renderCreate();const n=$(`#crows [data-i="${b.dataset.i}"]`);n&&!n.disabled?n.focus():null});
 }
@@ -23093,12 +23093,14 @@ function ropUI(){
    • Dziennik walk: każda walka zapisuje czas, utracone PŻ, poziom, przeciwników i wynik — w panelu jest
      podsumowanie i przycisk „Kopiuj”, żeby wkleić wyniki do rozmowy.
    • Szybkie testy: walka testowa obok gracza, ustaw poziom, pełne PŻ, reset dziennika. */
-const DIFF_DEF={base:5,free:5,hp0:0,xp:1,ehp:1,edmg:1,heal:1,loot:1};
+const DIFF_DEF={base:5,free:0,hp0:0,xp:1,ehp:1,edmg:1,heal:1,loot:1};
 const DIFF=Object.assign({},DIFF_DEF);
-try{const o=JSON.parse(localStorage.getItem('zr-diff')||'{}');if(o.pool!=null&&o.free==null){o.free=Math.max(0,o.pool-25)}delete o.pool;Object.assign(DIFF,o)}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('zr-diff')||'{}');if(o.pool!=null&&o.free==null){o.free=Math.max(0,o.pool-25)}delete o.pool;
+  if(!(o.v>=115)&&o.free===5)delete o.free;   // 5 było dawną wartością domyślną, a nie wyborem gracza
+  delete o.v;Object.assign(DIFF,o)}catch(e){}
 function diffPool(){POOL=DIFF.base*5+DIFF.free;for(const k in cre)cre[k]=DIFF.base;try{if(state.mode==='title'&&$('#crows'))renderCreate()}catch(e){}}
 diffPool();
-const diffSave=()=>{try{localStorage.setItem('zr-diff',JSON.stringify(DIFF))}catch(e){}};
+const diffSave=()=>{try{localStorage.setItem('zr-diff',JSON.stringify(Object.assign({v:115},DIFF)))}catch(e){}};
 const DLOG={list:[],cur:null,start:Date.now()};
 try{DLOG.list=JSON.parse(localStorage.getItem('zr-difflog')||'[]')}catch(e){}
 const dlogSave=()=>{try{localStorage.setItem('zr-difflog',JSON.stringify(DLOG.list.slice(-80)))}catch(e){}};
@@ -23136,7 +23138,7 @@ addEventListener('keydown',e=>{if(modalKind!=='menu')return;if(e.target&&e.targe
 /* ---------- panel ---------- */
 const DIFF_ROWS=[
   ['base','Pula punktów cech na start (wartość każdej cechy)',0,6,1,v=>`${v} na cechę · pula ${v*5}`,'Domyślnie 5 (pula 25). Od 0: postać zaczyna z zerowymi cechami. Działa od nowej gry.'],
-  ['free','Wolne punkty do rozdania na start',0,20,1,v=>String(v),'Domyślnie 5. Rozdajesz je przy tworzeniu postaci. Działa od nowej gry.'],
+  ['free','Wolne punkty do rozdania na start',0,20,1,v=>String(v),'Domyślnie 0. Rozdajesz je przy tworzeniu postaci. Działa od nowej gry.'],
   ['hp0','PŻ na start (dodatek)',-15,15,1,v=>(v>=0?'+':'')+v,'Start: 20 + 2×HART (zwykle 30 PŻ). Działa od nowej gry.'],
   ['xp','Mnożnik zdobywanego PD',.25,1.5,.05,v=>'×'+v.toFixed(2),'Mniej PD = wolniejsze awanse, mniej PŻ, cech i zdolności. Działa od razu.'],
   ['ehp','PŻ wrogów',.5,2,.05,v=>'×'+v.toFixed(2),'Działa dla wrogów tworzonych od teraz (nowa gra / wczytanie / nowe pojawienia).'],

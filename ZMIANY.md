@@ -1,5 +1,10 @@
 # Zmiany w grze
 
+## 115 · Start bez darmowych punktów
+
+- **Nowa postać nie dostaje już 5 wolnych punktów cech.** Zaczynasz z piątką w każdej cesze. Możesz obniżyć jedną, żeby podnieść inną, a kolejne punkty zdobywasz awansami.
+- Zapisane postacie zostają bez zmian.
+
 ## 114 · Jedna wspólna mapa
 
 - **Skłot, Psia Dziura i stawy są na tej samej mapie co Zajezdnia.** Koniec z przenoszeniem przez drogowskaz: idziesz drogą pod wiadukt na zachód albo ścieżką za Bractwem Rzęsy na południe.
