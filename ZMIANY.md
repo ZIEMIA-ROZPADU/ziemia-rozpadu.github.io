@@ -1,5 +1,14 @@
 # Zmiany w grze
 
+## 113 · Nic niczego nie zasłania
+
+- **Kartki po kolei.** W skrzyni obrony cywilnej na skażonym placu instrukcja M.A.R.C.I.N. wypierała ulotkę, która leżała obok. Teraz czytasz obie, z licznikiem i przyciskiem „Następna kartka”. Działa to dla wszystkich notatek w grze.
+- Notatka dostana w rozmowie czeka, aż rozmowa się skończy.
+- Zakończenia aktów, zabieg kapitana Ropnia i zdarzenia w tramwaju nie wskakują już na otwarte okno.
+- Okno otwarte przez odpowiedź w rozmowie, na przykład wymiana towarzysza, nie znika pod dalszym ciągiem rozmowy.
+- Duże napisy na środku ekranu pokazują się jeden po drugim i czekają, aż zamkniesz okno.
+- Osiągnięcia i podpowiedzi nie nakładają się na siebie, a dymki nad głową układają się w stos.
+
 ## 112 · Bezpieczna gra online i trzy zapisy
 
 - **Gra online jest teraz chroniona.** Gra sprawdza wszystko, co przychodzi od innych graczy, i odrzuca to, co nie ma prawa się zdarzyć. Nikt nie może się podszyć pod kogoś innego.
