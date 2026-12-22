@@ -137,7 +137,7 @@ function over3(reason,K,body){if(state.mode!=='over'||player.alive)return;Q.deat
 function rise3(drop,stay,sr,K,body){const i=corpses.indexOf(body);if(i>=0)corpses.splice(i,1);const inFP=FP.on;
   state.mode='explore';combat=null;busy=false;Object.assign(player,{alive:true,hp:1,path:[],stepping:false,attacking:false,reloadT:0,iframe:0,cd:0,target:null,fast:false,ctr:0,hitT:0,flash:0});player.px=player.x;player.py=player.y;
   for(const a of actors){a.tel=null;a.flee=null;if(a!==player&&a.faction==='hostile'){a.aware=false;a.path=[];a.attacking=false;a.charging=0;a.leap=0;a.fast=false}}
-  try{if(DUN.on)dunExit();else if(SKL.on)skExit();else if(RK.on)rkExit();else if(STW.on)stExit()}catch(e){console.warn('wyjście',e)}
+  try{if(DUN.on)dunExit();else if(RK.on)rkExit()}catch(e){console.warn('wyjście',e)}
   player.inv=stay;if(player.weapon&&!stay.includes(player.weapon))player.weapon=null;const sNew=(player.sruby||0)-sr;
   if(drop.length||sr>0){const it=drop.slice();if(sr>0)it.push({id:'sruby',qty:sr});corpses.push({x:player.x,y:player.y,name:'Twój plecak',kind:'wreck',plecak:1,items:it,facing:1,born:Date.now()});let P=corpses.filter(c=>c.plecak);while(P.length>3){corpses.splice(corpses.indexOf(P.shift()),1)}}
   player.sruby=sNew;

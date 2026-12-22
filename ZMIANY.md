@@ -1,5 +1,18 @@
 # Zmiany w grze
 
+## 114 · Jedna wspólna mapa
+
+- **Skłot, Psia Dziura i stawy są na tej samej mapie co Zajezdnia.** Koniec z przenoszeniem przez drogowskaz: idziesz drogą pod wiadukt na zachód albo ścieżką za Bractwem Rzęsy na południe.
+- **Świat jest 2,5 raza większy.** Doszły Rdzawa Puszcza z leśniczówką i las za lunaparkiem z obozem zastępu.
+- **Ośrodek „Promień” ma swój budynek** na końcu wschodniej drogi. Wchodzisz przez stalowe wrota. Piwnice, reaktor i bunkier zostają osobno, pod ziemią albo za drzwiami.
+- **Psia Dziura leży teraz na samym zachodzie,** za skłotem, w wąwozie. Przed wejściem stoi ostrzeżenie. Tablice przy drogach mówią, gdzie robi się niebezpiecznie.
+- **Dwa nowe przystanki linii 17:** Skłot i Stawy. Do taśmy motorniczego wciąż wystarczy osiem starych.
+- **Widok 3D startuje szybciej i nie zacina się przy zmianie okolicy.** Świat buduje się kawałkami wokół gracza. Nasypy i wąwozy mają wreszcie wysokość, a woda w stawie nie świeci już na biało.
+- **Znaczniki zadań prowadzą prosto do celu,** a nie do drogowskazu.
+- **Minimapa pokazuje okolicę gracza.** Wcześniej po wyjściu z Zajezdni gracz z niej znikał.
+- **Stare zapisy działają.** Przy pierwszym wczytaniu gra robi kopię i przenosi postęp na nową mapę.
+- Do gry online wszyscy potrzebują wersji 114. Starsze wersje jej nie widzą, bo mają inną mapę.
+
 ## 113 · Nic niczego nie zasłania
 
 - **Kartki po kolei.** W skrzyni obrony cywilnej na skażonym placu instrukcja M.A.R.C.I.N. wypierała ulotkę, która leżała obok. Teraz czytasz obie, z licznikiem i przyciskiem „Następna kartka”. Działa to dla wszystkich notatek w grze.

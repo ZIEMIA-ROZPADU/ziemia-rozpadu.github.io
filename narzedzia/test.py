@@ -8,6 +8,27 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=D)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 U = f'http://127.0.0.1:{srv.server_port}/'; err = []
+MAPA = r'''(()=>{const o=[],at=d=>{const a=actors.find(a=>a.dlg===d);return a||{x:NaN,y:NaN}},zy=at('zyga'),wo=at('stWojt');
+  // dawna mapa stoi co do pola tam, gdzie zawsze
+  let h=5381;for(let y=0;y<128;y++)for(let x=0;x<94;x++){if(y>14&&y<33&&x<5)continue;const w=walls[idx(x,y)];h=(h*33^(w?w.h+w.t.length:0))>>>0}if(h!==2410996240)o.push('zmienił się układ dawnej mapy '+h);
+  // wszędzie da się dojść pieszo
+  const droga=(n,a,b,c,d)=>{if(!findPath(a,b,c,d,{adj:true,max:99999}))o.push('nie ma dojścia: '+n)};
+  droga('skłot',2,26,zy.x,zy.y);droga('Psia Dziura',2,26,-90,6);droga('stawy',2,52,wo.x,wo.y);droga('las',2,96,34,140);droga('leśniczówka',-9,104,-96,111);droga('Promień',80,25,97,21);
+  if(!passable(97,21)||!props[idx(97,20)]||!props[idx(97,20)].wrota)o.push('brak wrót Promienia');
+  for(const k of['tr8','tr9'])if(!LORE_BY[k].at)o.push('brak przystanku '+k);
+  // stary zapis (siatka 100×128) po wczytaniu ma wszystko na swoich miejscach
+  const D=serialize(),k0=Object.keys(D.C).find(k=>xOf(+k)>=0&&yOf(+k)<128),stare=i=>yOf(+i)*100+xOf(+i),S=JSON.parse(JSON.stringify(D));delete S.map;S.C={[stare(k0)]:{items:[{id:'konserwa',qty:9}]}};S.D=[];S.E='0'.repeat(2630)+'1'+'0'.repeat(10169);S.P.x=30;S.P.y=25;S.Q.skl={v:1,boss:1,gang:1,zyga:2};S.A=S.A.slice(0,60);
+  applySave(S);if(player.x!==30||player.y!==25)o.push('zapis: pozycja');if((containers[k0].items[0]||{}).qty!==9)o.push('zapis: skrzynie');if(!explored[idx(30,26)])o.push('zapis: odkryty teren');if(actors.some(a=>a.group==='nafta'&&a.alive))o.push('zapis: Nafciarz wrócił');
+  return o})()'''
+def mapa(b):
+    tst = os.path.join(D, 'gra', '_test.html'); html = open(os.path.join(D, 'gra', 'index.html'), encoding='utf8').read()
+    open(tst, 'w', encoding='utf8').write(html.replace('function boot(data){', 'window.__E=s=>eval(s);function boot(data){', 1))
+    try:
+        c = b.new_context(bypass_csp=True, viewport={'width': 1000, 'height': 700}); c.add_init_script("localStorage.setItem('zr-net2','off')"); g = c.new_page()
+        g.route('**/three.min.js', lambda r: r.fulfill(path=T, content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'}))
+        g.goto(U + 'gra/_test.html'); g.wait_for_timeout(4000); g.fill('#nameIn', 'Test'); g.click('#tStart'); g.wait_for_timeout(2500)
+        err.extend('mapa: ' + q for q in g.evaluate('s=>__E(s)', MAPA)); c.close()
+    finally: os.remove(tst)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     for vp in ({'width': 1280, 'height': 800}, {'width': 844, 'height': 390}):
@@ -17,6 +38,7 @@ with sync_playwright() as p:
         if a != PORTFELE: err.append('zmienione adresy do wpłat')
         g.fill('#nameIn', 'Test'); g.click('#tStart'); g.click('#ask12 [data-i="1"]'); g.wait_for_timeout(6000)
         if not g.evaluate("document.querySelector('#title').hidden"): err.append(f'gra nie wystartowała {vp}')
+        if vp['width'] == 1280: mapa(b)
         g.context.close()
     g = b.new_page(); g.on('pageerror', lambda e: err.append('strona: ' + str(e)[:400])); g.goto(U)
     if not g.query_selector('a[href="gra/"]'): err.append('strona: brak przycisku gry')

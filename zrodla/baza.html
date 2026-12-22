@@ -8835,13 +8835,16 @@ function assetU8(v){if(v==null)return null;if(typeof v==='string'){const s=atob(
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s);
 const cv=$('#cv'), ctx=cv.getContext('2d');
-const TW=64, TH=32, WH=46, MW=200, MH=156, MH0=84, MH1=98, N=MW*MH;
+const TW=64, TH=32, WH=46, MW=208, MH=156, MH0=84, MH1=98, N=MW*MH;
 /* Siatka świata. Dawna mapa zajmuje x 0..99, y 0..127 i ma te same współrzędne co zawsze.
    Od wersji 114 świat ciągnie się dalej: na zachód (x ujemne, do WX0) i na południe (do MH-1).
    GX0..GX1, GY1 = granice tego, na czym właśnie stoimy (powierzchnia albo osobne wnętrze). */
-const WX0=-100, WX1=100, SW=100, SH0=128;
+const WX0=-108, WX1=100, SW=100, SH0=128;
 let GX0=0, GX1=SW, GY1=SH0;
 const xOf=i=>i%MW+WX0, yOf=i=>(i/MW)|0;
+/* Strefy zachodu. SKO, PDO, STO = o ile przesunięte są plany skłotu, Psiej Dziury i stawów, które budujemy w ich własnych współrzędnych. */
+const SKO=[-76,-2], PDO=[-180,-2], STO=[-83,78];
+function zoneAt(x,y){if(typeof ground==='undefined'||!ground||!ground.B||x>=0)return'';return y>=78?(x>=-82?'st':'las'):x<-75?'pd':'skl'}
 function gridSet(){const B=typeof ground!=='undefined'&&ground&&ground.B;if(B){GX0=B[0];GX1=B[1];GY1=B[2]}else{GX0=0;GX1=SW;GY1=SH0}}
 const idx=(x,y)=>y*MW+x-WX0, inb=(x,y)=>x>=GX0&&y>=0&&x<GX1&&y<GY1;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -13747,7 +13750,10 @@ function f3Stage(cl){const r=cl.r,sv={},V=[VX0,VX1,VY0,VY1,CX0,CY0,CWD,CHD];for(
   cl.s++;return cl.s>=F3_STAGES.length}
 function f3CNew(k){const cl={k,r:f3CRect(k),s:0,g:new THREE.Group(),L:{bx:[],st:[]},O:{},gen:WORLD_GEN,st:0};for(const q of F3L)cl.L[q]=[];for(const q of F3O)cl.O[q]={};return cl}
 function f3CFree(cl){F3.scene.remove(cl.g);cl.g.traverse(o=>{if(o.isInstancedMesh){if(o.dispose)o.dispose()}else if(o.isMesh&&o.geometry&&o.geometry.userData&&o.geometry.userData.own)o.geometry.dispose()});if(cl.g.userData.tm)cl.g.userData.tm.dispose();if(cl.gm){if(cl.gm.map)cl.gm.map.dispose();if(cl.gm.emissiveMap)cl.gm.emissiveMap.dispose();cl.gm.dispose()}}
-function f3CPut(cl){const old=F3C.m.get(cl.k);if(old)f3CFree(old);F3C.m.set(cl.k,cl);F3.scene.add(cl.g);cl.near=[];cl.cast=[];cl.castS=[];cl.g.traverse(o=>{if(o.userData&&o.userData.near)cl.near.push(o);if(!o.isMesh)return;const G=o.geometry;if(!G.boundingBox)G.computeBoundingBox();const h=G.boundingBox.max.y-G.boundingBox.min.y,own=G.userData.own,tr=(G.index?G.index.count:G.attributes.position.count)/3;
+function f3CPut(cl){const old=F3C.m.get(cl.k);if(old)f3CFree(old);F3C.m.set(cl.k,cl);cl.g.updateMatrixWorld(true);
+  // prawdziwe światło w kawałku zmieniałoby liczbę świateł sceny (szarpnięcie obrazu), więc świeci przez wspólną pulę
+  if(f3Big()){const pl=[];cl.g.traverse(o=>{if(o.isPointLight)pl.push(o)});for(const o of pl){const v=new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);cl.L.lightSrc.push({x:v.x,y:v.z,z:v.y,c:o.color.getHex(),i:o.intensity,d:o.distance||8});o.parent.remove(o)}}
+  F3.scene.add(cl.g);cl.near=[];cl.cast=[];cl.castS=[];cl.g.traverse(o=>{if(o.userData&&o.userData.near)cl.near.push(o);if(!o.isMesh)return;const G=o.geometry;if(!G.boundingBox)G.computeBoundingBox();const h=G.boundingBox.max.y-G.boundingBox.min.y,own=G.userData.own,tr=(G.index?G.index.count:G.attributes.position.count)/3;
     if(own&&!o.isInstancedMesh&&(h<.3||tr<40)&&o.material!==cl.gm)cl.near.push(o);if(o.castShadow)(o.isInstancedMesh?(h<.35||o.parent.userData.near):h<.8||tr<90)?cl.castS.push(o):cl.cast.push(o)});cl.lod=0;cl.g.updateMatrixWorld(true)}
 /* wspólne listy = suma list z wczytanych kawałków */
 function f3CMerge(){const extra=F3.lightSrc?F3.lightSrc.filter(s=>s.extra):[];for(const k of F3L){const a=[];for(const c of F3C.m.values())for(const o of c.L[k])a.push(o);F3[k]=a}for(const s of extra)F3.lightSrc.push(s);for(const k of F3O){const o={};for(const c of F3C.m.values())Object.assign(o,c.O[k]);F3[k]=o}
@@ -13756,7 +13762,7 @@ function f3CMerge(){const extra=F3.lightSrc?F3.lightSrc.filter(s=>s.extra):[];fo
 function f3CWant(){const R=52,o=[];if(!f3Big())return['0'];const a0=Math.floor(Math.max(GX0,FP.x-R)/CEL),a1=Math.floor(Math.min(GX1-1,FP.x+R)/CEL),b0=Math.floor(Math.max(0,FP.y-R)/CEL),b1=Math.floor(Math.min(GY1-1,FP.y+R)/CEL);
   for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++){const k=a+','+b,d=f3CDist(f3CRect(k),FP.x,FP.y);if(d<R)o.push([k,d])}return o.sort((p,q)=>p[1]-q[1]).map(q=>q[0])}
 function f3CFull(k){const cl=f3CNew(k);while(!f3Stage(cl));f3CPut(cl)}
-function f3CellsReset(){for(const c of F3C.m.values())f3CFree(c);F3C.m.clear();F3C.q=null;F3.lightSrc=[];for(const k of f3CWant()){if(f3Big()&&f3CDist(f3CRect(k),FP.x,FP.y)>F3C.near)break;f3CFull(k)}f3CMerge();F3C.reach=0}
+function f3CellsReset(){for(const c of F3C.m.values())f3CFree(c);F3C.m.clear();F3C.q=null;F3C.want=null;F3.lightSrc=[];for(const k of f3CWant()){if(f3Big()&&f3CDist(f3CRect(k),FP.x,FP.y)>F3C.near)break;f3CFull(k)}f3CMerge();F3C.reach=18}
 /* co klatkę: brakujące albo nieaktualne kawałki, potem widoczność */
 function f3CellsTick(){
   F3C.frame++;const big=f3Big(),W=F3C.want&&F3C.wx===Math.round(FP.x)&&F3C.wy===Math.round(FP.y)?F3C.want:(F3C.wx=Math.round(FP.x),F3C.wy=Math.round(FP.y),F3C.want=f3CWant());
@@ -13768,7 +13774,7 @@ function f3CellsTick(){
   if(big&&F3C.m.size>44&&F3C.frame%30===0){let n=0;for(const[k,c]of F3C.m)if(f3CDist(c.r,FP.x,FP.y)>84){f3CFree(c);F3C.m.delete(k);n++}if(n)f3CMerge()}
   // jak daleko świat jest gotowy
   let reach=99;if(big)for(const k of W)if(!F3C.m.has(k)){reach=f3CDist(f3CRect(k),FP.x,FP.y);break}
-  F3C.reach=F3C.reach>reach?reach:Math.min(reach,(F3C.reach||0)+.6);
+  F3C.reach=F3C.reach>reach?reach:Math.min(reach,(F3C.reach||0)+1.2);
   const fog=F3.scene.fog;if(F3C.reach<fog.far+2){fog.far=Math.max(6,F3C.reach-1);fog.near=Math.min(fog.near,fog.far*.3)}
 }
 function f3CellsCull(){if(!f3Big()){for(const c of F3C.m.values())c.g.visible=true;return}
@@ -15700,8 +15706,9 @@ function f3Terrain(sc,cl){
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const fx=x0-.5+i/RES,fy=y0-.5+j/RES,k=j*nx+i,h=hMesh(fx,fy);pos[k*3]=fx;pos[k*3+1]=h;pos[k*3+2]=fy;uv[k*2]=(fx+.5-CX0)/CWD;uv[k*2+1]=1-(fy+.5-CY0)/CHD}
     for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;idxA.push(a,c,b,b,c,d)}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(idxA);geo.userData.own=1;geo.computeVertexNormals();
-    // na obrzeżu kawałka normalna liczona z wysokości, żeby nie było szwu z sąsiadem
-    {const N3=geo.attributes.normal,e=1/RES,v=new THREE.Vector3();for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(i>0&&j>0&&i<nx-1&&j<ny-1)continue;const k=j*nx+i,fx=pos[k*3],fy=pos[k*3+2];v.set(hMesh(fx-e,fy)-hMesh(fx+e,fy),2*e,hMesh(fx,fy-e)-hMesh(fx,fy+e)).normalize();N3.setXYZ(k,v.x,v.y,v.z)}}
+    // normalne liczone na siatce szerszej o jedno oczko, żeby na styku kawałków nie było szwu
+    {const px=nx+2,py=ny+2,P2=new Float32Array(px*py*3),I2=[];for(let j=0;j<py;j++)for(let i=0;i<px;i++){const k=j*px+i,fx=x0-.5+(i-1)/RES,fy=y0-.5+(j-1)/RES,inn=i>0&&j>0&&i<=nx&&j<=ny;P2[k*3]=fx;P2[k*3+1]=inn?pos[((j-1)*nx+i-1)*3+1]:hMesh(fx,fy);P2[k*3+2]=fy;if(i<px-1&&j<py-1){const a=k,b=k+1,c=k+px,d=c+1;I2.push(a,c,b,b,c,d)}}
+      const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(P2,3));g2.setIndex(I2);g2.computeVertexNormals();const A=g2.attributes.normal,B=geo.attributes.normal;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=(j+1)*px+i+1;B.setXYZ(j*nx+i,A.getX(k),A.getY(k),A.getZ(k))}}
     const nr=geo.attributes.normal;for(let k=0;k<nx*ny;k++){const ny_=nr.getY(k),steep=Math.min(1,Math.max(0,(1-ny_)*1.8)),hh=pos[k*3+1];const sn=Math.sin(pos[k*3]*2.3+hh*3)*.06;
       col[k*3]=1-steep*.42+sn;col[k*3+1]=1-steep*.45+sn;col[k*3+2]=1-steep*.48+sn;if(hh>5.5&&steep<.3){col[k*3]*=1.08;col[k*3+1]*=1.06;col[k*3+2]*=1.02}}
     geo.setAttribute('color',new THREE.BufferAttribute(col,3));
@@ -16984,7 +16991,7 @@ void main(){
 function g3Water(){
   if(!F3.water)return;
   if(!G3.waterN){G3.waterN=normalFrom(g3NoiseCanvas(256,91),6)}
-  const m=new THREE.MeshStandardMaterial({color:0x1d3432,roughness:.1,metalness:.4,transparent:true,opacity:.9,normalMap:G3.waterN,normalScale:new THREE.Vector2(.5,.5),envMapIntensity:1.7});
+  const m=new THREE.MeshStandardMaterial({color:0x1d3432,roughness:.16,metalness:.3,transparent:true,opacity:.9,normalMap:G3.waterN,normalScale:new THREE.Vector2(.8,.8),envMapIntensity:.8});
   m.onBeforeCompile=sh=>{sh.uniforms.uT=F3C.wu||(F3C.wu={value:0});G3.waterU=F3C.wu;
     sh.vertexShader='varying vec2 vWxz;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWxz=(modelMatrix*vec4(position,1.)).xz;');
     sh.fragmentShader='uniform float uT;varying vec2 vWxz;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',
@@ -18364,8 +18371,8 @@ addEventListener('keydown',e=>{if(!DUN.on||state.mode!=='combat'||modalKind||e.k
    którą trzyma NAFCIARZ. Nafciarz leje ropę: kałuże spowalniają i parzą, a w szale podpala całą ropę naraz.
    Z niego wypadają SMAROBIEGI (buty: szybszy chód, ropa nie spowalnia, +1 PA). W Smarobiegach
    Onlyballs daje nowe zadanie: wydoić zatrute krowy, które łażą po całej mapie — na czas. */
-const SKL={on:false,surf:null,layer:null,chk:0,oilT:0,cowT:0,last:null};
-const SK_SIGN={x:1,y:24},SK_OUT={x:2,y:25},SK_IN={x:69,y:32};
+const SKL={on:false,chk:0,oilT:0,cowT:0,last:null,get z(){if(!player)return false;const q=zoneAt(player.x,player.y);return q==='skl'||q==='pd'}};   // z = gracz jest w skłocie albo w Psiej Dziurze
+const SK_SIGN={x:1,y:24},SK_OUT={x:2,y:25};
 Object.assign(PROPDEF,{drogaZ:{block:1},drogaW:{block:1},dystrybutor:{block:1},wiata:{block:1},pylon:{block:1},rampa:{block:1},porecz:{block:1},funbox:{block:1},graffiti:{block:1},kanapa:{block:1}});
 
 /* ---------- dane ---------- */
@@ -18471,68 +18478,30 @@ function skBuild(){
 }
 function skCur(){return{ground,gvar,walls,props,containers,corpses,actors,explored,visible,ELEV}}
 function skSwap(L){({ground,gvar,walls,props,containers,corpses,actors,explored,visible,ELEV}=L);gridSet()}
-function skEnter(){
-  if(SKL.on||DUN.on)return;if(state.mode!=='explore'){log('Nie teraz — najpierw skończ walkę.','l-sys');return}
-  try{saveGame(true)}catch(e){}
-  const surf=skCur();surf.hz=hazards.splice(0);SKL.surf=surf;tarPools.length=0;
-  const L=SKL.layer||(SKL.layer=skBuild());
-  const fol=surf.actors.filter(a=>a!==player&&a.follower&&a.alive&&!a.gone&&!a.wait);
-  surf.actors=surf.actors.filter(a=>a!==player&&!fol.includes(a));surf.actors.unshift(player);SKL.surf.fol=fol;
-  skSwap(L);actors=actors.filter(a=>a!==player);actors.unshift(player);
-  player.x=player.px=SK_IN.x;player.y=player.py=SK_IN.y;player.path=[];
-  fol.forEach((f,k)=>{const s=freeNear(SK_IN.x-1,SK_IN.y+(k?1:0),3)||{x:SK_IN.x-1,y:SK_IN.y};f.x=f.px=s.x;f.y=f.py=s.y;f.path=[];actors.push(f)});
-  SKL.on=true;WORLD_GEN++;if(FP.on){FP.x=player.x+.5;FP.y=player.y+.5}
-  computeFOV();snapCam();updateHUD();sfx('reload');
-  const D=skQ();if(!D.v){D.v=1;log('Za nasypem wiaduktu: skłot. Dymy z beczek, materace w oknach, a dalej na zachodzie — stacja PALIWEX. Czuć ropę.','l-sys')}
-  else log('Skłot pod Wiaduktem.','l-sys');
-}
-function skExit(){
-  if(!SKL.on||!SKL.surf)return;if(state.mode!=='explore'){log('Nie teraz — najpierw skończ walkę.','l-sys');return}
-  const fol=actors.filter(a=>a!==player&&a.follower&&a.alive&&!a.gone);
-  SKL.layer=skCur();SKL.layer.actors=actors.filter(a=>a!==player&&!fol.includes(a));
-  const S=SKL.surf;skSwap(S);hazards.length=0;hazards.push(...(S.hz||[]));tarPools.length=0;
-  for(const f of(S.fol||[]).concat(fol))if(!actors.includes(f))actors.push(f);
-  player.x=player.px=SK_OUT.x;player.y=player.py=SK_OUT.y;player.path=[];
-  fol.forEach(f=>{const s=freeNear(SK_OUT.x,SK_OUT.y+1,3)||SK_OUT;f.x=f.px=s.x;f.y=f.py=s.y;f.path=[]});
-  SKL.on=false;SKL.surf=null;WORLD_GEN++;if(FP.on){FP.x=player.x+.5;FP.y=player.y+.5}
-  computeFOV();snapCam();updateHUD();sfx('reload');log('Wracasz drogą pod wiaduktem do Zajezdni.','l-sys');
-  setTimeout(()=>{try{if(state.mode==='explore')saveGame(true)}catch(e){}},300);
-}
-// zapis zawsze z powierzchni (przy drogowskazie)
-{const _ser=serialize;serialize=function(){if(!SKL.on||!SKL.surf)return _ser.apply(this,arguments);
-  const L=skCur(),px=player.x,py=player.y;skSwap(SKL.surf);const a0=actors;actors=a0.concat(SKL.surf.fol||[]);player.x=SK_OUT.x;player.y=SK_OUT.y;
-  try{return _ser.apply(this,arguments)}finally{actors=a0;player.x=px;player.y=py;skSwap(L)}}}
-{const _bw=buildWorld;buildWorld=function(){SKL.on=false;SKL.surf=null;SKL.layer=null;const r=_bw.apply(this,arguments);
+{const _bw=buildWorld;buildWorld=function(){const r=_bw.apply(this,arguments);
   try{const i=idx(SK_SIGN.x,SK_SIGN.y);walls[i]=null;props[i]=Object.assign({type:'drogaZ',seed:11},PROPDEF.drogaZ)}catch(e){}return r}}
-// systemy powierzchni wyłączone w skłocie
-{const o1=gatherTick;gatherTick=function(){if(!SKL.on)return o1.apply(this,arguments)}}
-{const o2=doomTick;doomTick=function(){if(!SKL.on)return o2.apply(this,arguments)}}
-{const o3=ufoTick;ufoTick=function(){if(!SKL.on)return o3.apply(this,arguments)}}
-{const o4=bonusTick;bonusTick=function(){if(!SKL.on)return o4.apply(this,arguments)}}
-{const o5=repTick;repTick=function(){if(!SKL.on)return o5.apply(this,arguments)}}
-{const o6=marcinTick;marcinTick=function(){if(!SKL.on)return o6.apply(this,arguments)}}
-{const o7=southTick;southTick=function(){if(!SKL.on)return o7.apply(this,arguments)}}
-{const o8=a3Tick;a3Tick=function(){if(!SKL.on)return o8.apply(this,arguments)}}
 {const _q2=drawQuestMarker2D;drawQuestMarker2D=function(){if(DUN.on)return;return _q2.apply(this,arguments)}}
-{const _rg=region;region=function(x,y){if(!SKL.on)return _rg.apply(this,arguments);
-  if(x<=27&&y>=12&&y<=44)return'Skłot · Stacja PALIWEX';if(x>=34&&y>=38)return'Skłot · Skatepark';if(y<=24&&x>=31)return'Skłot · Bloki pod Wiaduktem';return'Skłot pod Wiaduktem'}}
-function skTarget(){const D=skQ(),z=actors.find(a=>a.dlg==='zyga');const N=actors.find(a=>a.type==='nafciarz'&&a.alive);
-  if(!D.zyga)return['Pogadaj ze Starym Zygą — siedzi w dawnym domu kultury na północnym wschodzie.',z&&{x:z.x,y:z.y}];
-  if(N)return['Stacja PALIWEX na zachodzie: pokonaj NAFCIARZA. Nie stój w ropie — spowalnia i parzy, a w szale on ją podpala.',{x:N.x,y:N.y}];
+// nazwy okolic w skłocie: skRegion w 99zb-wspolna-mapa.js
+function skTarget(){const D=skQ(),z=actors.find(a=>a.dlg==='zyga'),N=actors.find(a=>a.type==='nafciarz'&&a.alive),P=pdQ(),at=a=>a&&{x:a.x,y:a.y};
+  if(zoneAt(player.x,player.y)==='pd'&&!P.boss){
+    if(!P.d1)return['PSIA DZIURA, poziom 1 — Psiarnia: rozwal mechaniczne dingo. Krata do Montowni podniesie się sama.',{x:86+PDO[0],y:22+PDO[1]}];
+    if(!P.d2)return['Poziom 2 — Montownia: psy montowane na taśmie. Rozwal wszystkie, krata do Dziury się podniesie.',{x:86+PDO[0],y:44+PDO[1]}];
+    const a=actors.find(a=>a.alfa&&a.alive);return['Poziom 3 — Dziura: ALFA-DINGO przy Generatorze Psów. Rozwal ją, a nocne sfory przestaną przychodzić.',at(a)||{x:86+PDO[0],y:62+PDO[1]}]}
+  if(!D.zyga&&!D.boss)return['Skłot pod Wiaduktem: pogadaj ze Starym Zygą — siedzi przy beczce w domu kultury na północy.',at(z)];
+  if(N&&!D.boss)return['Stacja PALIWEX na zachodzie: pokonaj NAFCIARZA. Nie stój w ropie — spowalnia i parzy, a w szale on ją podpala.',at(N)];
   if(D.boss&&D.zyga<2&&!has('smarobiegi')){const c=corpses.find(c=>c.items&&c.items.some(i=>i.id==='smarobiegi'));if(c)return['Zabierz SMAROBIEGI ze zwłok Nafciarza.',{x:c.x,y:c.y}]}
-  if(D.boss&&D.zyga<2)return['Nafciarz leży. Wróć do Zygi z dobrą nowiną. (Smarobiegi załóż w ekwipunku — buty.)',z&&{x:z.x,y:z.y}];
-  if(wearing('smarobiegi')&&!Q.krowy)return['Masz Smarobiegi — Onlyballs przy bramie Zajezdni ma dla ciebie nowe zadanie. Drogowskaz na wschodzie.',{x:72,y:32}];
-  return['Skłot jest spokojny. Drogowskaz na wschodzie prowadzi do Zajezdni.',{x:72,y:32}]}
-{const _ob=objective;objective=function(){if(!SKL.on)return _ob.apply(this,arguments);return skTarget()[0]}}
+  if(D.boss&&D.zyga<2)return['Nafciarz leży. Wróć do Zygi z dobrą nowiną. (Smarobiegi załóż w ekwipunku — buty.)',at(z)];
+  return null}   // nic pilnego w skłocie: wraca zwykły cel
+{const _ob=objective;objective=function(){const t=SKL.z&&skTarget();return t?t[0]:_ob.apply(this,arguments)}}
 {const _nh=nextHint;nextHint=function(){
-  if(!SKL.on&&!DUN.on&&Q&&Q.krowy===1){try{const c=cowsAlive().sort((u,v)=>cheb(player,u)-cheb(player,v))[0];if(c)return{q:{id:'krowy'},text:`Wydój zatrute krowy ${Q.krowyN||0}/${COW_N} — zostało ${mmss(Q.krowyLeft)}! Najbliższa świeci na zielono`,at:{x:c.x,y:c.y},name:'Zatruta krowa',dir:compassDir(c)}}catch(e){}}
-  if(!SKL.on)return _nh.apply(this,arguments);const[t,at]=skTarget();return{q:{id:'skl'},text:t,at:at||null,name:'Skłot',dir:at?compassDir(at):''}}}
-{const _ub=updateBossBar;updateBossBar=function(){const b=SKL.on&&actors&&actors.find(a=>a.type==='nafciarz'&&a.alive&&a.aware&&state.mode==='combat');if(!b)return _ub.apply(this,arguments);
+  if(!DUN.on&&Q&&Q.krowy===1){try{const c=cowsAlive().sort((u,v)=>cheb(player,u)-cheb(player,v))[0];if(c)return{q:{id:'krowy'},text:`Wydój zatrute krowy ${Q.krowyN||0}/${COW_N} — zostało ${mmss(Q.krowyLeft)}! Najbliższa świeci na zielono`,at:{x:c.x,y:c.y},name:'Zatruta krowa',dir:compassDir(c)}}catch(e){}}
+  const sk=SKL.z&&skTarget();if(!sk)return _nh.apply(this,arguments);const[t,at]=sk;return{q:{id:'skl'},text:t,at:at||null,name:'Skłot',dir:at?compassDir(at):''}}}
+{const _ub=updateBossBar;updateBossBar=function(){const b=SKL.z&&actors&&actors.find(a=>a.type==='nafciarz'&&a.alive&&a.aware&&state.mode==='combat');if(!b)return _ub.apply(this,arguments);
   const el=$('#bossbar');el.hidden=false;$('#bossName').textContent=b.phase>=2?'NAFCIARZ — ZAPALNICZKA!':b.phase>=1?'NAFCIARZ — WIELKI WYCIEK':'NAFCIARZ';el.classList.toggle('hard',b.phase>=2);$('#bossHp').style.width=clamp(b.hp/b.maxHp*100,0,100)+'%'}}
 
 /* ---------- interakcje ---------- */
 {const _it=interactTile;interactTile=function(t,walk){const p=props[idx(t.x,t.y)];
-  if(p&&(p.type==='drogaZ'||p.type==='drogaW')){approachAnd({x:t.x,y:t.y},()=>{if(p.type==='drogaZ')skEnter();else skExit()});return}
+  if(p&&(p.type==='drogaZ'||p.type==='drogaW')){approachAnd({x:t.x,y:t.y},()=>{sfx('ui');log(p.type==='drogaZ'?'Drogowskaz: SKŁOT. Droga biegnie pod wiaduktem na zachód — wystarczy iść.':'Drogowskaz: ZAJEZDNIA. Droga biegnie pod wiaduktem na wschód.','l-chat')});return}
   return _it.apply(this,arguments)}}
 {const _h=updateHover;updateHover=function(){const r=_h.apply(this,arguments);try{if(!hover||!hover.tile)return r;const p=props[idx(hover.tile.x,hover.tile.y)];if(!p)return r;
   const L={drogaZ:'<b>Drogowskaz: SKŁOT ←</b><br><span class="dim">Bezdomni, skatepark i stacja Nafciarza</span>',drogaW:'<b>Drogowskaz: ZAJEZDNIA →</b>',dystrybutor:'<b>Dystrybutor PALIWEX</b><br><span class="dim">kapie ropa</span>',
@@ -18550,7 +18519,7 @@ function skRing(e,r,dur){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(d
 function skIgnite(e){const n=igniteTar(e.x,e.y,40);shake=12;sfx('explode');try{explodeFx(e.x,e.y,.9)}catch(er){}
   log(`NAFCIARZ pstryka zapalniczką. Ropa staje w ogniu — ${n} kałuż płonie!`,'l-dmg');floatText(e,'FFFFUUUM!','#ff8a2a',1.4)}
 function skTick(dt){
-  if(!SKL.on||!player)return;
+  if(!SKL.z||!player)return;
   // ropa parzy (czas rzeczywisty i eksploracja)
   SKL.oilT-=dt;if(SKL.oilT<=0){SKL.oilT=1.2;
     if(player.alive&&(isRt()||state.mode!=='combat')&&tarAt(player.x,player.y)&&!(player.iframe>0)){const d=2;player.hp-=d;floatText(player,`−${d} ropa`,'#c8a060',.8);if(Math.random()<.3)bark(player,pick(['Lepi się!','Parzy jak diabli!','Nogi mi grzęzną!']));
@@ -18562,7 +18531,7 @@ function skTick(dt){
   if(S.aware&&(!SKL.last||SKL.last.x!==S.x||SKL.last.y!==S.y)){if(SKL.last)addTar(SKL.last.x,SKL.last.y,16);SKL.last={x:S.x,y:S.y}}
   if(S.aware&&state.mode==='combat'){
     if(S.phase<1&&S.hp<=S.maxHp*.5){S.phase=1;skRing(S,3,30);log('NAFCIARZ: WIELKI WYCIEK! Rozbija beczkę — ropa rozlewa się wokół niego, a z zaplecza wybiegają pomocnicy!','l-dmg');
-      for(const[x,y]of[[9,24],[22,40],[6,33]]){const s=freeNear(x,y,2);if(s){const r=enemy('nafciarczyk',s.x,s.y,'nafta',{dyn:true,weaponId:'rura'});r.oilImm=1;r.aware=true}}if(state.mode==='combat')joinNewcomers()}
+      for(const[x,y]of[[9,24],[22,40],[6,33]]){const s=freeNear(x+SKO[0],y+SKO[1],2);if(s){const r=enemy('nafciarczyk',s.x,s.y,'nafta',{dyn:true,weaponId:'rura'});r.oilImm=1;r.aware=true}}if(state.mode==='combat')joinNewcomers()}
     if(S.phase<2&&S.hp<=S.maxHp*.25){S.phase=2;skRing(S,2,30);bark(S,'Ognia!');log('NAFCIARZ wyciąga zapalniczkę! UCIEKAJ Z ROPY — za chwilę wszystko stanie w ogniu!','l-dmg');
       if(isRt())S.igniteAt=TIME+2.4;else S.igniteTurn=1}
     if(S.igniteAt&&TIME>=S.igniteAt){S.igniteAt=0;skIgnite(S);S.nextIgnite=TIME+16}
@@ -18571,21 +18540,21 @@ function skTick(dt){
 }
 // czas rzeczywisty: wylewanie ropy
 {const _re=rtEnemy;rtEnemy=function(e){
-  if(e.type==='nafciarz'&&!e.attacking&&SKL.on){const T=foeTarget(e);if(T){const d=cheb(e,T);if((e.nextPour||0)<TIME&&d<=7&&d>=1&&los(e.x,e.y,T.x,T.y)){e.nextPour=TIME+(e.phase>=1?4.2:6.5);skPour(e,T,7,28);e.cd=Math.max(e.cd,1.0);return}}}
+  if(e.type==='nafciarz'&&!e.attacking){const T=foeTarget(e);if(T){const d=cheb(e,T);if((e.nextPour||0)<TIME&&d<=7&&d>=1&&los(e.x,e.y,T.x,T.y)){e.nextPour=TIME+(e.phase>=1?4.2:6.5);skPour(e,T,7,28);e.cd=Math.max(e.cd,1.0);return}}}
   return _re.apply(this,arguments)}}
 // tura po turze
 {const _ea=enemyAct;enemyAct=async function(e){
-  if(e.type==='nafciarz'&&e.alive&&SKL.on){if(e.igniteTurn){e.igniteTurn=0;skIgnite(e);e.ap=Math.max(0,(e.ap||0)-3);await sleep(420)}
+  if(e.type==='nafciarz'&&e.alive){if(e.igniteTurn){e.igniteTurn=0;skIgnite(e);e.ap=Math.max(0,(e.ap||0)-3);await sleep(420)}
     e.turnN=(e.turnN||0)+1;const T=foeTarget(e);if(T){const d=cheb(e,T);if(e.turnN%2===1&&d<=7&&d>=1&&los(e.x,e.y,T.x,T.y)){skPour(e,T,7,40);e.ap=Math.max(0,(e.ap||0)-4);await sleep(400)}}
     if(e.phase>=2&&e.turnN%4===0){bark(e,'Jeszcze raz!');e.igniteTurn=1}}
   return _ea.apply(this,arguments)}}
 // tura po turze: ropa parzy i zabiera 2 PA w następnej turze
-{const _ep=endPlayerTurn;endPlayerTurn=function(){if(SKL.on&&player.alive&&tarAt(player.x,player.y)){player.hp-=3;floatText(player,'−3 ropa','#c8a060',.8);if(!wearing('smarobiegi')){player.oilPen=2;log('Stoisz w ropie: −3 PŻ i −2 PA w następnej turze.','l-dmg')}if(player.hp<=0){player.hp=0;die('Utonąłeś w ropie Nafciarza.');return}}return _ep.apply(this,arguments)}}
+{const _ep=endPlayerTurn;endPlayerTurn=function(){if(SKL.z&&player.alive&&tarAt(player.x,player.y)){player.hp-=3;floatText(player,'−3 ropa','#c8a060',.8);if(!wearing('smarobiegi')){player.oilPen=2;log('Stoisz w ropie: −3 PŻ i −2 PA w następnej turze.','l-dmg')}if(player.hp<=0){player.hp=0;die('Utonąłeś w ropie Nafciarza.');return}}return _ep.apply(this,arguments)}}
 // granat w ropie = pożar
-{const _ex=explodeFx;explodeFx=function(tx,ty,size){const r=_ex.apply(this,arguments);try{if(SKL.on&&tarPools.length&&state.mode==='combat'){const n=igniteTar(Math.round(tx),Math.round(ty),2);if(n)log(`Wybuch podpala ropę (${n} kałuż)!`,'l-good')}}catch(e){}return r}}
+{const _ex=explodeFx;explodeFx=function(tx,ty,size){const r=_ex.apply(this,arguments);try{if(SKL.z&&tarPools.length&&state.mode==='combat'){const n=igniteTar(Math.round(tx),Math.round(ty),2);if(n)log(`Wybuch podpala ropę (${n} kałuż)!`,'l-good')}}catch(e){}return r}}
 // zgon Nafciarza: SMAROBIEGI
 {const _k=kill;kill=function(t,att){const r=_k.apply(this,arguments);try{
-  if(t&&t.type==='nafciarz'&&SKL.on){const D=skQ();D.boss=1;shake=12;sfx('level');
+  if(t&&t.type==='nafciarz'){const D=skQ();D.boss=1;shake=12;sfx('level');
     const c=corpses[corpses.length-1],e={id:'smarobiegi',qty:1,r:4,nm:'Smarobiegi Nafciarza'};
     if(c&&c.x===t.x&&c.y===t.y)c.items.push(e,{id:'n_nafta',qty:1});else addItem(player.inv,'smarobiegi',1,0,0,e);
     log('NAFCIARZ pada w kałużę własnej ropy. Z nóg zsuwają mu się lśniące, czarne buty — SMAROBIEGI.','l-good');
@@ -18623,7 +18592,7 @@ function cowSpawn(n){
   const reach=new Uint8Array(N),q=[idx(player.x,player.y)];reach[q[0]]=1;
   while(q.length){const i=q.pop(),x=xOf(i),y=(i/MW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const j=idx(nx,ny);if(reach[j]||solid(nx,ny))continue;reach[j]=1;q.push(j)}}
   const ok=['grass','dirt','sand','plesn','mud','gravel','rubble'],cand=[];
-  for(let i=0;i<N;i++){if(!reach[i])continue;const x=xOf(i),y=(i/MW)|0;if(!ok.includes(ground[i])||props[i])continue;const d=Math.max(Math.abs(x-player.x),Math.abs(y-player.y));if(d<12||d>75)continue;if(x>=2&&x<=21&&y>=14&&y<=34)continue;cand.push({x,y})}
+  for(let i=0;i<N;i++){if(!reach[i])continue;const x=xOf(i),y=(i/MW)|0;if(!ok.includes(ground[i])||props[i])continue;const d=Math.max(Math.abs(x-player.x),Math.abs(y-player.y));if(d<12||d>75||zoneAt(x,y)==='pd')continue;if(x>=2&&x<=21&&y>=14&&y<=34)continue;cand.push({x,y})}
   const got=[];for(let t=0;t<4000&&got.length<n;t++){const c=cand[(Math.random()*cand.length)|0];if(!c)break;if(got.every(g=>Math.max(Math.abs(g.x-c.x),Math.abs(g.y-c.y))>=16)&&passable(c.x,c.y))got.push(c)}
   for(const c of got){const a=enemy('krowaT',c.x,c.y,'krowy',{faction:'neutral',dlg:'krowaT',wander:true,temper:3,anger:0,dyn:true});a.cowT=8+Math.random()*12}
   return got.length;
@@ -18638,7 +18607,7 @@ function cowMilk(a){
 DLG.krowaT={start:()=>'m',nodes:{m:{t:()=>Q.krowy===1?'(Krowa świeci lekko na zielono i patrzy na ciebie z wyrzutem. Wymię ma pełne. Muuu.)':'(Zielonkawa krowa przeżuwa coś, co kiedyś było oponą.)',o:[
   {t:'Wydój ją — szybko!',cond:()=>Q.krowy===1,act:a=>cowMilk(dlg&&dlg.npc||a)},{t:'Zostaw krowę.'}]}}};
 function cowTick(dt){
-  if(Q.krowy!==1||SKL.on||DUN.on||!player||!player.alive)return;
+  if(Q.krowy!==1||DUN.on||!player||!player.alive)return;
   if(state.mode==='explore'||state.mode==='combat'){if(!modalKind)Q.krowyLeft-=dt}
   if(Q.krowyLeft<=0){Q.krowy=3;for(const a of cowsAlive()){a.gone=true;a.alive=false}sfx('alert');log('Za późno! Zatrute mleko się zważyło, a krowy rozlazły się po pustkowiu. Onlyballs da ci drugą szansę.','l-dmg');updateHUD();return}
   // krowy wędrują po całej mapie
@@ -18671,7 +18640,7 @@ const mmss=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.floor(Math.max(0,s)
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{
   const D=skQ(),sign={x:SK_SIGN.x,y:SK_SIGN.y},ob=()=>{const a=actors.find(a=>a.dlg==='onlyballs');return a?{x:a.x,y:a.y}:{x:17,y:25}};
   L.splice(4,0,{id:'skl',name:'Skłot i Nafciarz',prio:4,lvl:5,st:()=>D.zyga>=2?'done':D.zyga||D.v?'active':'avail',
-    step:()=>!D.v?['Na zachód od Zajezdni, za płotem, stoi drogowskaz do Skłotu pod Wiaduktem.',sign]:D.boss?['Wróć do Starego Zygi w skłocie (drogowskaz na zachód od Zajezdni).',sign]:['Skłot pod Wiaduktem: pokonaj NAFCIARZA na stacji PALIWEX (drogowskaz na zachód od Zajezdni).',sign],
+    step:()=>{const z=actors.find(a=>a.dlg==='zyga'&&a.alive&&!a.gone),N=actors.find(a=>a.type==='nafciarz'&&a.alive&&!a.gone),p=a=>a?{x:a.x,y:a.y}:sign;return!D.v?['Na zachód od Zajezdni, zaraz za płotem, droga schodzi pod wiadukt do Skłotu.',sign]:D.boss?['Wróć do Starego Zygi w skłocie, na zachód od Zajezdni.',p(z)]:['Skłot pod Wiaduktem: pokonaj NAFCIARZA na stacji PALIWEX — po drugiej stronie skłotu, na zachodzie.',p(N)]},
     rumor:'za wiaduktem na zachodzie jest skłot, a stację benzynową trzyma jakiś Nafciarz'});
   L.splice(1,0,{id:'krowy',name:'Zatrute krowy',prio:1,lvl:1,st:()=>Q.krowy===4?'done':(Q.krowy>=1&&Q.krowy<=3)?'active':(wearing('smarobiegi')||has('smarobiegi'))?'avail':'locked',
     step:()=>{if(!Q.krowy)return[wearing('smarobiegi')?'Onlyballs przy bramie Zajezdni ma nowe zadanie dla kogoś w Smarobiegach.':'Załóż Smarobiegi (buty) i pogadaj z Onlyballsem.',ob()];
@@ -18983,9 +18952,7 @@ function tabBuild(){
     const b=E(68,56,{name:'Baron Kół',look:'baron',weaponId:'pompka',wander:false,maxHp:150,skill:68,dr:3,xp:400,scale:1.15,miniBoss:1});}
   if(Q.fik!==2&&Q.fik!==4){const k=npc('fikol',63,58,'Fikoł','fikol',{faction:'town',wander:true,scale:.72,maxHp:30});k.fik=1;k.noFight=1;k.dyn=true}
 }
-{const _se=skEnter;skEnter=function(){const r=_se.apply(this,arguments);try{if(SKL.on&&Q.tabQ===1)for(const a of actors)if(a.group==='tabor'&&a.alive&&a.faction!=='hostile'){a.faction='hostile';a.anger=9}}catch(e){}return r}}
-{const _rg=region;region=function(x,y){if(SKL.on&&x>=55&&y>=49)return'Skłot · Tabor Rdzawych Kół';return _rg.apply(this,arguments)}}
-setInterval(()=>{try{if(!SKL.on||Q.tabQ!==1)return;if(!actors.some(a=>a.group==='tabor'&&a.alive&&!a.gone)){Q.tabQ=2;sfx('level');log('Tabor Rdzawych Kół rozbity. Wozy stoją puste. Wracaj do Onlyballsa.','l-good')}}catch(e){}},700);
+setInterval(()=>{try{if(!player||!ground||!ground.B||!Q||Q.tabQ!==1||state.mode==='title')return;if(!actors.some(a=>a.group==='tabor'&&a.alive&&!a.gone)){Q.tabQ=2;sfx('level');log('Tabor Rdzawych Kół rozbity. Wozy stoją puste. Wracaj do Onlyballsa.','l-good')}}catch(e){}},700);
 
 /* ---------- Cypis: handel ---------- */
 const CYP_STOCK=[['czolowka',260],['bandaz',12],['konserwa',10],['stym',60],['granat',45],['muchozol',40]];
@@ -19014,13 +18981,13 @@ DLG.cypis={start:()=>'hi',nodes:{
     czIntro:{t:'(Onlyballs zamiera w pół słowa i wpatruje się w twoje czoło.) Czekaj. Czekaj, czekaj. SKĄD TY JĄ MASZ?! To moja czołówka! Laserowa! Ktoś mi ją zajebał! Spałem jak dziecko, z kulą kręglarską, i ktoś się nie bał… ktoś się NIE BAŁ i zajebał!',o:[
       {t:'Kupiłem od Cypisa z taboru w skłocie.',go:'czCyp'},{t:'Znalazłem.',go:'czCyp'}]},
     czCyp:{t:'Cypis. Tabor Rdzawych Kół. Wiedziałem! Tydzień temu kręcili się koło Zajezdni i nagle mi świeci mniej w życiu. Słuchaj. Czołówkę zatrzymaj, tobie lepiej leży. Ale ten tabor — to paserzy i złodzieje, okradają każdego na pustkowiu. Rozbij ich. Wszystkich, co stanęli przy wozach z bronią. Dzieciaka zostaw w spokoju, on tylko nosi worki.',o:[
-      {t:'Rozbiję tabor.',act:()=>{Q.tabQ=1;log('Nowe zadanie Onlyballsa: Rozbić Tabor Rdzawych Kół w skłocie (skatepark). Dzieciak — Fikoł — nie jest celem.','l-good');if(SKL.on)for(const a of actors)if(a.group==='tabor'&&a.alive)a.faction='hostile'}},{t:'Nie teraz.',go:()=>_st()}]},
+      {t:'Rozbiję tabor.',act:()=>{Q.tabQ=1;log('Nowe zadanie Onlyballsa: Rozbić Tabor Rdzawych Kół w skłocie (skatepark). Dzieciak — Fikoł — nie jest celem.','l-good');for(const a of actors)if(a.group==='tabor'&&a.alive)a.faction='hostile'}},{t:'Nie teraz.',go:()=>_st()}]},
     czEnd:{t:'Tabor rozbity? Wozy puste? (Onlyballs odetchnął, aż mu broda zafalowała.) Dobra robota. Daj, podkręcę ci tę czołówkę — mam w kieszeni lepszy kondensator, kulisty oczywiście. Teraz laser wytrzyma dłużej. I masz — śruby. Uczciwie zarobione, nie jak u Cypisa.',o:[
       {t:'Dzięki, Onlyballs.',act:()=>{Q.tabQ=3;for(const e of player.inv)if(e.id==='czolowka'){czState(e).max=25;czState(e).ch=25}player.sruby+=600;gainXp(500);sfx('level');log('NAGRODA: czołówka podkręcona (laser: 25 ładunków), 600 śrub, 500 PD.','l-good');updateHUD()},go:()=>_st()}]}
   })}
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{const ob=()=>{const a=actors.find(a=>a.dlg==='onlyballs');return a?{x:a.x,y:a.y}:{x:17,y:25}};
   L.splice(2,0,{id:'tabor',name:'Czołówka Onlyballsa',prio:5,lvl:6,st:()=>Q.tabQ===3?'done':Q.tabQ?'active':(wearing('czolowka')?'avail':'locked'),
-    step:()=>!Q.tabQ?['Pokaż się Onlyballsowi z czołówką na głowie.',ob()]:Q.tabQ===1?['Rozbij Tabor Rdzawych Kół w skatepark skłotu (drogowskaz na zachód od Zajezdni).',SKL.on?{x:64,y:55}:{x:SK_SIGN.x,y:SK_SIGN.y}]:['Wróć do Onlyballsa.',ob()]})}catch(e){}return L}}
+    step:()=>!Q.tabQ?['Pokaż się Onlyballsowi z czołówką na głowie.',ob()]:Q.tabQ===1?['Rozbij Tabor Rdzawych Kół w skatepark skłotu na zachód od Zajezdni.',{x:64+SKO[0],y:55+SKO[1]}]:['Wróć do Onlyballsa.',ob()]})}catch(e){}return L}}
 
 /* ---------- czołówka: tryby ---------- */
 const CZ_MODES=['Słabe światło','Mocne światło','Strobo','Laser'];
@@ -19082,17 +19049,17 @@ const EKIPA_NAMES=['Gruby Benek','Łysy z Kanału','Siostra Rdza','Kapral Bimber
 let ekipaT=0,ekipaN=0;
 function ekipaSpawn(){
   const ok=['grass','dirt','sand','rubble','gravel','plesn','mud'],c=[];
-  const others=actors.filter(a=>a.miniBoss&&a.alive&&!a.gone&&!a.dlg);
-  for(let k=0;k<1500&&c.length<1;k++){const x=rnd(GX0+3,GX1-4),y=rnd(3,GY1-4);if(!inb(x,y))continue;const d=cheb(player,{x,y});if(d<20)continue;if(others.some(o=>cheb(o,{x,y})<18))continue;if(x>=2&&x<=21&&y>=14&&y<=34)continue;const i=idx(x,y);if(!ok.includes(ground[i])||!passable(x,y)||visible[i])continue;c.push({x,y})}
+  const others=actors.filter(a=>a.miniBoss&&a.alive&&!a.gone&&!a.dlg&&a.group!=='tabor');
+  for(let k=0;k<1500&&c.length<1;k++){const x=rnd(3,SW-4),y=rnd(3,SH0-4);if(!inb(x,y))continue;const d=cheb(player,{x,y});if(d<20)continue;if(others.some(o=>cheb(o,{x,y})<18))continue;if(x>=2&&x<=21&&y>=14&&y<=34)continue;const i=idx(x,y);if(!ok.includes(ground[i])||!passable(x,y)||visible[i])continue;c.push({x,y})}
   if(!c.length)return false;const p=c[0],g='ekipa'+(++ekipaN),lv=Math.max(1,player.level||1),name=pick(EKIPA_NAMES);
   const wt=ekWeapons(Math.min(5,1+Math.floor(lv/3))),wl=ekWeapons(Math.max(1,Math.floor(lv/3)));
   const b=enemy(lv>=8?'kolumnowiec':'szabrownik',p.x,p.y,g,{name:`${name} (poz. ${lv})`,weaponId:pick(wt),maxHp:Math.round(55+lv*24),skill:Math.min(96,56+lv*3),dr:2+Math.floor(lv/3),ac:6+Math.floor(lv/2),maxAp:7+(lv>=9?1:0),xp:Math.round(60+lv*40),scale:1.22,boss:true,miniBoss:1,miniLv:lv,dyn:true,wander:false});b.camp={x:p.x,y:p.y};try{for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1],[2,0]]){const fx=p.x+dx,fy=p.y+dy,fi=idx(fx,fy);if(inb(fx,fy)&&!walls[fi]&&!props[fi]&&ground[fi]!=='water'&&!actorAt(fx,fy)){props[fi]=Object.assign({type:'fire',v:0,seed:fi},PROPDEF.fire||{});break}}}catch(e){}
   for(let k=0;k<3;k++){const s=freeNear(p.x+rnd(-2,2),p.y+rnd(-2,2),3);if(s)enemy(pick(['szabrownik','szabrownik','kolumnowiec']),s.x,s.y,g,{weaponId:pick(wl),maxHp:Math.round(14+lv*5),skill:Math.min(90,46+lv*2),dr:Math.floor(lv/4),xp:Math.round(25+lv*8),dyn:true,wander:true,camp:{x:p.x,y:p.y}})}
   log(`Na pustkowiu pojawiła się ekipa: ${name} (poziom ${lv}, jak ty) z trzema kumplami rozbiła obóz (${compassDir(p)}). Siedzą tam i czekają — mini-boss ma lepszy łup.`,'l-rad');sfx('alert');return true}
 function ekWeapons(t){const L=[];for(const id in ITEMS){const it=ITEMS[id];if(it.type!=='weapon'||it.unique||it.tool||it.noLoot||!it.price||GEAR_EXCLUDE.has(id))continue;const wt=it.t||1;if(wt===t||wt===t-1)L.push(id)}return L.length?L:['rura','nagan']}
-setInterval(()=>{try{if(!player||!player.alive||state.mode==='title'||state.mode==='over'||modalKind)return;if((typeof DUN!=='undefined'&&DUN.on)||SKL.on||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&STW.on)||(BX&&BX.on)))||(combat&&combat.defense))return;
+setInterval(()=>{try{if(!player||!player.alive||state.mode==='title'||state.mode==='over'||modalKind)return;if((typeof DUN!=='undefined'&&DUN.on)||SKL.z||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&STW.z)||(BX&&BX.on)))||(combat&&combat.defense))return;
   const every=String(player.name||'').trim().toLowerCase()==='random'?30:300;if(calmOn())return;ekipaT+=1;if(ekipaT<every)return;
-  const live=actors.filter(a=>a.miniBoss&&a.alive&&!a.gone&&!a.dlg).length;if(live>=3){ekipaT=every-20;return}
+  const live=actors.filter(a=>a.miniBoss&&a.alive&&!a.gone&&!a.dlg&&a.group!=='tabor').length;if(live>=3){ekipaT=every-20;return}
   if(ekipaSpawn())ekipaT=0;else ekipaT=every-5}catch(e){}},1000);
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{ekipaT=0;if(String(player.name||'').trim().toLowerCase()==='random')log('Random? Pustkowie lubi niespodzianki. Ekipy z mini-bossami będą przychodzić co 30 sekund.','l-dmg')}catch(e){}return r}}
 
@@ -19174,13 +19141,6 @@ function pdBuild(){
   if(!D.d2){for(const[x,y]of[[83,31],[89,31],[83,37],[89,37],[78,25],[95,43]])E('dingo',x,y,'pd2');for(const[x,y]of[[86,35],[80,40],[92,26]])E('dingoT',x,y,'pd2')}
   if(!D.boss){for(const[x,y]of[[80,55],[92,55],[80,69],[92,69]])E('dingoT',x,y,'pd3');const b=enemy('alfa',86,57,'pd3',{wander:false});b.phase=0}
 }
-{const _rg=region;region=function(x,y){if(!SKL.on)return _rg.apply(this,arguments);
-  if(x>=75)return y<=23?'Psia Dziura · Psiarnia':y<=45?'Psia Dziura · Montownia':'Psia Dziura · Generator';if(y>=63)return'Skłot · Nieużytki';return _rg.apply(this,arguments)}}
-{const _t=skTarget;skTarget=function(){const r=_t.apply(this,arguments);try{const D=pdQ();if(D.boss)return r;
-  if(region(player.x,player.y).startsWith('Psia Dziura')||/spokojny|Smarobiegi — Onlyballs/.test(r[0])){
-    if(!D.d1)return['PSIA DZIURA, poziom 1 — Psiarnia: rozwal mechaniczne dingo. Krata do Montowni podniesie się sama.',{x:86,y:22}];
-    if(!D.d2)return['Poziom 2 — Montownia: psy montowane na taśmie. Rozwal wszystkie, krata do Dziury się podniesie.',{x:86,y:44}];
-    const a=actors.find(a=>a.alfa&&a.alive);return['Poziom 3 — Dziura: ALFA-DINGO przy Generatorze Psów. Rozwal ją, a nocne sfory przestaną przychodzić.',a?{x:a.x,y:a.y}:{x:86,y:62}]}}catch(e){}return r}}
 {const _h=updateHover;updateHover=function(){const r=_h.apply(this,arguments);try{if(!hover||!hover.tile)return r;const p=props[idx(hover.tile.x,hover.tile.y)];if(!p)return r;const tip=$('#tip');if(!tip||tip.hidden)return r;
   if(p.type==='krata'&&String(p.gate).startsWith('pd'))tip.innerHTML=p.open?'<b>Krata</b> · podniesiona':'<b>Krata</b><br><span class="dim">podniesie się, gdy rozwalisz psy na tym poziomie</span>';
   if(p.type==='psiGen')tip.innerHTML=p.broken?'<b>Generator Psów</b> · zgaszony':'<b>Generator Psów</b><br><span class="dim">połączony z obrożą ALFY</span>'}catch(e){}return r}}
@@ -19188,8 +19148,8 @@ function pdBuild(){
 /* ---------- walka w Psiej Dziurze ---------- */
 let pdChk=0;
 function pdTick(dt){
-  if(!SKL.on||!player)return;pdChk-=dt;if(pdChk>0)return;pdChk=.3;const D=pdQ();
-  if(!D.seen&&player.x>=75){D.seen=1;log('PSIA DZIURA. Metaliczne szczekanie, zapach smaru i spalonej izolacji. Z głębi dochodzi wycie — niskie, elektryczne.','l-dmg')}
+  if(!player||zoneAt(player.x,player.y)!=='pd')return;pdChk-=dt;if(pdChk>0)return;pdChk=.3;const D=pdQ();
+  if(!D.seen){D.seen=1;log('PSIA DZIURA. Metaliczne szczekanie, zapach smaru i spalonej izolacji. Z głębi dochodzi wycie — niskie, elektryczne.','l-dmg')}
   for(const k of[1,2]){if(D['d'+k])continue;if(actors.some(a=>a.group==='pd'+k&&a.alive&&!a.gone&&a.faction==='hostile'))continue;
     D['d'+k]=1;for(const p of props)if(p&&p.type==='krata'&&p.gate==='pd'+k){p.open=1;p.block=0}F3.gen=-1;sfx('level');gainXp(160*k);
     log(k===1?'PSIARNIA CZYSTA. Krata do Montowni podnosi się z jękiem.':'MONTOWNIA CZYSTA. Krata do Dziury staje otworem. Z dołu — wycie ALFY.','l-good')}
@@ -19199,25 +19159,25 @@ function pdTick(dt){
   if(isRt()&&(A.nextHowl||0)<TIME){A.nextHowl=TIME+(A.phase>=1?8:11);pdCall(A,2,'dingo')}
 }
 function pdCall(A,n,t){const live=actors.filter(a=>a.group==='pd3'&&a.alive&&!a.alfa).length;if(live>=6)return;bark(A,'AUUUUU!');sfx('alert');shake=6;
-  for(let k=0;k<n;k++){const s=freeNear(86+rnd(-3,3),63+rnd(-2,3),3);if(s){const d=enemy(t,s.x,s.y,'pd3',{dyn:true});d.aware=true}}if(state.mode==='combat')joinNewcomers()}
+  for(let k=0;k<n;k++){const s=freeNear(86+PDO[0]+rnd(-3,3),63+PDO[1]+rnd(-2,3),3);if(s){const d=enemy(t,s.x,s.y,'pd3',{dyn:true});d.aware=true}}if(state.mode==='combat')joinNewcomers()}
 {const _dd=dealDamage;dealDamage=function(tgt,dmg,att,o){if(tgt&&tgt.alfa){if(tgt.armorUntil>TIME){dmg=Math.max(1,Math.round(dmg*.15));if(Math.random()<.4)floatText(tgt,'PANCERZ','#9ab0c8',.7)}else if(tgt.overheat)dmg=Math.round(dmg*1.25)}return _dd.call(this,tgt,dmg,att,o)}}
 {const _re=rtEnemy;rtEnemy=function(e){if(e&&e.alfa&&e.overheat&&e.cd>0)e.cd-=.02;return _re.apply(this,arguments)}}
-{const _ea=enemyAct;enemyAct=async function(e){if(e&&e.alfa&&e.alive&&SKL.on){e.turnN=(e.turnN||0)+1;if(e.turnN%3===0)pdCall(e,2,'dingo');if(e.armorUntil>TIME&&e.turnN%2===0)e.armorUntil=0}return _ea.apply(this,arguments)}}
+{const _ea=enemyAct;enemyAct=async function(e){if(e&&e.alfa&&e.alive){e.turnN=(e.turnN||0)+1;if(e.turnN%3===0)pdCall(e,2,'dingo');if(e.armorUntil>TIME&&e.turnN%2===0)e.armorUntil=0}return _ea.apply(this,arguments)}}
 {const _k=kill;kill=function(t,att){const r=_k.apply(this,arguments);try{
-  if(t&&t.alfa){const D=pdQ();D.boss=1;shake=16;sfx('explode');try{explodeFx(86,63,1.6)}catch(e){}
+  if(t&&t.alfa){const D=pdQ();D.boss=1;shake=16;sfx('explode');try{explodeFx(86+PDO[0],63+PDO[1],1.6)}catch(e){}
     for(const p of props)if(p&&p.type==='psiGen')p.broken=1;F3.gen=-1;
     const c=corpses[corpses.length-1];const it={id:'psiPancerz',qty:1,r:4,nm:'Płyty Alfy'};if(c&&c.x===t.x&&c.y===t.y)c.items.push(it,{id:'sruby',qty:400});else addItem(player.inv,'psiPancerz',1,0,0,it);
     for(const a of actors)if(a.dingo&&a.alive&&a!==t&&a.dyn){a.hp=0;try{_k(a,att)}catch(e){}}
     log('ALFA-DINGO pada z ostatnim, zgrzytliwym wyciem. Kabel w obroży iskrzy — GENERATOR PSÓW gaśnie. Nocne sfory nie wrócą. W szczątkach: Pancerz z psich płyt.','l-good')}
 }catch(e){console.warn(e)}return r}}
-{const _ub=updateBossBar;updateBossBar=function(){const b=SKL.on&&actors&&actors.find(a=>a.alfa&&a.alive&&a.aware&&state.mode==='combat');if(!b)return _ub.apply(this,arguments);
+{const _ub=updateBossBar;updateBossBar=function(){const b=SKL.z&&actors&&actors.find(a=>a.alfa&&a.alive&&a.aware&&state.mode==='combat');if(!b)return _ub.apply(this,arguments);
   const el=$('#bossbar');el.hidden=false;$('#bossName').textContent=b.armorUntil>TIME?'ALFA-DINGO — PANCERZ':b.phase>=2?'ALFA-DINGO — PRZEGRZANIE':'ALFA-DINGO';el.classList.toggle('hard',b.armorUntil>TIME);$('#bossHp').style.width=clamp(b.hp/b.maxHp*100,0,100)+'%'}}
 
 /* ---------- nocne sfory na pustkowiu ---------- */
 let dingoT=20;
 setInterval(()=>{try{
   if(!player||!player.alive||state.mode==='title'||state.mode==='over')return;
-  if((typeof DUN!=='undefined'&&DUN.on)||SKL.on||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&STW.on)||(BX&&BX.on))))return;const n=nightF(),W=actors.filter(a=>a.dingoW&&a.alive&&!a.gone);
+  if((typeof DUN!=='undefined'&&DUN.on)||SKL.z||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&STW.z)||(BX&&BX.on))))return;const n=nightF(),W=actors.filter(a=>a.dingoW&&a.alive&&!a.gone);
   if(n<.3){for(const a of W)if(!a.aware){a.gone=true;a.alive=false}return}
   if(pdQ().boss||n<.55||(combat&&combat.defense))return;
   // wędrówka: sfory węszą i zbliżają się
@@ -19227,22 +19187,22 @@ setInterval(()=>{try{
   for(let k=0;k<300&&!p;k++){const x=player.x+rnd(-24,24),y=player.y+rnd(-24,24);if(!inb(x,y))continue;const d=cheb(player,{x,y});if(d<15||d>25)continue;if(x>=2&&x<=21&&y>=14&&y<=34)continue;const i=idx(x,y);if(!ok.includes(ground[i])||!passable(x,y)||visible[i])continue;p={x,y}}
   if(!p)return;const k=2+(Math.random()<.4?1:0);
   for(let i=0;i<k;i++){const s=i?freeNear(p.x,p.y,2):p;if(!s)continue;const d=enemy(i===2?'dingoT':'dingo',s.x,s.y,'sfora',{dyn:true,wander:true});d.dingoW=1;d.huntT=rnd(3,8)}
-  log(`Gdzieś w ciemności metaliczne ujadanie: sfora mechanicznych dingo (${compassDir(p)}). Przychodzą z Psiej Dziury, na wschód od skłotu.`,'l-rad');
+  log(`Gdzieś w ciemności metaliczne ujadanie: sfora mechanicznych dingo (${compassDir(p)}). Przychodzą z Psiej Dziury, na zachód od skłotu.`,'l-rad');
 }catch(e){}},1000);
 
 /* ---------- zegar ekip i ostrzeżenie o dingo ---------- */
 setInterval(()=>{try{const ch=document.querySelector('#topl .chips');if(!ch||!player)return;
   let e=$('#ekipaChip');if(!e){e=document.createElement('span');e.className='chip';e.id='ekipaChip';ch.appendChild(e)}
   let d=$('#dingoChip');if(!d){d=document.createElement('span');d.className='chip warn';d.id='dingoChip';ch.appendChild(d)}
-  const every=String(player.name||'').trim().toLowerCase()==='random'?30:300,live=actors.filter(a=>a.miniBoss&&a.alive&&!a.gone&&!a.dlg).length;
-  const paused=(typeof DUN!=='undefined'&&DUN.on)||SKL.on||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&STW.on)||(BX&&BX.on)))||state.mode==='title';
+  const every=String(player.name||'').trim().toLowerCase()==='random'?30:300,live=actors.filter(a=>a.miniBoss&&a.alive&&!a.gone&&!a.dlg&&a.group!=='tabor').length;
+  const paused=(typeof DUN!=='undefined'&&DUN.on)||SKL.z||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&STW.z)||(BX&&BX.on)))||state.mode==='title';
   e.hidden=state.mode==='title'||calmOn();e.textContent=paused?'Ekipy: tu nie przyjdą':live>=3?'Ekipy: 3 na mapie':`Ekipa za ${mmss(Math.max(0,every-ekipaT))}`;
   const night=nightF()>.55&&!pdQ().boss&&!paused;d.hidden=!night;d.textContent='Noc · dingo na łowach'}catch(er){}},500);
 
 /* ---------- plan zadań ---------- */
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{const D=pdQ();
   L.splice(5,0,{id:'pd',name:'Psia Dziura',prio:6,lvl:9,st:()=>D.boss?'done':D.seen?'active':'avail',
-    step:()=>['Psia Dziura na wschód od skłotu (drogowskaz na zachód od Zajezdni): trzy poziomy mechanicznych dingo i ALFA. Po jej śmierci nocne sfory znikną.',{x:SK_SIGN.x,y:SK_SIGN.y}],
+    step:()=>['Psia Dziura leży za skłotem, na samym zachodzie: trzy poziomy mechanicznych dingo i ALFA. Po jej śmierci nocne sfory znikną.',{x:-74,y:6}],
     rumor:'nocą z zachodu przychodzą metalowe psy — podobno z jakiejś Psiej Dziury za skłotem'})}catch(e){}return L}}
 QUEST_BONUS.push({k:'pd',min:12,name:'Psia Dziura',c:()=>pdQ().boss});
 
@@ -20147,7 +20107,7 @@ function netKrApply(k){try{if(!k||!Array.isArray(k.g)||mpLayer()!==0)return;Q.kr
    • Licznik PRZECIĄŻENIA rośnie, dopóki jesteś w środku; przy 100% wyrzut promieniowania. Zabicie Perszinga, wygaszenie stosu
      i pokonanie bossów zbija przeciążenie. */
 const RK={on:false,surf:null,layer:null,salvo:[],rod3:[],wave:0,waveT:0,tick:0,radT:0,heatT:0,lastGate:'',shT:0};
-const RK_SIGN={x:98,y:23},RK_OUT={x:96,y:23},RK_IN={x:30,y:39};
+const RK_SIGN={x:98,y:23},RK_OUT={x:97,y:22},RK_IN={x:30,y:39};
 const RK_AT={f0up:{x:55,y:7},f1dn:{x:55,y:49},f1up:{x:50,y:80},f2dn:{x:7,y:95}};
 const RK_ARENA={x0:15,y0:92,x1:60,y1:125},RK_STOS={x0:42,y0:53,x1:58,y1:77};
 const rkQ=()=>Q.rk||(Q.rk={got:0,v:0,f0:0,pers:0,puz:0,byt:0,od:0,done:0,heat:35,rods:null,rods0:null});
@@ -20488,7 +20448,7 @@ function rkTarget(){const D=rkQ(),f=rkFloor(player.y),P=rkA('perszing'),B=rkA('b
 /* ---------- plan zadań i licznik ---------- */
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{const D=rkQ();
   L.splice(6,0,{id:'rk',name:'Przeciążenie reaktora',prio:7,lvl:12,st:()=>D.done?'done':(D.got||D.v)?'active':'avail',
-    step:()=>RK.on?rkTarget():['Ośrodek Badań Jądrowych „Promień” na wschodnim końcu starej drogi wojewódzkiej: trzy piętra, Perszing, stos atomowy, BYT i OD. Drogowskaz na skraju mapy.',{x:RK_SIGN.x,y:RK_SIGN.y}],
+    step:()=>RK.on?rkTarget():['Ośrodek Badań Jądrowych „Promień” na wschodnim końcu starej drogi wojewódzkiej: trzy piętra, Perszing, stos atomowy, BYT i OD. Wrota w betonowym gmachu tuż przy drogowskazie.',{x:97,y:20}],
     rumor:'radio na krótkich falach powtarza kobiecym głosem: „przeciążenie reaktora zgodnie z planem”'})}catch(e){}return L}}
 QUEST_BONUS.push({k:'rk',min:14,name:'Przeciążenie reaktora',c:()=>rkQ().done});
 setInterval(()=>{try{const ch=document.querySelector('#topl .chips');if(!ch||!player)return;let e=$('#rkChip');if(!e){e=document.createElement('span');e.className='chip';e.id='rkChip';ch.appendChild(e)}
@@ -20698,7 +20658,7 @@ const SKB_GROUPS=[
   {n:'ludzie Nafciarza',t:['nafciarczyk','nafciarczyk','nafciarczyk'],w:['rura','p64'],c:()=>!skQ().boss},
   {n:'zwiadowcy Kolumny',t:['kolumnowiec','strzelec','kolumnowiec'],w:['p64','rura','obrzyn','kbk'],lv:7}
 ];
-function skbSpot(){for(let k=0;k<160;k++){const x=rnd(4,72),y=rnd(4,76),d=Math.hypot(x-player.x,y-player.y);
+function skbSpot(){for(let k=0;k<160;k++){const x=rnd(4,72)+SKO[0],y=rnd(4,76)+SKO[1],d=Math.hypot(x-player.x,y-player.y);
   if(d<12||d>28||!passable(x,y)||visible[idx(x,y)]||props[idx(x,y)]||tarAt(x,y))continue;return{x,y}}return null}
 function skbSpawn(){
   const G=SKB_GROUPS.filter(g=>(!g.c||g.c())&&(!g.lv||player.level>=g.lv)),g=pick(G);if(!g)return false;
@@ -20708,7 +20668,7 @@ function skbSpawn(){
     const o={dyn:true,wander:true};if(g.w)o.weaponId=pick(g.w);const a=enemy(t,s.x,s.y,'sklotLos',o);a.skbLos=1;a.maxHp=a.hp=Math.round(a.maxHp*m);a.skill=(a.skill||50)+Math.min(14,Math.max(0,lv-6));n++}
   if(n)log(`Na skłot zapuszcza się nowa banda — ${g.n} (${compassDir(p)}). Uważaj na nieużytkach.`,'l-rad');return n>0}
 setInterval(()=>{try{
-  if(!player||!SKL.on||state.mode==='title'||state.mode==='over'){SKB.on=false;return}
+  if(!player||!SKL.z||state.mode==='title'||state.mode==='over'){SKB.on=false;return}
   if(!SKB.on){SKB.on=true;SKB.t=0;SKB.next=25}
   if(state.mode!=='explore'||modalKind)return;
   SKB.t++;if(SKB.t<SKB.next)return;SKB.t=0;SKB.next=rnd(85,130);
@@ -22959,7 +22919,7 @@ setInterval(()=>{try{
      (wskaźnik WYROPIENIE). Rośnie szybciej w walce, w upale, gdy go zostawisz albo w skażeniu; ratują go płyn
      Lugola, zimny okład ze szmat i spokojna rozmowa. U Bronki — zabieg: naciskaj w zielonym polu, by spuścić ropę.
      Płyn Lugola jest potrzebny do startu i do zabiegu. Pęknięcie = porażka (można powtórzyć po godzinie gry). */
-const ROP_SURF={x:33,y:16},ROP_SKL={x:26,y:51},ROP_HOUSE={x0:20,y0:46,x1:32,y1:56};
+const ROP_SURF={x:33,y:16},ROP_SKL={x:26+SKO[0],y:51+SKO[1]},ROP_HOUSE={x0:20,y0:46,x1:32,y1:56};
 const ropQ=()=>Q.rop||(Q.rop={st:0,unl:0,esc:0,p:0,done:0,fails:0,clockLock:0,retry:0,ans:null,hint:null});
 Object.assign(LOOK,{ropien:{skin:'#c99a7c',shirt:'#6a7244',coat:'#4e5a36',long:1,pants:'#3a4230',hair:'#5a4a3a',beard:'#8a7a66',hat:'cap',hatc:'#3a4a2a',scarf:'#d6d0bc'}});
 Object.assign(RIG_PRESET,{ropien:{belly:1,top:'shirt',outer:'field',pants:'cargo',boots:'work',belt:'belt',hair:'short',face:'beard',gear:'cap',ex:['scarf']}});
@@ -22980,37 +22940,24 @@ const ropHHMM=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/
   P(22,48,'bed');P(24,47,'boxes');P(30,47,'crate');P(22,54,'table');P(29,55,'barrel',{kind:'rust'});P(25,55,'fire');P(31,49,'graffiti');P(21,51,'kanapa');
   L.containers[I(30,47)]={name:'Apteczka kompanii',items:[{id:'lugol',qty:1},{id:'bandaz',qty:2},{id:'szmaty',qty:3}]};
 }catch(e){console.warn('ropien dom',e)}return L}}
-{const _rg=region;region=function(x,y){if(typeof SKL!=='undefined'&&SKL.on&&x>=ROP_HOUSE.x0-1&&x<=ROP_HOUSE.x1+1&&y>=ROP_HOUSE.y0-1&&y<=ROP_HOUSE.y1+1)return'Skłot · Opuszczony budynek';return _rg.apply(this,arguments)}}
-
 /* ---------- obecność kapitana ---------- */
 function ropSpawn(x,y){const s=freeNear(x,y,4)||{x,y};const a=npc('ropien',s.x,s.y,'Kapitan Ropień','ropien',{dyn:true,wander:false,rop:1,maxHp:45,hp:45,faction:'town'});a.home={x:s.x,y:s.y};a.px=a.x;a.py=a.y;return a}
 function ropEnsure(){
-  if(!player||!Q||state.mode==='title'||state.mode==='over')return;if(DUN.on||RK.on||STW.on||(BX&&BX.on))return;
-  const R=ropQ(),here=ropA();
-  if(R.esc){if(here)return;
-    const other=SKL.on?(SKL.surf&&SKL.surf.actors):(SKL.layer&&SKL.layer.actors);if(other&&other.some(a=>a.rop&&a.alive&&!a.gone))return;
-    const a=ropSpawn(player.x+1,player.y+1);a.wander=false;return}
-  if(SKL.on){
-    if(R.st>=1){if(SKL.surf)for(const a of SKL.surf.actors)if(a.rop){a.gone=true;a.alive=false}
-      if(R.st===1)R.st=2;if(!here)ropSpawn(ROP_SKL.x,ROP_SKL.y)}
-    return}
-  if(R.st===0){if(!here)ropSpawn(ROP_SURF.x,ROP_SURF.y);return}
-  if(R.st===1&&!here)R.st=2;
+  if(!player||!Q||state.mode==='title'||state.mode==='over'||!ground||!ground.B)return;
+  const R=ropQ(),here=ropA();if(here)return;
+  if(R.esc){const a=ropSpawn(player.x+1,player.y+1);a.wander=false;return}
+  if(R.st===0){ropSpawn(ROP_SURF.x,ROP_SURF.y);return}
+  if(R.st===1)R.st=2;               // dobiegł pod wiadukt i zniknął z oczu
+  ropSpawn(ROP_SKL.x,ROP_SKL.y);
 }
 setInterval(()=>{try{ropEnsure();ropFleeCheck()}catch(e){console.warn('ropien',e)}},500);
 function ropFleeCheck(){if(!Q||!player)return;
-  const R=ropQ();if(R.st!==0||SKL.on||state.mode!=='explore')return;const a=ropA();if(!a||a.journey)return;
+  const R=ropQ();if(R.st!==0||!ground.B||state.mode!=='explore')return;const a=ropA();if(!a||a.journey)return;
   if(cheb(a,player)>4||!visible[idx(a.x,a.y)])return;
   R.st=1;face(a,player);bark(a,pick(['Nie podchodź! To się… to się nie zaraża! Chyba!','Stój! Kompania Sanitarna, odwrót!','Nie patrz na moją szyję!']));
   a.turbo=true;npcWalk(a,NPC_EXIT.zachod,'vanish',null,null);
   setTimeout(()=>log('Kapitan Ropień ucieka na zachód, pod wiadukt — w stronę skłotu. Mówią, że koczuje w opuszczonym budynku za skateparkiem, po lewej.','l-chat'),900);
 }
-// ucieczka z gracza: kapitan idzie za tobą przy wyjściu ze skłotu
-{const _se=skExit;skExit=function(){const R=ropQ(),a=R.esc&&SKL.on?ropA():null,near=a&&cheb(a,player)<=8;const r=_se.apply(this,arguments);
-  try{if(near&&!SKL.on){if(SKL.layer)SKL.layer.actors=SKL.layer.actors.filter(x=>x!==a);const s=freeNear(SK_OUT.x,SK_OUT.y+1,3)||SK_OUT;a.x=a.px=s.x;a.y=a.py=s.y;a.path=[];if(!actors.includes(a))actors.push(a)}}catch(e){}return r}}
-{const _sn=skEnter;skEnter=function(){const R=ropQ(),a=R.esc&&!SKL.on?ropA():null,near=a&&cheb(a,player)<=8;const r=_sn.apply(this,arguments);
-  try{if(near&&SKL.on){if(SKL.surf)SKL.surf.actors=SKL.surf.actors.filter(x=>x!==a);const s=freeNear(SK_IN.x-1,SK_IN.y,3)||SK_IN;a.x=a.px=s.x;a.y=a.py=s.y;a.path=[];a.gone=false;a.alive=true;if(!actors.includes(a))actors.push(a)}}catch(e){}return r}}
-
 /* ---------- rozmowa ---------- */
 function ropClockGen(){
   const R=ropQ(),now=Q.time%1440,used=[now],t=[];
@@ -23020,7 +22967,7 @@ function ropClockGen(){
   DLG.ropien.nodes.clock.o=all.map(h=>({t:'Jest '+h+'.',go:()=>h===R.ans?'clockOk':'clockBad',act:()=>{if(h===R.ans){R.unl=1;gainXp(60)}else{R.clockLock=Q.time+60}}}))
     .concat([{t:'[OKO 8] (Zerknij na jego pęknięty zegarek)',req:['oko',8],cond:()=>!R.hint,go:'clockHint',act:()=>{R.hint=1}},{t:'Nie wiem. Nie mam zegarka.'}]);
 }
-DLG.ropien={start:()=>{const R=ropQ();if(R.st<2&&!SKL.on&&!R.esc)return'flee';return R.esc?'esc':'m'},nodes:{
+DLG.ropien={start:()=>{const R=ropQ();if(R.st<2&&!R.esc)return'flee';return R.esc?'esc':'m'},nodes:{
   flee:{t:'Kapitan Ropień: „Nie! Nie teraz! Odwrót!”',o:[{t:'(Odpuść)'}]},
   m:{t:()=>{const R=ropQ();return R.done?'Kapitan Ropień: „Szyja jak nowa! Bronka ma ręce chirurga i serce sierżanta. Dziękuję ci, żołnierzu.”'
       :R.met?'Kapitan Ropień: „Znowu ty. Dobrze. Byle nie patrzeć na szyję.”'
@@ -23066,7 +23013,7 @@ setInterval(()=>{try{
   if(modalKind&&modalKind!=='dlg'&&modalKind!=='wyrop'){ropUI();return}
   if(modalKind!=='wyrop'){R.p+=ropRate(a)*dt*(modalKind==='dlg'?.3:1);
     ROPS.spikeT-=dt;if(ROPS.spikeT<=0){ROPS.spikeT=7+Math.random()*9;const s=4+Math.random()*7;R.p+=s;if(a&&R.p>40)bark(a,pick(['Pulsuje!','Ała! Rośnie!','Czuję, jak bije serce… w szyi!']));shake=Math.max(shake,1.5)}}
-  if(a&&!SKL.on&&!DUN.on&&!RK.on&&!modalKind){const B=actors.find(x=>x.dlg==='elder'&&x.alive&&!x.gone);if(B&&cheb(a,B)<=2&&cheb(player,B)<=4&&state.mode==='explore')ropFinal()}
+  if(a&&!DUN.on&&!RK.on&&!modalKind){const B=actors.find(x=>x.dlg==='elder'&&x.alive&&!x.gone);if(B&&cheb(a,B)<=2&&cheb(player,B)<=4&&state.mode==='explore')ropFinal()}
   if(R.p>=100)ropBurst();
   // kapitan idzie za graczem
   if(a&&R.esc&&!a.stepping&&!a.path.length&&!(state.mode==='combat'&&!isRt())){const d=cheb(a,player);if(d>2)stepToward(a,player,2500);a.hobble=R.p>80}
@@ -23133,10 +23080,10 @@ function ropUI(){
 /* ---------- plan zadań ---------- */
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{const R=ropQ();
   L.splice(5,0,{id:'ropien',name:'Kapitan Ropień: Wyropienie',prio:5,lvl:3,st:()=>R.done?'done':(R.st>=1||R.unl||R.esc)?'active':'avail',
-    step:()=>{if(R.esc){const B=actors.find(x=>x.dlg==='elder');return['WYROPIENIE: doprowadź kapitana do Babki Bronki w Zajezdni, zanim ropień pęknie.',SKL.on?{x:SK_IN.x,y:SK_IN.y}:B?{x:B.x,y:B.y}:{x:7,y:19}]}
+    step:()=>{if(R.esc){const B=actors.find(x=>x.dlg==='elder');return['WYROPIENIE: doprowadź kapitana do Babki Bronki w Zajezdni, zanim ropień pęknie.',B?{x:B.x,y:B.y}:{x:7,y:19}]}
       if(R.st===0)return['Na skażonym placu ze skrzynią obrony cywilnej (na wschód od Zajezdni) kręci się jakiś kapitan.',ROP_SURF];
-      if(SKL.on)return[R.unl?'Misja specjalna WYROPIENIE: z płynem Lugola porozmawiaj z Kapitanem Ropniem.':'Porozmawiaj z Kapitanem Ropniem w opuszczonym budynku za skateparkiem.',ROP_SKL];
-      return[R.unl?'Misja specjalna WYROPIENIE: weź płyn Lugola i idź do Kapitana Ropnia (skłot, opuszczony budynek za skateparkiem).':'Kapitan Ropień uciekł do skłotu pod wiaduktem — opuszczony budynek za skateparkiem, po lewej.',{x:SK_SIGN.x,y:SK_SIGN.y}]},
+      if(SKL.z)return[R.unl?'Misja specjalna WYROPIENIE: z płynem Lugola porozmawiaj z Kapitanem Ropniem.':'Porozmawiaj z Kapitanem Ropniem w opuszczonym budynku za skateparkiem.',ROP_SKL];
+      return[R.unl?'Misja specjalna WYROPIENIE: weź płyn Lugola i idź do Kapitana Ropnia (skłot, opuszczony budynek za skateparkiem).':'Kapitan Ropień uciekł do skłotu pod wiaduktem — opuszczony budynek za skateparkiem, po lewej.',R.st>=2?ROP_SKL:SK_SIGN]},
     rumor:'przy skażonej skrzyni obrony cywilnej kręci się jakiś kapitan z czymś na szyi'})}catch(e){}return L}}
 
 /* ================= v82: PANEL TESTÓW TRUDNOŚCI (kod 666 w menu) =================
@@ -23782,11 +23729,13 @@ const plCol=r=>shade(r.col||'#e0c080',.25);
    PŁYWANIE: płytka woda spowalnia, w głębokiej płyniesz i tracisz SIŁY (odpoczniesz przy boi, na pomoście, na brzegu).
    SPACJA (albo przycisk NURKUJ) — nurkowanie: kończy się ODDECH, ale pod wodą Sum cię nie widzi, a pijawki odpadają.
    Etapy: 1 Próba wody (3 boje na czas) · 2 Sieci kłusowników · 3 Na dno (soczewki latarni) · 4 Latarnia i Sum Wąsacz. */
-const STW={on:false,surf:null,layer:null,dep:null,sil:100,tlen:100,leech:0,work:null,exT:0,lastSt:-1,mine:{B:0,N:0,O:0},
-  sum:{x:30,y:44,vx:0,vy:0,st:'roam',t:0,tx:0,ty:0,k:0,a:0,gx:30,gy:44},sumNet:null,sumSendT:0,sumHitK:0,rescueT:0,warnT:0,msgT:0};
-const ST_SIGN={x:1,y:52},ST_OUT={x:2,y:52},ST_IN={x:76,y:40},ST_EXIT={x:79,y:40};
-const ST_C={x:38,y:40},ST_ISL={x:38,y:38};
-const ST_BUOYS=[[57,29],[50,40],[57,51]],ST_NETS=[[14,30],[12,42],[16,53],[22,19],[23,62]],ST_DIVES=[[28,53],[48,24],[30,27]];
+const STW={on:false,dep:null,get z(){return!!player&&zoneAt(player.x,player.y)==='st'},sil:100,tlen:100,leech:0,work:null,exT:0,lastSt:-1,mine:{B:0,N:0,O:0},
+  sum:{x:30+STO[0],y:44+STO[1],vx:0,vy:0,st:'roam',t:0,tx:0,ty:0,k:0,a:0,gx:30+STO[0],gy:44+STO[1]},sumNet:null,sumSendT:0,sumHitK:0,rescueT:0,warnT:0,msgT:0};
+const ST_SIGN={x:1,y:52},ST_OUT={x:2,y:52};
+// plan stawów w ich własnych współrzędnych (STP) i te same miejsca na wspólnej mapie
+const STP={C:{x:38,y:40},ISL:{x:38,y:38},EXIT:{x:79,y:40},BUOYS:[[57,29],[50,40],[57,51]],NETS:[[14,30],[12,42],[16,53],[22,19],[23,62]],DIVES:[[28,53],[48,24],[30,27]]};
+const stW=p=>({x:p.x+STO[0],y:p.y+STO[1]}),stWL=L=>L.map(([x,y])=>[x+STO[0],y+STO[1]]);
+const ST_C=stW(STP.C),ST_ISL=stW(STP.ISL),ST_BUOYS=stWL(STP.BUOYS),ST_NETS=stWL(STP.NETS),ST_DIVES=stWL(STP.DIVES);
 const RAJDY=[{id:'staw',n:'I',name:'Wielkie Pływanie',where:'Stawy za Bractwem Rzęsy',stages:['Próba wody','Sieci kłusowników','Na dno','Latarnia']}];
 Object.assign(PROPDEF,{drogaST:{block:1},stOut:{block:1},boja:{},siec:{},babel:{},latarnia:{block:1},lodka:{block:1},suszarka:{block:1}});
 Object.assign(ITEMS,{
@@ -23809,6 +23758,7 @@ const stCnt=v=>{let n=0;v|=0;while(v){n+=v&1;v>>=1}return n};
 
 /* ---------- budowa warstwy ---------- */
 function stBuild(){
+  const ST_C=STP.C,ST_ISL=STP.ISL,ST_EXIT=STP.EXIT,ST_BUOYS=STP.BUOYS,ST_NETS=STP.NETS,ST_DIVES=STP.DIVES;
   const S={ground,gvar,walls,props,containers,corpses,actors,explored,visible,ELEV};
   ground=new Array(N).fill('grass');gridSet();gvar=new Uint8Array(N);walls=new Array(N).fill(null);props=new Array(N).fill(null);containers={};corpses=[];actors=[];explored=new Uint8Array(N);visible=new Uint8Array(N);ELEV=new Float32Array(N);
   const R=mulberry32(52011);
@@ -23860,61 +23810,24 @@ function stBuild(){
   const L={ground,gvar,walls,props,containers,corpses,actors,explored,visible,ELEV,dep};
   ({ground,gvar,walls,props,containers,corpses,actors,explored,visible,ELEV}=S);gridSet();
   return L}
-function stCur(){return{ground,gvar,walls,props,containers,corpses,actors,explored,visible,ELEV,dep:STW.dep}}
-function stSwap(L){({ground,gvar,walls,props,containers,corpses,actors,explored,visible,ELEV}=L);gridSet();STW.dep=L.dep||null}
-function stDep(x,y){if(!STW.on||!STW.dep)return 0;x=Math.round(x);y=Math.round(y);return inb(x,y)?STW.dep[idx(x,y)]:0}
-
-/* ---------- wejście / wyjście ---------- */
-function stEnter(){
-  if(STW.on||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&STW.on)||(BX&&BX.on)))||SKL.on||DUN.on)return;if(state.mode!=='explore'){log('Nie teraz — najpierw skończ walkę.','l-sys');return}
-  try{saveGame(true)}catch(e){}
-  const surf=stCur();surf.hz=hazards.splice(0);STW.surf=surf;try{tarPools.length=0}catch(e){}
-  const L=STW.layer||(STW.layer=stBuild());
-  const fol=surf.actors.filter(a=>a!==player&&a.follower&&a.alive&&!a.gone&&!a.wait);
-  surf.actors=surf.actors.filter(a=>a!==player&&!fol.includes(a));surf.actors.unshift(player);STW.surf.fol=fol;
-  stSwap(L);actors=actors.filter(a=>a!==player);actors.unshift(player);
-  player.x=player.px=ST_IN.x;player.y=player.py=ST_IN.y;player.path=[];
-  fol.forEach((f,k)=>{const s=freeNear(ST_IN.x,ST_IN.y+(k?1:-1),3)||ST_IN;f.x=f.px=s.x;f.y=f.py=s.y;f.path=[];actors.push(f)});
-  STW.on=true;STW.sil=100;STW.tlen=100;STW.leech=0;STW.work=null;player.dive=false;player.swim=0;WORLD_GEN++;document.body.classList.add('stin');
-  if(FP.on){FP.x=player.x+.5;FP.y=player.y+.5}
-  computeFOV();snapCam();updateHUD();sfx('reload');
-  if(!Q.rjV){Q.rjV=1;log('Za moczarami Rzęsy otwiera się Wielki Staw. Na wschodnim brzegu dymią kominki maleńkich chatek na palach — to osada Ludków. Na środku wody, na wyspie, stoi zgaszona latarnia.','l-sys');
-    log('RAJD I · WIELKIE PŁYWANIE — misja dla drużyny (najlepiej 2–4 graczy online). Pogadaj z Wójtem Szuwarkiem.','l-good')}
-  else log('Stawy za Bractwem Rzęsy.','l-sys')}
-function stExit(){
-  if(!STW.on||!STW.surf)return;if(state.mode!=='explore'){log('Nie teraz — najpierw skończ walkę.','l-sys');return}
-  const fol=actors.filter(a=>a!==player&&a.follower&&a.alive&&!a.gone);
-  STW.layer=stCur();STW.layer.actors=actors.filter(a=>a!==player&&!fol.includes(a));
-  const S=STW.surf;stSwap(S);hazards.length=0;hazards.push(...(S.hz||[]));
-  for(const f of(S.fol||[]).concat(fol))if(!actors.includes(f))actors.push(f);
-  player.x=player.px=ST_OUT.x;player.y=player.py=ST_OUT.y;player.path=[];player.dive=false;player.swim=0;
-  fol.forEach(f=>{const s=freeNear(ST_OUT.x+1,ST_OUT.y,3)||ST_OUT;f.x=f.px=s.x;f.y=f.py=s.y;f.path=[]});
-  STW.on=false;STW.surf=null;STW.work=null;STW.leech=0;WORLD_GEN++;document.body.classList.remove('stin');if(FP.on){FP.x=player.x+.5;FP.y=player.y+.5}
-  computeFOV();snapCam();updateHUD();sfx('reload');stHudDraw();log('Wracasz przez moczary na ziemie Bractwa Rzęsy.','l-sys');
-  setTimeout(()=>{try{if(state.mode==='explore')saveGame(true)}catch(e){}},300)}
-// zapis zawsze z powierzchni (przy drogowskazie)
-{const _ser=serialize;serialize=function(){if(!STW.on||!STW.surf)return _ser.apply(this,arguments);
-  const L=stCur(),px=player.x,py=player.y;stSwap(STW.surf);const a0=actors;actors=a0.concat(STW.surf.fol||[]);player.x=ST_OUT.x;player.y=ST_OUT.y;
-  try{return _ser.apply(this,arguments)}finally{actors=a0;player.x=px;player.y=py;stSwap(L)}}}
-{const _bw=buildWorld;buildWorld=function(){STW.on=false;STW.surf=null;STW.layer=null;STW.dep=null;STW.work=null;document.body.classList.remove('stin');const r=_bw.apply(this,arguments);
+const stDepI=i=>STW.dep&&ground&&ground.B?STW.dep[i]:0;
+function stDep(x,y){x=Math.round(x);y=Math.round(y);return inb(x,y)?stDepI(idx(x,y)):0}
+{const _bw=buildWorld;buildWorld=function(){STW.dep=null;STW.work=null;STW.sil=100;STW.tlen=100;STW.leech=0;document.body.classList.remove('stin');const r=_bw.apply(this,arguments);
   try{const i=idx(ST_SIGN.x,ST_SIGN.y);walls[i]=null;props[i]=Object.assign({type:'drogaST',seed:31},PROPDEF.drogaST);for(const[x,y]of[[ST_OUT.x,ST_OUT.y],[3,52],[2,51],[2,53]]){const k=idx(x,y);walls[k]=null;if(props[k]&&props[k].type!=='drogaST')props[k]=null;if(ground[k]==='water')ground[k]='mud'}}catch(e){}return r}}
-// systemy powierzchni wyłączone nad stawem
-for(const fn of['gatherTick','doomTick','ufoTick','bonusTick','repTick','marcinTick','southTick','a3Tick','cowTick','krTick']){try{const f=eval(fn);if(typeof f!=='function')continue;
-  const w=function(){if(STW.on)return;return f.apply(this,arguments)};eval(fn+'=w')}catch(e){}}
-{const _m=mpLayer;mpLayer=function(){return STW.on?4:_m.apply(this,arguments)}}
-{const _w=mpWhere;mpWhere=function(r){return(r&&r.L)===4?'Stawy · rajd':(r&&r.L)===3?'Ośrodek „Promień”':_w.apply(this,arguments)}}
-{const _rg=region;region=function(x,y){if(!STW.on)return _rg.apply(this,arguments);
-  if(x>=67&&y>=20&&y<=60&&ground[idx(x,y)]!=='water')return'Stawy · Osada Ludków';if(Math.hypot(x-ST_ISL.x,y-ST_ISL.y)<=4)return'Stawy · Wyspa z latarnią';
-  if(inb(x,y)&&ground[idx(x,y)]==='water')return x<ST_C.x-12?'Stawy · Trzcinowa zatoka':'Stawy · Wielki Staw';return'Stawy · Brzeg'}}
+{const _w=mpWhere;mpWhere=function(r){return(r&&r.L)===3?'Ośrodek „Promień”':_w.apply(this,arguments)}}
+// nazwy okolic nad stawem: 99zb-wspolna-mapa.js
 
 /* ---------- woda: przejście, prędkość, wysokość kamery ---------- */
-{const _s=solid;solid=function(x,y){if(STW.on&&inb(x,y)){const i=idx(x,y);if(ground[i]==='water'&&!walls[i]){const p=props[i];return!!(p&&p.block)}}return _s.apply(this,arguments)}}
-{const _p=passable;passable=function(x,y,self){if(STW.on&&self&&self!==player&&!self.follower&&inb(x,y)&&ground[idx(x,y)]==='water')return false;return _p.apply(this,arguments)}}
-{const _ms=mvSpeed;mvSpeed=function(a,def){let sp=_ms.apply(this,arguments);if(!STW.on||!a)return sp;const d=stDep(a.x,a.y);if(!d)return sp;
+// po wodzie stawów przechodzi gracz i jego towarzysze; reszta świata omija ją jak każdą inną wodę
+let stWalk=null;
+{const _fp=findPath;findPath=function(sx,sy,tx,ty,o){const p=stWalk;stWalk=o&&o.self||null;try{return _fp.apply(this,arguments)}finally{stWalk=p}}}
+{const _s=solid;solid=function(x,y){if(STW.dep&&inb(x,y)){const i=idx(x,y);if(stDepI(i)&&ground[i]==='water'&&!walls[i]){if(stWalk&&stWalk!==player&&!stWalk.follower)return true;const p=props[i];return!!(p&&p.block)}}return _s.apply(this,arguments)}}
+{const _p=passable;passable=function(x,y,self){if(STW.dep&&(!self||self!==player&&!self.follower)&&stDep(x,y))return false;return _p.apply(this,arguments)}}
+{const _ms=mvSpeed;mvSpeed=function(a,def){let sp=_ms.apply(this,arguments);if(!a)return sp;const d=stDep(a.x,a.y);if(!d)return sp;
   if(a===player){const fin=wearing('pletwy')?1.35:1;if(player.dive)sp*=.5*fin;else if(d===2)sp*=(STW.sil<=0?.35:.56)*fin;else sp*=.72}else sp*=d===2?.6:.75;return sp}}
-function stCamDip(){return STW.on&&player&&player.dive?1.05:0}
-function stRemY(r){if(!STW.on)return 0;let h=0;try{h=hWalk(r.px,r.py)}catch(e){}return h-(r.sw===3?1.1:0)}
-function stSw(){if(!STW.on||!player)return 0;return player.dive?3:(player.swim|0)}
+function stCamDip(){return player&&player.dive?1.05:0}
+function stRemY(r){if(!r.sw)return 0;let h=0;try{h=hWalk(r.px,r.py)}catch(e){}return h-(r.sw===3?1.1:0)}
+function stSw(){if(!player)return 0;return player.dive?3:(player.swim|0)}
 
 /* ---------- rajd: stan wspólny ---------- */
 function stStage(){return RAJDY[0].stages[Math.max(0,Math.min(3,rjSt()-1))]}
@@ -23927,22 +23840,22 @@ function stTarget(){const s=rjSt(),W=actors.find(a=>a.dlg==='stWojt');
   if(s===3)return[`Etap 3/4 · Na dno: zanurkuj (Spacja) przy bąblach i wyłów soczewki latarni (${stCnt(Q.rjO)}/3). Pilnuj oddechu.`,near(ST_DIVES.map(([x,y],i)=>stBit(Q.rjO,i)?null:{x,y}))];
   if(s===4)return['Etap 4/4 · Latarnia: przepłyń na wyspę i zapal latarnię (trzymaj E). SUM WĄSACZ poluje na pływających — gdy woda wokół zaczerwieni się, NURKUJ!',{x:ST_ISL.x,y:ST_ISL.y}];
   return['Rajd ukończony — latarnia płonie. Wójt Szuwarek może zorganizować pływanie jeszcze raz.',W&&{x:W.x,y:W.y}]}
-{const _ob=objective;objective=function(){if(!STW.on)return _ob.apply(this,arguments);return stTarget()[0]}}
-{const _nh=nextHint;nextHint=function(){if(!STW.on)return _nh.apply(this,arguments);const[t,at]=stTarget();return{q:{id:'rajd1'},text:t,at:at||null,name:rjSt()>=1&&rjSt()<=4?`Rajd · ${stStage()}`:'Rajd I',dir:at?compassDir(at):''}}}
+{const _ob=objective;objective=function(){if(!STW.z||rjSt()>=5)return _ob.apply(this,arguments);return stTarget()[0]}}
+{const _nh=nextHint;nextHint=function(){if(!STW.z||rjSt()>=5)return _nh.apply(this,arguments);const[t,at]=stTarget();return{q:{id:'rajd1'},text:t,at:at||null,name:rjSt()>=1&&rjSt()<=4?`Rajd · ${stStage()}`:'Rajd I',dir:at?compassDir(at):''}}}
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{
   L.push({id:'rajd1',name:'RAJD I: Wielkie Pływanie',prio:9,lvl:2,st:()=>(Q.rjRuns|0)>0&&rjSt()>=5?'done':rjSt()>=1?'active':'avail',
-    step:()=>STW.on?stTarget():[rjSt()>=1&&rjSt()<=4?`Rajd trwa (etap ${rjSt()}/4: ${stStage()}). Stawy: drogowskaz na zachodnim skraju moczar, za palisadą Bractwa Rzęsy.`:'Za osadą Bractwa Rzęsy, na zachodnim skraju moczar, stoi drogowskaz STAWY. Ludki szukają pływaków — rajd dla drużyny.',{x:ST_SIGN.x,y:ST_SIGN.y}],
+    step:()=>{if(STW.z)return stTarget();const w=actors.find(a=>a.dlg==='stWojt'),at=w?{x:w.x,y:w.y}:{x:ST_SIGN.x,y:ST_SIGN.y};return rjSt()>=1&&rjSt()<=4?[`Rajd trwa (etap ${rjSt()}/4: ${stStage()}). Stawy leżą na południowy zachód od Bractwa Rzęsy.`,at]:['Za osadą Bractwa Rzęsy ścieżka schodzi na południe, nad Stawy. Ludki szukają pływaków — rajd dla drużyny.',at]},
     rumor:'za moczarami Rzęsy mieszkają Ludki — mali ludzie znad Wielkiego Stawu; szukają pływaków'})}catch(e){}return L}}
 function stAdvance(to,msg){if(rjSt()>=to)return;Q.rjSt=to;sfx('level');log(msg,'l-good');try{shake=Math.max(shake,3);updateHUD()}catch(e){}}
 function stStageChk(){const s=rjSt();
-  if(s!==STW.lastSt){try{if(STW.on)updateHUD()}catch(e){}if(STW.lastSt>=0&&s===1&&STW.lastSt!==1)STW.mine={B:0,N:0,O:0};STW.lastSt=s;
-    if(s===4&&STW.on){log('Woda przy wyspie marszczy się w długie, powolne fale. Coś wielkiego przepływa pod powierzchnią. Ludki krzyczą z pomostu: „SUM! SUM WĄSACZ!”','l-dmg');sfx('alert')}}
+  if(s!==STW.lastSt){try{if(STW.z)updateHUD()}catch(e){}if(STW.lastSt>=0&&s===1&&STW.lastSt!==1)STW.mine={B:0,N:0,O:0};STW.lastSt=s;
+    if(s===4&&STW.z){log('Woda przy wyspie marszczy się w długie, powolne fale. Coś wielkiego przepływa pod powierzchnią. Ludki krzyczą z pomostu: „SUM! SUM WĄSACZ!”','l-dmg');sfx('alert')}}
   // scalanie bitów (gdy dwóch graczy zrobi coś w tej samej chwili)
   if(s===1){if(Q.rjBT&&Date.now()>Q.rjBT&&Q.rjB!==7){Q.rjB=0;Q.rjBT=0;STW.mine.B=0;log('Czas minął — boje się nie liczą. Spróbujcie jeszcze raz: czas rusza przy pierwszej boi.','l-sys')}
     if(STW.mine.B&&((Q.rjB|0)|STW.mine.B)!==(Q.rjB|0))Q.rjB=(Q.rjB|0)|STW.mine.B;if((Q.rjB|0)===7)stAdvance(2,'Etap 1 zaliczony! Ludki biją brawo z pomostu. Wójt woła: „Sieci! Kłusownicy z Czarciego Jaru zostawili sieci w trzcinach — plączą się w nich ryby i dzieciaki!”')}
   if(s===2){if(STW.mine.N&&((Q.rjN|0)|STW.mine.N)!==(Q.rjN|0))Q.rjN=(Q.rjN|0)|STW.mine.N;if((Q.rjN|0)===31)stAdvance(3,'Etap 2 zaliczony! Zatoka czysta. Stary Okoń: „Teraz na dno. Sum rozbił latarnię i soczewki leżą na dnie — tam, gdzie bąble.”')}
   if(s===3){if(STW.mine.O&&((Q.rjO|0)|STW.mine.O)!==(Q.rjO|0))Q.rjO=(Q.rjO|0)|STW.mine.O;if((Q.rjO|0)===7)stAdvance(4,'Etap 3 zaliczony! Trzy soczewki latarni wyłowione. Teraz wyspa — trzeba zapalić latarnię.')}}
-function stReward(){const runs=Q.rjRuns|0;if((Q.rjRw|0)>=runs)return;const first=!(Q.rjRw|0);Q.rjRw=runs;if(!STW.on)return;
+function stReward(){const runs=Q.rjRuns|0;if((Q.rjRw|0)>=runs)return;const first=!(Q.rjRw|0);Q.rjRw=runs;if(!STW.z)return;
   if(first){gainXp(500);addItem(player.inv,'sruby',150);if(!has('pletwy'))addItem(player.inv,'pletwy',1);addItem(player.inv,'ziola',2);
     log('NAGRODA RAJDU: +500 PD, 150 śrub, PŁETWY LUDKÓW (buty: szybciej i dłużej w wodzie) i 2 napary z rzęsy.','l-good')}
   else{gainXp(150);addItem(player.inv,'sruby',60);log('Nagroda za kolejne Wielkie Pływanie: +150 PD i 60 śrub.','l-good')}
@@ -23952,9 +23865,9 @@ function stReward(){const runs=Q.rjRuns|0;if((Q.rjRw|0)>=runs)return;const first
 function stHurt(n,why){if(!player||!player.alive)return;player.hp-=n;player.flash=.16;try{floatText(player,'−'+n,'#ff6a4d',.9)}catch(e){}
   if(player.hp<=0)stRescue(why);else updateHUD()}
 function stRescue(why){player.hp=Math.max(1,Math.round(player.maxHp*.3));player.dive=false;STW.sil=100;STW.tlen=100;STW.leech=0;STW.work=null;
-  const s=freeNear(70,36,3)||{x:70,y:36};player.x=player.px=s.x;player.y=player.py=s.y;player.path=[];if(FP.on){FP.x=s.x+.5;FP.y=s.y+.5}
+  const s=freeNear(70+STO[0],36+STO[1],3)||{x:70+STO[0],y:36+STO[1]};player.x=player.px=s.x;player.y=player.py=s.y;player.path=[];if(FP.on){FP.x=s.x+.5;FP.y=s.y+.5}
   computeFOV();snapCam();updateHUD();sfx('hurt');log(`${why||'Opadasz z sił.'} Ludki wyciągają cię bosakiem na pomost — kaszlesz wodą, ale żyjesz.`,'l-dmg')}
-function stDiveToggle(force){if(!STW.on||!player||!player.alive)return;const want=force!=null?force:!player.dive;
+function stDiveToggle(force){if(!STW.z||!player||!player.alive)return;const want=force!=null?force:!player.dive;
   if(want){if(stDep(player.x,player.y)!==2){bark(player,'Tu za płytko, żeby nurkować.');return}if(STW.tlen<15){log('Brakuje ci tchu — złap oddech.','l-sys');return}
     player.dive=true;sfx('jump');if(STW.leech){log(`Zanurzasz się — ${STW.leech>1?'pijawki odpadają':'pijawka odpada'}.`,'l-good');STW.leech=0}}
   else{player.dive=false;sfx('land')}
@@ -23963,7 +23876,8 @@ let STW_T=performance.now();
 setInterval(()=>{try{const now=performance.now(),dt=Math.min(.25,(now-STW_T)/1000);STW_T=now;
   if(!player||!Q||state.mode==='title'||state.mode==='over')return;
   stStageChk();stReward();
-  if(!STW.on){if(player.dive)player.dive=false;return}
+  if(!STW.z){if(player.dive)player.dive=false;if(player.swim){player.swim=0;STW.lastSw=0;STW.work=null;STW.leech=0}STW.sil=Math.min(100,STW.sil+dt*18);STW.tlen=Math.min(100,STW.tlen+dt*30);if(STW.hud){STW.hud=0;stHudDraw()}return}
+  STW.hud=1;
   if(modalKind){stHudDraw();return}
   const d=stDep(player.x,player.y),moving=player.stepping||(player.path&&player.path.length)||(FP.on&&typeof F3!=='undefined'&&Math.hypot(F3.vx||0,F3.vy||0)>.6);
   const prev=player.swim|0;player.swim=d;if(d===2&&prev<2&&!player.dive){sfx('land');if(!STW.exT){STW.exT=1;log('Płyniesz. Siły spadają w głębokiej wodzie — odpoczniesz przy boi, na pomoście albo na brzegu. SPACJA: nurkowanie.','l-sys')}}
@@ -24002,7 +23916,7 @@ function stWorkDone(W){
 
 /* ---------- SUM WĄSACZ (symuluje go jeden gracz, reszta widzi to samo) ---------- */
 const SUM_SPEED={roam:1.5,stalk:3.1,rest:1.1};
-function stLeadId(){const me=String(MP.myPeer||'me');if(!MP.room)return me;const L=[me];try{for(const r of remotes())L.push(String(r.peer))}catch(e){}L.sort();return L[0]}
+function stLeadId(){const me=String(MP.myPeer||'me');if(!MP.room)return me;const L=[me];try{for(const r of remotes())if(zoneAt(r.x,r.y)==='st')L.push(String(r.peer))}catch(e){}L.sort();return L[0]}
 function stIsLead(){return stLeadId()===String(MP.myPeer||'me')}
 function stSwimmers(){const L=[];if(player.swim===2&&!player.dive&&player.alive)L.push({x:player.px,y:player.py,me:1});try{for(const r of remotes())if(r.sw===2&&!r.d)L.push({x:r.px,y:r.py})}catch(e){}return L}
 function stDeep(x,y){return stDep(x,y)===2}
@@ -24014,7 +23928,7 @@ function stSumMove(dt,tx,ty,sp){const S=STW.sum,dx=tx-S.x,dy=ty-S.y,d=Math.hypot
 function stSumTick(dt){const S=STW.sum;
   if(!stIsLead()){const n=STW.sumNet;if(n){const k=Math.min(1,dt*6);S.x+=(n.x-S.x)*k;S.y+=(n.y-S.y)*k;S.a=n.a;S.st=n.st;S.tx=n.tx;S.ty=n.ty;
       if(n.k!==STW.sumHitK&&n.st==='lunge'){STW.sumHitK=n.k;stSumBite(n.tx,n.ty)}}S.t=Math.max(0,S.t-dt);return}
-  if(!stDeep(S.x,S.y)){S.x=26;S.y=46}
+  if(!stDeep(S.x,S.y)){S.x=26+STO[0];S.y=46+STO[1]}
   const hunt=rjSt()===4;S.t-=dt;
   if(S.st==='roam'){if(stSumMove(dt,S.gx,S.gy,SUM_SPEED.roam)||S.t<=0){S.t=6+Math.random()*6;stSumGoal(!hunt)}
     if(!hunt){if(stSwimmers().some(s=>Math.hypot(s.x-S.x,s.y-S.y)<7))stSumGoal(true)}
@@ -24027,12 +23941,12 @@ function stSumTick(dt){const S=STW.sum;
   else if(S.st==='rest'){stSumMove(dt,S.gx,S.gy,SUM_SPEED.rest);if(S.t<=0){S.st='roam';S.t=4}}
   STW.sumSendT-=dt;if(STW.sumSendT<=0&&MP.room){STW.sumSendT=S.st==='tele'||S.st==='lunge'?.1:.2;
     try{MP.room.emit('stw',{x:Math.round(S.x*100)/100,y:Math.round(S.y*100)/100,a:Math.round(S.a*100)/100,st:S.st,tx:Math.round(S.tx*10)/10,ty:Math.round(S.ty*10)/10,k:S.k}).catch(()=>{})}catch(e){}}}
-function stSumBite(tx,ty){try{if(STW.on){const s=iso(tx,ty);for(let k=0;k<26;k++)floatAt(s.x+(Math.random()-.5)*60,s.y-10-Math.random()*30,'·','#cfe8f0',1.4,.5);sfx('boom')}}catch(e){}
-  if(!STW.on||!player||!player.alive||player.dive||stDep(player.x,player.y)<1)return;
+function stSumBite(tx,ty){try{if(STW.z){const s=iso(tx,ty);for(let k=0;k<26;k++)floatAt(s.x+(Math.random()-.5)*60,s.y-10-Math.random()*30,'·','#cfe8f0',1.4,.5);sfx('boom')}}catch(e){}
+  if(!STW.z||!player||!player.alive||player.dive||stDep(player.x,player.y)<1)return;
   if(Math.hypot(player.px-tx,player.py-ty)>1.7)return;
   const n=Math.max(6,Math.round(player.maxHp*.28));STW.sil=Math.max(0,STW.sil-35);try{shake=Math.max(shake,10)}catch(e){}
   log(`SUM WĄSACZ chwyta cię za nogę i ciągnie pod wodę! −${n} PŻ, siły −35.`,'l-dmg');stHurt(n,'Sum Wąsacz wciąga cię w głębinę.')}
-function stOnNet(m){try{if(!STW.on)return;const d=m.data;if(!d||typeof d!=='object')return;const from=String(m.peer||'');if(from!==stLeadId())return;
+function stOnNet(m){try{if(!STW.z)return;const d=m.data;if(!d||typeof d!=='object')return;const from=String(m.peer||'');if(from!==stLeadId())return;
   STW.sumNet={x:+d.x||0,y:+d.y||0,a:+d.a||0,st:['roam','stalk','tele','lunge','rest'].includes(d.st)?d.st:'roam',tx:+d.tx||0,ty:+d.ty||0,k:d.k|0}}catch(e){}}
 {const _ok=p2pOkEv;p2pOkEv=function(ev,d){if(ev==='stw'){try{return JSON.stringify(d).length<300}catch(e){return false}}return _ok.apply(this,arguments)}}
 {const _ma=mpAttach;mpAttach=function(room){const r=_ma.apply(this,arguments);try{room.on('stw',m=>{if(MP.room===room&&!m.sameTab)stOnNet(m)},()=>{})}catch(e){}return r}}
@@ -24040,22 +23954,22 @@ if(MP.room)try{const room=MP.room;room.on('stw',m=>{if(MP.room===room&&!m.sameTa
 
 /* ---------- interakcje ---------- */
 {const _it=interactTile;interactTile=function(t,walk){const p=inb(t.x,t.y)&&props[idx(t.x,t.y)];
-  if(p&&(p.type==='drogaST'||p.type==='stOut')){approachAnd({x:t.x,y:t.y},()=>{if(p.type==='drogaST')stEnter();else stExit()});return}
-  if(p&&STW.on&&p.type==='siec'){approachAnd({x:t.x,y:t.y},()=>{const s=rjSt();if(stBit(Q.rjN,p.i)){bark(player,'Ta już rozplątana.');return}if(s!==2){bark(player,s<2?'Sieć jak sieć. Wójt mówił, żeby najpierw zrobić próbę wody.':'Ta sieć już nie przeszkadza.');return}
+  if(p&&(p.type==='drogaST'||p.type==='stOut')){approachAnd({x:t.x,y:t.y},()=>{sfx('ui');log(p.type==='drogaST'?'Drogowskaz: STAWY. Ścieżka schodzi za nasypem na południe, do osady Ludków.':'Drogowskaz: MOCZARY RZĘSY. Ścieżką na północ, potem przez nasyp na wschód.','l-chat')});return}
+  if(p&&p.type==='siec'){approachAnd({x:t.x,y:t.y},()=>{const s=rjSt();if(stBit(Q.rjN,p.i)){bark(player,'Ta już rozplątana.');return}if(s!==2){bark(player,s<2?'Sieć jak sieć. Wójt mówił, żeby najpierw zrobić próbę wody.':'Ta sieć już nie przeszkadza.');return}
     if(player.dive){bark(player,'Najpierw się wynurz.');return}STW.work={k:'siec',i:p.i,t:0,need:3.2,x:t.x,y:t.y};log('Rozplątujesz sieć… (nie ruszaj się)','l-sys')});return}
-  if(p&&STW.on&&p.type==='latarnia'){approachAnd({x:t.x,y:t.y},()=>{const s=rjSt();if(s>=5){bark(player,'Latarnia płonie. Sum trzyma się z daleka.');return}
+  if(p&&p.type==='latarnia'){approachAnd({x:t.x,y:t.y},()=>{const s=rjSt();if(s>=5){bark(player,'Latarnia płonie. Sum trzyma się z daleka.');return}
     if(s<4){bark(player,s<1?'Zgaszona latarnia. Szyby rozbite, soczewek brak.':'Bez soczewek z dna nic tu nie zapalę.');return}STW.work={k:'latarnia',t:0,need:5,x:t.x,y:t.y};log('Wkładasz soczewki i rozpalasz knot latarni… (nie ruszaj się)','l-sys')});return}
-  if(p&&STW.on&&p.type==='boja'){approachAnd({x:t.x,y:t.y},()=>bark(player,'Trzymasz się boi i łapiesz oddech.'));return}
-  if(p&&STW.on&&p.type==='lodka'){approachAnd({x:t.x,y:t.y},()=>bark(player,'Dziurawa łódka Ludków. Za mała nawet dla jednego z nas.'));return}
+  if(p&&p.type==='boja'){approachAnd({x:t.x,y:t.y},()=>bark(player,'Trzymasz się boi i łapiesz oddech.'));return}
+  if(p&&p.type==='lodka'){approachAnd({x:t.x,y:t.y},()=>bark(player,'Dziurawa łódka Ludków. Za mała nawet dla jednego z nas.'));return}
   return _it.apply(this,arguments)}}
 {const _h=updateHover;updateHover=function(){const r=_h.apply(this,arguments);try{if(!hover||!hover.tile||!inb(hover.tile.x,hover.tile.y))return r;const p=props[idx(hover.tile.x,hover.tile.y)];
   let L=null;if(p)L={drogaST:'<b>Drogowskaz: STAWY ←</b><br><span class="dim">RAJD I · Wielkie Pływanie — misja dla drużyny</span>',stOut:'<b>Drogowskaz: MOCZARY RZĘSY →</b>',
     boja:'<b>Boja</b><br><span class="dim">Przytrzymaj się — odzyskasz siły</span>',siec:stBit(Q.rjN,p.i)?'<b>Rozplątana sieć</b>':'<b>Sieć kłusowników</b><br><span class="dim">E — rozplątać (etap 2)</span>',
     babel:stBit(Q.rjO,p.i)?'<b>Spokojna woda</b>':'<b>Bąble</b><br><span class="dim">Coś leży na dnie — nurkuj (Spacja)</span>',latarnia:rjSt()>=5?'<b>Latarnia Ludków</b><br><span class="dim">płonie</span>':'<b>Zgaszona latarnia</b><br><span class="dim">brakuje soczewek</span>',
     lodka:'<b>Łódka Ludków</b>',suszarka:'<b>Suszarnia sieci</b>'}[p.type];
-  if(!L&&STW.on&&ground[idx(hover.tile.x,hover.tile.y)]==='water')L=stDep(hover.tile.x,hover.tile.y)===2?'<b>Głęboka woda</b><br><span class="dim">pływanie męczy · Spacja: nurkowanie</span>':'<b>Płycizna</b><br><span class="dim">brodzisz wolniej</span>';
+  if(!L&&stDep(hover.tile.x,hover.tile.y))L=stDep(hover.tile.x,hover.tile.y)===2?'<b>Głęboka woda</b><br><span class="dim">pływanie męczy · Spacja: nurkowanie</span>':'<b>Płycizna</b><br><span class="dim">brodzisz wolniej</span>';
   if(L){const tip=$('#tip');if(tip&&!tip.hidden)tip.innerHTML=L}}catch(e){}return r}}
-addEventListener('keydown',e=>{if(e.key!==' '||!STW.on||!player||modalKind||state.mode==='title'||state.mode==='over')return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+addEventListener('keydown',e=>{if(e.key!==' '||!STW.z||!player||modalKind||state.mode==='title'||state.mode==='over')return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
   if(player.swim===2||player.dive){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)stDiveToggle()}},true);
 
 /* ---------- dialogi Ludków ---------- */
@@ -24118,14 +24032,14 @@ function stSwimDraw(sx,sy,sc,mode,fn,isMe){
   ctx.strokeStyle='rgba(205,232,240,.25)';ctx.beginPath();ctx.ellipse(sx,sy,(17+w*2)*sc,(7+w*.8)*sc,0,0,7);ctx.stroke();
   if(isMe){ctx.strokeStyle='rgba(234,162,58,.85)';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(sx,sy,15,7,0,0,7);ctx.stroke()}}
 {const _da=drawActor;drawActor=function(a){
-  if(!STW.on||!a||a.kind==='turret'||a.kind==='struct'||!a.alive)return _da.apply(this,arguments);
+  if(!STW.dep||!a||a.kind==='turret'||a.kind==='struct'||!a.alive)return _da.apply(this,arguments);
   const d=stDep(a.px,a.py);if(!d)return _da.apply(this,arguments);
   const s=iso(a.px,a.py),args=arguments,self=this;stSwimDraw(s.x,s.y,a.scale||1,a===player&&player.dive?3:d,()=>_da.apply(self,args),a===player);
   if(a===player&&STW.leech&&!player.dive)for(let k=0;k<STW.leech;k++)ell(ctx,s.x-6+k*6,s.y-12,2.4,3.2,'#2a1a1a')}}
-{const _dr=drawRemote;drawRemote=function(r){if(!STW.on||!r||r.d||!r.sw)return _dr.apply(this,arguments);const s=iso(r.px,r.py),args=arguments,self=this;stSwimDraw(s.x,s.y,1,r.sw===3?3:r.sw,()=>_dr.apply(self,args),false);
+{const _dr=drawRemote;drawRemote=function(r){if(!r||r.d||!r.sw)return _dr.apply(this,arguments);const s=iso(r.px,r.py),args=arguments,self=this;stSwimDraw(s.x,s.y,1,r.sw===3?3:r.sw,()=>_dr.apply(self,args),false);
   if(r.sw===3){ctx.font='600 10px "IBM Plex Mono", monospace';ctx.textAlign='center';ctx.fillStyle=r.col||'#ead8c8';ctx.fillText(r.name+' (pod wodą)',s.x,s.y-20)}}}
 // Sum: cień pod wodą, czerwona woda przed atakiem, skok z paszczą
-{const _id=immDraws;immDraws=function(draws,lights,Lx,Rx,Ty,By){const r=_id.apply(this,arguments);try{if(STW.on){const S=STW.sum,s=iso(S.x,S.y);
+{const _id=immDraws;immDraws=function(draws,lights,Lx,Rx,Ty,By){const r=_id.apply(this,arguments);try{if(STW.z){const S=STW.sum,s=iso(S.x,S.y);
   if(s.x>Lx-200&&s.x<Rx+200&&s.y>Ty-200&&s.y<By+200)draws.push({d:S.x+S.y-.6,k:9,fn:()=>stSumDraw()});
   if(S.st==='tele'){const t=iso(S.tx,S.ty);draws.push({d:S.tx+S.ty-.7,k:9,fn:()=>{const k=.5+.5*Math.sin(TIME*16);ctx.save();ctx.globalAlpha=.35+.3*k;ctx.fillStyle='#c81a1a';ctx.beginPath();ctx.ellipse(t.x,t.y,TW*.85,TH*.85,0,0,7);ctx.fill();ctx.globalAlpha=.9;ctx.strokeStyle='#ff6a4a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(t.x,t.y,TW*.85*(1.2-k*.2),TH*.85*(1.2-k*.2),0,0,7);ctx.stroke();ctx.restore()}})}}}catch(e){}return r}}
 function stSumDraw(){const S=STW.sum,s=iso(S.x,S.y),hunt=rjSt()===4,ang=S.a||0;
@@ -24143,7 +24057,6 @@ function stSumDraw(){const S=STW.sum,s=iso(S.x,S.y),hunt=rjSt()===4,ang=S.a||0;
 
 /* ---------- grafika 3D ---------- */
 const ST3={sum:null,list:[],gen:-1};
-{const _io=immOut;immOut=function(){return STW.on?true:_io.apply(this,arguments)}}
 function stProp3(p){const g=new THREE.Group(),M=matC;if(ST3.gen!==WORLD_GEN){ST3.gen=WORLD_GEN;ST3.list=[]}ST3.list.push(g);
   switch(p.type){
     case'drogaST':case'stOut':{mesh(cyl3(.04,.04,2.2,8),M('#5a4a32'),0,1.1,0,g);const cv=document.createElement('canvas');cv.width=256;cv.height=64;const x=cv.getContext('2d');x.fillStyle=p.type==='drogaST'?'#3a8ab0':'#6a8a4a';x.fillRect(0,0,256,64);x.fillStyle='#f0f0e0';x.font='bold 30px monospace';x.textAlign='center';x.fillText(p.type==='drogaST'?'← ≈ STAWY':'RZĘSA →',128,43);
@@ -24158,7 +24071,7 @@ function stProp3(p){const g=new THREE.Group(),M=matC;if(ST3.gen!==WORLD_GEN){ST3
   }return null}
 {const _bp=buildProp;buildProp=function(p){if(p&&ST_PT.includes(p.type)){try{const g=stProp3(p);if(g)return g}catch(e){console.warn('st3d',e)}}return _bp.apply(this,arguments)}}
 
-{const _fr=f3Render;f3Render=function(dt){try{if(STW.on&&F3.scene){
+{const _fr=f3Render;f3Render=function(dt){try{if(STW.z&&F3.scene){
   if(!ST3.sum){const g=new THREE.Group(),m=matC('#1c2a22',{roughness:.6});const b=mesh(sph(1,14),m,0,0,0,g);b.scale.set(1.9,.42,.7);mesh(cyl3(0,.28,.7,6),m,-.2,.42,0,g).rotation.z=-.5;
     const t=mesh(box(.12,.6,.9),m,-1.95,0,0,g);for(const s of[-1,1]){const w=mesh(cyl3(.02,.01,1.2,5),matC('#101810'),1.9,-.05,s*.35,g);w.rotation.z=Math.PI/2;w.rotation.y=s*.4}ST3.sum=g}
   if(ST3.sum.parent!==F3.scene)F3.scene.add(ST3.sum);ST3.sum.visible=true;const S=STW.sum,lu=S.st==='lunge'?Math.sin(Math.max(0,S.t)/.5*Math.PI):0;
@@ -24166,8 +24079,8 @@ function stProp3(p){const g=new THREE.Group(),M=matC;if(ST3.gen!==WORLD_GEN){ST3
   for(const o of ST3.list){const u=o.userData;if(!u)continue;if(u.bob)o.position.y=Math.sin(TIME*2+o.position.x)*.05;if(u.lat){const lit=rjSt()>=5;u.lat.material.emissive.setHex(lit?0xfff0a0:0);u.lat.material.emissiveIntensity=lit?1.6:0}
     if(u.net!=null){o.position.y=0;o.visible=!stBit(Q.rjN,u.net)}if(u.bub!=null){o.position.y=0;o.visible=!stBit(Q.rjO,u.bub);o.children.forEach((c,k)=>{c.position.y=((TIME*.6+k*.27)%1)*.6})}}}
   else if(ST3.sum)ST3.sum.visible=false}catch(e){}return _fr.apply(this,arguments)}}
-{const _fo=f3Overlay;f3Overlay=function(){const r=_fo.apply(this,arguments);try{if(STW.on&&player.dive){const c=ctx,W=cv.width,H=cv.height;c.setTransform(1,0,0,1,0,0);const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.15,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'rgba(30,90,110,.35)');g.addColorStop(1,'rgba(6,30,40,.85)');c.fillStyle=g;c.fillRect(0,0,W,H)}
-  if(STW.on&&STW.sum.st==='tele'&&Math.hypot(player.px-STW.sum.tx,player.py-STW.sum.ty)<2.2&&!player.dive){const c=ctx,W=cv.width,H=cv.height;c.setTransform(1,0,0,1,0,0);c.fillStyle=`rgba(200,20,20,${.18+.12*Math.sin(TIME*16)})`;c.fillRect(0,0,W,H)}}catch(e){}return r}}
+{const _fo=f3Overlay;f3Overlay=function(){const r=_fo.apply(this,arguments);try{if(STW.z&&player.dive){const c=ctx,W=cv.width,H=cv.height;c.setTransform(1,0,0,1,0,0);const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.15,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'rgba(30,90,110,.35)');g.addColorStop(1,'rgba(6,30,40,.85)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  if(STW.z&&STW.sum.st==='tele'&&Math.hypot(player.px-STW.sum.tx,player.py-STW.sum.ty)<2.2&&!player.dive){const c=ctx,W=cv.width,H=cv.height;c.setTransform(1,0,0,1,0,0);c.fillStyle=`rgba(200,20,20,${.18+.12*Math.sin(TIME*16)})`;c.fillRect(0,0,W,H)}}catch(e){}return r}}
 
 /* ---------- HUD rajdu ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -24181,7 +24094,7 @@ document.body.insertAdjacentHTML('beforeend','<div id="stUnder"></div><div id="s
 $('#stDive').onclick=e=>{e.preventDefault();audio();stDiveToggle()};
 let stHudKey='';
 function stHudDraw(){const el=$('#stHud'),bt=$('#stDive');if(!el)return;
-  const show=STW.on&&player&&state.mode!=='title'&&state.mode!=='over';document.body.classList.toggle('stdive',!!(show&&player.dive&&!FP.on));
+  const show=STW.z&&player&&state.mode!=='title'&&state.mode!=='over'&&!modalKind&&((rjSt()>=1&&rjSt()<=4)||player.swim||player.dive||STW.sil<99||STW.tlen<99);document.body.classList.toggle('stdive',!!(show&&player.dive&&!FP.on));
   if(!show){if(!el.hidden)el.hidden=true;if(bt&&!bt.hidden)bt.hidden=true;stHudKey='';return}
   const s=rjSt(),wet=(player.swim|0)>=1||player.dive;
   const prog=s===1?`boje ${stCnt(Q.rjB)}/3${Q.rjBT?` · ${mmss(Math.max(0,Math.ceil((Q.rjBT-Date.now())/1000)))}`:''}`:s===2?`sieci ${stCnt(Q.rjN)}/5`:s===3?`soczewki ${stCnt(Q.rjO)}/3`:s===4?'wyspa i latarnia':'';

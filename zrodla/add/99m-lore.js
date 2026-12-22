@@ -70,12 +70,12 @@ L0('zegar',{x:58,y:121,u:112,sh:['b',.22,.22,2.4],n:'Zegar Słoneczka',t:'Staną
 
 /* ---------- rozstawienie ---------- */
 let LORE_AT=[];
-function lorePlace(){
-  LORE_AT=[];const res=new Set(),mark=(x,y,r)=>{for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)if(inb(x+a,y+b))res.add(idx(x+a,y+b))};
+function lorePlace(list){
+  if(!list)LORE_AT=[];const res=new Set(),mark=(x,y,r)=>{for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)if(inb(x+a,y+b))res.add(idx(x+a,y+b))};
   for(const a of actors){mark(a.x,a.y,0);if(a.home)mark(a.home.x,a.home.y,0)}for(const c of corpses)mark(c.x,c.y,0);
   try{for(const k in IQP)mark(IQP[k].x,IQP[k].y,1)}catch(e){}for(const q of[CAP_POS,CAP_TV,BC_POS,ROP_SURF,SOUTH.glaz])if(q)mark(q.x,q.y,1);try{for(const s of SPAWNS)mark(s.x,s.y,2)}catch(e){}
   const bad={water:1,rails:1,road_l:1,asphalt:1,lava:1};
-  for(const L of LORE){const F=[[0,0],...(L.fp||[])];const free=(x,y,fl)=>{if(!inb(x,y))return false;const i=idx(x,y);return!walls[i]&&!(props[i]&&(props[i].block||!fl))&&!containers[i]&&!bad[ground[i]]&&(fl||!res.has(i))};
+  for(const L of list||LORE){const F=[[0,0],...(L.fp||[])];const free=(x,y,fl)=>{if(!inb(x,y))return false;const i=idx(x,y);return!walls[i]&&!(props[i]&&(props[i].block||!fl))&&!containers[i]&&!bad[ground[i]]&&(fl||!res.has(i))};
     const ok=(x,y)=>{for(const[a,b]of F)if(!free(x+a,y+b,L.flat))return false;if(L.flat)return true;
       // pierścień wokół podstawy musi zostać spójny — nic nie blokuje przejścia
       const f=new Set(F.map(([a,b])=>a+','+b)),ring=[];for(const[a,b]of F)for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++){const k=(a+p)+','+(b+q);if(!f.has(k)&&!ring.includes(k)&&!solid(x+a+p,y+b+q))ring.push(k)}
