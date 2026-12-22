@@ -58,7 +58,7 @@ function ev12(ev,raw,from){
   if(ev==='dead'){const a=netFind(String(d.k));if(!a||!same)return null;if(L===5&&String(a.type).slice(0,2)==='bx')return d;if(far(a.x,a.y,30))return null;
     if(a.net&&a.net.o===from)return d;return Math.hypot(a.x-r.x,a.y-r.y)<=netD(a)+2||!a.aware?d:null}
   if(ev==='world'){const t=num(d.tod,0,1439,0),q=(t-Math.round(Q.time%1440)+1440)%1440;if(q>30&&q<1410){if(performance.now()-N12.jump<6e5)return null;N12.jump=performance.now()}return d}
-  if(ev==='cont'){const k=num(d.k,0,N-1,-1);if(k<0||!Array.isArray(d.it)||far(k%MW,Math.floor(k/MW),12))return null;d.it=d.it.slice(0,40).map(item12).filter(Boolean);return d}
+  if(ev==='cont'){const k=num(d.k,0,N-1,-1);if(k<0||!Array.isArray(d.it)||far(xOf(k),Math.floor(k/MW),12))return null;d.it=d.it.slice(0,40).map(item12).filter(Boolean);return d}
   if(ev==='qs'){if(d.k!=null){if(typeof d.k!=='object'||Array.isArray(d.k))return null;for(const k in d.k)if(!quest12(k,d.k[k]))delete d.k[k]}if(d.dead!=null&&!Array.isArray(d.dead))return null;return d}
   if(ev==='dlg'){const D=SH.dlg;if(d.node!=null&&(typeof d.node!=='string'||N12.bad.has(d.node)))return null;if(typeof d.s!=='string'||d.s.length>40)return null;
     if(Array.isArray(d.ps))d.ps=d.ps.slice(0,16).map(String);
@@ -139,7 +139,7 @@ serialize=function(){const c=ser12.apply(this,arguments);if(!N12.guest)return c;
 function home12(){const s=JSON.stringify(serialize());if(P2P.state!=='off'){p2pPref('off');P2P.userOff=true;p2pStop()}applySave(JSON.parse(s));log('Wracasz do swojego świata. Doświadczenie i ekwipunek masz ze sobą.','l-good')}
 /* zapis z pliku, kodu albo pamięci przeglądarki */
 function save12(D){D=clean12(D,0,40);const P=D&&D.P;if(!P||!Array.isArray(P.inv))throw new Error('zły zapis');
-  for(const k of['level','xp','points','perkPts','sruby','rad','kills','maxHp','hp','x','y','w','ar'])if(k in P)P[k]=Number.isFinite(+P[k])?+P[k]:0;P.level=clamp(P.level||1,1,99);P.maxHp=Math.max(1,P.maxHp);P.x=num(P.x,0,MW-1,10);P.y=num(P.y,0,MH-1,20);P.name=cleanTxt(P.name,18)||'Wędrowiec';
+  for(const k of['level','xp','points','perkPts','sruby','rad','kills','maxHp','hp','x','y','w','ar'])if(k in P)P[k]=Number.isFinite(+P[k])?+P[k]:0;P.level=clamp(P.level||1,1,99);P.maxHp=Math.max(1,P.maxHp);P.x=num(P.x,WX0,WX1-1,10);P.y=num(P.y,0,MH-1,20);P.name=cleanTxt(P.name,18)||'Wędrowiec';
   P.inv=P.inv.map(e=>item12(e)||{id:'apteczka',qty:1});
   const L=a=>Array.isArray(a)?a.map(item12).filter(Boolean):[];if(D.C&&typeof D.C==='object')for(const k in D.C)if(D.C[k])D.C[k].items=L(D.C[k].items);if(Array.isArray(D.K))D.K=D.K.filter(c=>c&&typeof c==='object').map(c=>{c.items=L(c.items);return c});
   if(D.Q&&Array.isArray(D.Q.workers))D.Q.workers=D.Q.workers.filter(w=>w&&own12(JOBS,w.job));if(Array.isArray(D.L))D.L=D.L.filter(q=>Array.isArray(q)).map(q=>[String(q[0]),String(q[1]||'').replace(/[^\w -]/g,'')]);return D}

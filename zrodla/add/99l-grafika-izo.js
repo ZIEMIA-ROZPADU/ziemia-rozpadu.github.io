@@ -11,17 +11,22 @@ const G2F=.5;
 const G2B=12,G2W=MW+2*G2B,G2H=MH+2*G2B;
 function g2Fog(){
   if(!G2.mask){G2.mask=document.createElement('canvas');G2.mask.width=G2W;G2.mask.height=G2H;G2.mctx=G2.mask.getContext('2d');G2.mid=G2.mctx.createImageData(G2W,G2H);const d=G2.mid.data;for(let i=0;i<d.length;i+=4){d[i]=9;d[i+1]=8;d[i+2]=9;d[i+3]=255}}
-  const fresh=G2.exp!==explored||!G2.fog;if(fresh){G2.exp=explored;G2.fog=new Float32Array(N).fill(1)}
+  const fresh=G2.exp!==explored||!G2.fog;if(fresh){G2.exp=explored;G2.fog=new Float32Array(N).fill(1);G2.last=null;for(let i=3;i<G2.mid.data.length;i+=4)G2.mid.data[i]=255}
   const dt=Math.min(.1,Math.max(0,TIME-G2.t)),k=fresh?1:1-Math.exp(-dt*7),F=G2.fog,d=G2.mid.data,cA=G2.clA||0,C=G2.clD,ox=2000-(TIME*.35)%1000,oy=2000-(TIME*.2)%1000;G2.t=TIME;
-  for(let i=0;i<N;i++){const t=!explored[i]?1:visible[i]?0:G2F;let f=F[i];if(f!==t){f+=(t-f)*k;if(Math.abs(f-t)<.01)f=t;F[i]=f}let v=f;if(cA&&f<1){const x=i%MW,y=i/MW|0,X=(x+ox)*2.4,Y=(y+oy)*2.4,x0=X|0,y0=Y|0,a=X-x0,b=Y-y0,q=C[(y0&127)*128+(x0&127)]*(1-a)*(1-b)+C[(y0&127)*128+(x0+1&127)]*a*(1-b)+C[(y0+1&127)*128+(x0&127)]*(1-a)*b+C[(y0+1&127)*128+(x0+1&127)]*a*b;v=1-(1-f)*(1-q*cA)}d[(((i/MW|0)+G2B)*G2W+i%MW+G2B)*4+3]=v*255}
-  if(g2Surf()&&state.mode!=='title'){const e=(x,y)=>{const q=Math.max(-x,-y,x-MW+1,y-MH+1),f=F[clamp(y,0,MH-1)*MW+clamp(x,0,MW-1)];d[((y+G2B)*G2W+x+G2B)*4+3]=255*(1-(1-f)*Math.pow(Math.max(0,1-q/G2B),1.25))};for(let k=1;k<=G2B;k++){for(let x=-G2B;x<MW+G2B;x++){e(x,-k);e(x,MH-1+k)}for(let y=0;y<MH;y++){e(-k,y);e(MW-1+k,y)}}}
+  // liczone jest tylko to, co na ekranie (z zapasem); pole wchodzące w ekran od razu ma swoją docelową wartość
+  const V=G2.view,vx0=Math.max(GX0,Math.floor((V[0]/(TW/2)+V[2]/(TH/2))/2)-3),vx1=Math.min(GX1-1,Math.ceil((V[1]/(TW/2)+V[3]/(TH/2))/2)+3),vy0=Math.max(0,Math.floor((V[2]/(TH/2)-V[1]/(TW/2))/2)-3),vy1=Math.min(GY1-1,Math.ceil((V[3]/(TH/2)-V[0]/(TW/2))/2)+3),L=G2.last||[1,0,1,0];
+  for(let y=vy0;y<=vy1;y++)for(let x=vx0;x<=vx1;x++){const i=idx(x,y),t=!explored[i]?1:visible[i]?0:G2F;let f=F[i];if(f!==t){if(x<L[0]||x>L[1]||y<L[2]||y>L[3])f=t;else{f+=(t-f)*k;if(Math.abs(f-t)<.01)f=t}F[i]=f}
+    let v=f;if(cA&&f<1){const X=(x+ox)*2.4,Y=(y+oy)*2.4,x0=X|0,y0=Y|0,a=X-x0,b=Y-y0,q=C[(y0&127)*128+(x0&127)]*(1-a)*(1-b)+C[(y0&127)*128+(x0+1&127)]*a*(1-b)+C[(y0+1&127)*128+(x0&127)]*(1-a)*b+C[(y0+1&127)*128+(x0+1&127)]*a*b;v=1-(1-f)*(1-q*cA)}d[((y+G2B)*G2W+x-WX0+G2B)*4+3]=v*255}
+  G2.last=[vx0,vx1,vy0,vy1];
+  // obrzeże świata: na powierzchni teren rozpływa się w mgle, we wnętrzach jest czarno
+  {const rim=g2Surf()&&state.mode!=='title',bx0=Math.max(GX0-G2B,vx0-2),bx1=Math.min(GX1-1+G2B,vx1+2+G2B),by0=vy0-2-G2B,by1=Math.min(GY1-1+G2B,vy1+2+G2B);if(vx0<=GX0+2||vy0<=2||vx1>=GX1-3||vy1>=GY1-3)for(let y=Math.max(-G2B,by0);y<=by1;y++)for(let x=Math.max(GX0-G2B,bx0-G2B);x<=bx1;x++){const q=Math.max(GX0-x,-y,x-GX1+1,y-GY1+1);if(q<=0)continue;const o=((y+G2B)*G2W+x-WX0+G2B)*4+3;if(o<0||o>=d.length||x-WX0+G2B>=G2W||x-WX0+G2B<0)continue;d[o]=rim?255*(1-(1-F[idx(clamp(x,GX0,GX1-1),clamp(y,0,GY1-1))])*Math.pow(Math.max(0,1-q/G2B),1.25)):255}}
   G2.mctx.putImageData(G2.mid,0,0);
-  ctx.save();ctx.transform(TW/2,TH/2,-TW/2,TH/2,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(G2.mask,-.5-G2B,-.5-G2B,G2W,G2H);ctx.restore()}
+  ctx.save();ctx.transform(TW/2,TH/2,-TW/2,TH/2,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(G2.mask,WX0-.5-G2B,-.5-G2B,G2W,G2H);ctx.restore()}
 /* ---- wielkoskalowe przebarwienia ---- */
 function g2Macro(){
-  if(G2.mac&&G2.macG===ground&&G2.macW===WORLD_GEN)return G2.mac;G2.macG=ground;G2.macW=WORLD_GEN;const S=2,c=document.createElement('canvas');c.width=MW*S;c.height=MH*S;const g=c.getContext('2d'),im=g.createImageData(MW*S,MH*S),d=im.data;
-  for(let y=0;y<MH*S;y++)for(let x=0;x<MW*S;x++){const i=(y*MW*S+x)*4,tx=x/S,ty=y/S,gi=(ty|0)*MW+(tx|0),t=ground[gi];
-    if(t==='water'){let e=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=(tx|0)+a,Y=(ty|0)+b;if(inb(X,Y)&&ground[Y*MW+X]==='water')e++}d[i]=6;d[i+1]=22;d[i+2]=30;d[i+3]=e===4?120:26;continue}
+  if(G2.mac&&G2.macG===ground&&G2.macW===WORLD_GEN)return G2.mac;G2.macG=ground;G2.macW=WORLD_GEN;const S=2,c=document.createElement('canvas');const W0=GX1-GX0;c.width=W0*S;c.height=GY1*S;const g=c.getContext('2d'),im=g.createImageData(W0*S,GY1*S),d=im.data;
+  for(let y=0;y<GY1*S;y++)for(let x=0;x<W0*S;x++){const i=(y*W0*S+x)*4,tx=x/S+GX0,ty=y/S,fx=Math.floor(tx),t=ground[idx(fx,ty|0)];
+    if(t==='water'){let e=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=fx+a,Y=(ty|0)+b;if(inb(X,Y)&&ground[idx(X,Y)]==='water')e++}d[i]=6;d[i+1]=22;d[i+2]=30;d[i+3]=e===4?120:26;continue}
     const n=fnoise(tx/7.5,ty/7.5,811)*.65+fnoise(tx/2.6,ty/2.6,812)*.35,m=IMM_IN[t]?.35:1;
     if(n<.5){d[i]=26;d[i+1]=16;d[i+2]=12;d[i+3]=(.5-n)*2*92*m}else{d[i]=255;d[i+1]=214;d[i+2]=150;d[i+3]=(n-.5)*2*44*m}}
   g.putImageData(im,0,0);return G2.mac=c}
@@ -34,8 +39,8 @@ Object.assign(NAT_PRI,{tar:7,rad:6.5,plesn:6.2});
 {const _di=detInit;detInit=function(){if(DET.ready)return;_di.apply(this,arguments);for(const t of['tar','rad','plesn'])if(GPAL[t]){DET.fr[t]=[];for(let v=0;v<5;v++)DET.fr[t].push(makeFringe(t,v))}for(const t in DET.fr)DET.frD[t]=DET.fr[t];for(const k in DET.dec)DET.decD[k]=DET.dec[k]}}
 {const _p=immPudInit;immPudInit=function(){_p.apply(this,arguments);IMM.pudD=IMM.pud}}
 {const _dd=detDraw2D;detDraw2D=function(Lx,Rx,Ty,By){_dd.apply(this,arguments);try{
-  ctx.save();ctx.transform(TW/2,TH/2,-TW/2,TH/2,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(g2Macro(),-.5,-.5,MW,MH);ctx.restore();
-  G2.clA=0;if(g2Surf())g2Clouds();if(typeof loreFlat==='function')loreFlat(Lx,Rx,Ty,By);g2Fog();g2Skyline(Lx,Rx,Ty,By)}catch(e){immErr('g2',e)}}}
+  ctx.save();ctx.transform(TW/2,TH/2,-TW/2,TH/2,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(g2Macro(),GX0-.5,-.5,GX1-GX0,GY1);ctx.restore();
+  G2.clA=0;if(g2Surf())g2Clouds();if(typeof loreFlat==='function')loreFlat(Lx,Rx,Ty,By);G2.view=[Lx,Rx,Ty,By];g2Fog();g2Skyline(Lx,Rx,Ty,By)}catch(e){immErr('g2',e)}}}
 
 /* ---- za krawędzią mapy ---- */
 function g2SkyInit(){const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);fn(g,w,h);
@@ -51,16 +56,16 @@ function g2SkyInit(){const mk=(w,h,fn)=>{const c=document.createElement('canvas'
   const kos=mk(110,170,(g,w,h)=>{const Y=h-20;poly(g,[[30,Y],[58,Y+13],[58,Y-46],[30,Y-60]],'#5e5044');poly(g,[[58,Y+13],[94,Y-5],[94,Y-50],[58,Y-46]],'#3c322a');poly(g,[[36,Y-50],[52,Y-43],[52,Y-100],[36,Y-108]],'#66574a');poly(g,[[52,Y-43],[62,Y-48],[62,Y-104],[52,Y-100]],'#41372e');poly(g,[[34,Y-107],[52,Y-98],[64,Y-104],[49,Y-140]],'#3a2a24');g.strokeStyle='#2a201a';g.lineWidth=1.6;g.beginPath();g.moveTo(49,Y-140);g.lineTo(49,Y-150);g.moveTo(45,Y-146);g.lineTo(53,Y-147);g.stroke();ell(g,44,Y-80,3.4,4.6,'#c8bca4');poly(g,[[41,Y-26],[49,Y-22],[49,Y+2],[41,Y-2]],'#17110e')});
   return[blok(11,9),blok(12,11,1),chim,las(3),pyl,blok(13,6,1),las(8),kos,las(14)]}
 function g2Beyond(Lx,Rx,Ty,By){immTiles(Lx,Rx,Ty,By,(x,y,i)=>{if(explored[i]||!GC[ground[i]])return;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(inb(x+a,y+b)&&explored[idx(x+a,y+b)]){ctx.drawImage(sxTile(ground[i],x,y,gvar[i]),(x-y)*TW/2-TW/2-1,(x+y)*TH/2-TH/2-1,TW+2,TH+2);return}});
-  if(!g2Surf()||state.mode==='title')return;if(!G2.sky)G2.sky=g2SkyInit();const F=G2.fog,B=12,put=(x,y)=>{const cx=clamp(x,0,MW-1),cy=clamp(y,0,MH-1),i=cy*MW+cx;return explored[i]?1-(F?Math.min(1,F[i]):0)*.7:0};
+  if(!g2Surf()||state.mode==='title')return;if(!G2.sky)G2.sky=g2SkyInit();const F=G2.fog,B=12,put=(x,y)=>{const i=idx(clamp(x,GX0,GX1-1),clamp(y,0,GY1-1));return explored[i]?1-(F?Math.min(1,F[i]):0)*.7:0};
   const s0=Math.floor(Ty/(TH/2))-1,s1=Math.ceil(By/(TH/2))+1,d0=Math.floor(Lx/(TW/2))-1,d1=Math.ceil(Rx/(TW/2))+1;
-  if((s0+d0)/2>=0&&(s0-d1)/2>=0&&(s1+d1)/2<MW&&(s1-d0)/2<MH)return;
-  const E=[];for(let s=s0;s<=s1;s++)for(let d=d0;d<=d1;d++){if((s+d)&1)continue;const x=(s+d)>>1,y=(s-d)>>1;if(x>=0&&y>=0&&x<MW&&y<MH)continue;const q=Math.max(-x,-y,x-MW+1,y-MH+1);if(q>=B)continue;if(!put(x,y))continue;
+  if((s0+d0)/2>=GX0&&(s0-d1)/2>=0&&(s1+d1)/2<GX1&&(s1-d0)/2<GY1)return;
+  const E=[];for(let s=s0;s<=s1;s++)for(let d=d0;d<=d1;d++){if((s+d)&1)continue;const x=(s+d)>>1,y=(s-d)>>1;if(x>=GX0&&y>=0&&x<GX1&&y<GY1)continue;const q=Math.max(GX0-x,-y,x-GX1+1,y-GY1+1);if(q>=B)continue;if(!put(x,y))continue;
     const h=tileHash(x+300,y+300);ctx.drawImage(sxTile('dirt',x+800,y+800,h&3),d*TW/2-TW/2-1,s*TH/2-TH/2-1,TW+2,TH+2);if(!DET.ready)continue;const n=fnoise(x/4+50,y/4+50,77);E.push(n>.58?'grass':n<.36?'sand':'',d*TW/2,s*TH/2,h)}
   for(let k=0;k<E.length;k+=4){const t=E[k],X=E[k+1],Y=E[k+2],h=E[k+3];if(t)for(let j=0;j<4;j++)ctx.drawImage(DET.fr[t][(h>>>(j*3))%5],X-40+j*9+((h>>>j)&7),Y-24+((h>>>(j*4))&15),62,36);if(h%5===0)ctx.drawImage(DET.dec[t==='grass'?'tuft':'stones'][h>>>4&3],X-12,Y-13,24,20)}
 }
-function g2Skyline(Lx,Rx,Ty,By){if(!g2Surf()||state.mode==='title')return;if(!G2.sky)G2.sky=g2SkyInit();const F=G2.fog,put=(x,y)=>{const i=clamp(y,0,MH-1)*MW+clamp(x,0,MW-1);return explored[i]?1-F[i]*.75:0};
-  const L=[];for(let k=-1;k<MW/5;k++){const h=tileHash(k+41,7);L.push([k*5+(h%4),-3-((h>>>5)%5),h])}for(let k=-1;k<MH/5;k++){const h=tileHash(k+97,13);L.push([-3-((h>>>5)%5),k*5+(h%4),h])}L.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
-  for(const[x,y,h]of L){const e=iso(x,y),S=G2.sky[(h>>>9)%G2.sky.length];if(e.x+S.w<Lx||e.x-S.w>Rx||e.y<Ty||e.y-S.h>By)continue;const a=put(x,y);if(a<=0)continue;ctx.globalAlpha=a*(1-Math.max(-x,-y)/14);ctx.drawImage(S.c,e.x-S.w/2,e.y-S.h+10,S.w,S.h)}ctx.globalAlpha=1}
+function g2Skyline(Lx,Rx,Ty,By){if(!g2Surf()||state.mode==='title')return;if(!G2.sky)G2.sky=g2SkyInit();const F=G2.fog,put=(x,y)=>{const i=idx(clamp(x,GX0,GX1-1),clamp(y,0,GY1-1));return explored[i]?1-F[i]*.75:0};
+  const L=[];for(let k=-1;k<(GX1-GX0)/5;k++){const h=tileHash(k+41,7);L.push([GX0+k*5+(h%4),-3-((h>>>5)%5),h])}for(let k=-1;k<GY1/5;k++){const h=tileHash(k+97,13);L.push([GX0-3-((h>>>5)%5),k*5+(h%4),h])}L.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
+  for(const[x,y,h]of L){const e=iso(x,y),S=G2.sky[(h>>>9)%G2.sky.length];if(e.x+S.w<Lx||e.x-S.w>Rx||e.y<Ty||e.y-S.h>By)continue;const a=put(x,y);if(a<=0)continue;ctx.globalAlpha=a*(1-Math.max(GX0-x,-y)/14);ctx.drawImage(S.c,e.x-S.w/2,e.y-S.h+10,S.w,S.h)}ctx.globalAlpha=1}
 
 /* ---- urwiska ---- */
 function g2CliffImg(w,x,y,dark){
@@ -88,7 +93,7 @@ function g2CliffImg(w,x,y,dark){
 
 /* ---- korony murów ---- */
 {const _w=wallImg;wallImg=function(w,dark,x,y){if(!w||x==null||!['brick','concrete','prison','bus','wood','scrap','tirewall'].includes(w.t))return _w.apply(this,arguments);
-  const base=_w.call(this,w,false,x,y);if(!base)return base;const v=tileHash(x+5,y+11)%6,cr=w.t==='brick'||w.t==='concrete'||w.t==='prison',nb=cr?((x>0&&walls[idx(x-1,y)]?1:0)|(x<MW-1&&walls[idx(x+1,y)]?2:0)|(y>0&&walls[idx(x,y-1)]?4:0)|(y<MH-1&&walls[idx(x,y+1)]?8:0)):0,k=(cr?v:0)+(dark?10:0)+nb*20;let A=G2.wt.get(base);if(!A)G2.wt.set(base,A={});if(A[k])return A[k];
+  const base=_w.call(this,w,false,x,y);if(!base)return base;const v=tileHash(x+5,y+11)%6,cr=w.t==='brick'||w.t==='concrete'||w.t==='prison',nb=cr?((x>GX0&&walls[idx(x-1,y)]?1:0)|(x<GX1-1&&walls[idx(x+1,y)]?2:0)|(y>0&&walls[idx(x,y-1)]?4:0)|(y<GY1-1&&walls[idx(x,y+1)]?8:0)):0,k=(cr?v:0)+(dark?10:0)+nb*20;let A=G2.wt.get(base);if(!A)G2.wt.set(base,A={});if(A[k])return A[k];
   const c=document.createElement('canvas');c.width=base.width;c.height=base.height;const g=c.getContext('2d');g.drawImage(base,0,0);g.save();g.scale(2,2);const h=Math.min(w.h,WH),X=TW/2+1,Y=WH+2+TH/2-h,R=mulberry32(v*31+h),C=WALLC[w.t];
   if(cr){const e=.36,u0=nb&1?-.52:-e,u1=nb&2?.52:e,w0=nb&4?-.52:-e,w1=nb&8?.52:e,I=(u,z)=>[X+(u-z)*TW/2,Y+(u+z)*TH/2];g.save();diamond(g,X,Y,TW/2,TH/2);g.clip();const q4=[I(u0,w0),I(u1,w0),I(u1,w1),I(u0,w1)];poly(g,q4,shade(C.T,-.24));g.save();poly(g,q4);g.clip();
       if(!(nb&4))poly(g,[I(u0,w0),I(u1,w0),I(u1,w0+.13),I(u0,w0+.13)],'rgba(10,7,5,.42)');if(!(nb&1))poly(g,[I(u0,w0),I(u0,w1),I(u0+.13,w1),I(u0+.13,w0)],'rgba(10,7,5,.42)');

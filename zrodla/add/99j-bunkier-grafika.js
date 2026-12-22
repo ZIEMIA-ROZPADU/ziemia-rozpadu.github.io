@@ -139,7 +139,7 @@ function bxTick3(dt){const sc=F3.scene;if(!sc)return;if(BX3.gen!==WORLD_GEN){BX3
   for(const[k,o]of BX3.i)if(!si.has(k)){bxClean3(o);BX3.i.delete(k)}
   if(!BX3.tooth){const o=new THREE.Group(),m=bxEm(0xffc820,.8);m.metalness=.8;mesh(box(.2,.16,.12),m,0,.1,0,o);for(const s of[-1,1])mesh(new THREE.ConeGeometry(.05,.2,6),m,s*.06,-.07,0,o).rotation.x=Math.PI;o.add(bxGlow(0xffd23a,1.4,.8));sc.add(o);BX3.tooth=o}
   BX3.tooth.visible=!!S.tooth;if(S.tooth){BX3.tooth.position.set(S.tooth.x,.6+Math.sin(TIME*4)*.08,S.tooth.y);BX3.tooth.rotation.y+=dt*3}}
-{const _fb=f3Build;f3Build=function(){BX3.list=[];const r=_fb.apply(this,arguments);if(BX.on)try{for(const l of BX_LI){const c=l.c.split(',').map(Number);F3.lightSrc.push({x:l.x,y:l.y,z:2,c:(c[0]<<16)|(c[1]<<8)|c[2],i:1.5*l.i,d:9.5,fl:l.fl?1:0})}}catch(e){}return r}}
+{const _fb=f3Build;f3Build=function(){BX3.list=[];const r=_fb.apply(this,arguments);if(BX.on)try{for(const l of BX_LI){const c=l.c.split(',').map(Number);F3.lightSrc.push({x:l.x,y:l.y,z:2,c:(c[0]<<16)|(c[1]<<8)|c[2],i:1.5*l.i,d:9.5,fl:l.fl?1:0,extra:1})}}catch(e){}return r}}
 {const _gt=g3Tick;g3Tick=function(){const r=_gt.apply(this,arguments);try{bxTick3(F3._ldt||.016)}catch(e){if(!BX3.err){BX3.err=1;console.warn('bx3 tick',e)}}return r}}
 
 /* ---------- cel, dziennik, znacznik ---------- */

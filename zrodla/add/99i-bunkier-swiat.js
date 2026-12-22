@@ -76,16 +76,16 @@ const BXWC={};
   g.save();g.setTransform(S*TW/2/128,S*TH/2/128,0,S*h/128,S*(cx-TW/2),S*(cy-h));g.drawImage(tx,0,0);g.setTransform(S*TW/2/128,-S*TH/2/128,0,S*h/128,S*cx,S*(cy+TH/2-h));g.drawImage(tx,0,0);g.fillStyle='rgba(0,0,0,.36)';g.fillRect(0,0,128,128);g.restore();
   g.scale(S,S);diamond(g,cx,cy-h,TW/2,TH/2);g.fillStyle=C.T;g.fill();g.strokeStyle='rgba(255,240,210,.18)';g.lineWidth=.8;g.stroke();
   const q=g.createLinearGradient(0,cy-6,0,cy+TH/2);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,.45)');g.globalCompositeOperation='source-atop';g.fillStyle=q;g.fillRect(0,cy-6,TW+2,TH);if(dark){g.fillStyle='rgba(6,5,4,.66)';g.fillRect(0,0,TW+2,TH+WH+4)}return BXWC[key]=c}}
-{const _ga=groundAtlas;groundAtlas=function(){const c=_ga.apply(this,arguments);if(BX.on){const g=c.getContext('2d');for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=BX_G[ground[idx(x,y)]];if(t)g.drawImage(bxTex(t,gvar[idx(x,y)]),x*TPX,y*TPX,TPX,TPX)}}return c}}
+{const _ga=groundAtlas;groundAtlas=function(){const c=_ga.apply(this,arguments);if(BX.on){const g=c.getContext('2d');for(let y=VY0;y<VY1;y++)for(let x=VX0;x<VX1;x++){const t=BX_G[ground[idx(x,y)]];if(t)g.drawImage(bxTex(t,gvar[idx(x,y)]),(x-CX0)*TPX,(y-CY0)*TPX,TPX,TPX)}}return c}}
 {const _wm=wallMats;wallMats=function(){const W=_wm.apply(this,arguments);if(!W.bxWA)for(const t in BX_WT){const k=canvasTex(512,512,(g,w,h)=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++)g.drawImage(bxTex(BX_WT[t],i&&j?1:(i+j)%2?0:2),i*256,j*256,256,256)});
   W[t]=new THREE.MeshStandardMaterial({map:k,normalMap:normalFrom(k._c,2.4),roughness:t==='bxWB'||t==='bxWD'?.55:.9,metalness:t==='bxWB'?.35:t==='bxWD'?.3:0})}return W}}
 
 /* ---------- budowa czterech poziomów ---------- */
 function bxCur(){return{ground,gvar,walls,props,containers,corpses,actors,explored,visible,ELEV}}
-function bxSwap(L){({ground,gvar,walls,props,containers,corpses,actors,explored,visible,ELEV}=L)}
+function bxSwap(L){({ground,gvar,walls,props,containers,corpses,actors,explored,visible,ELEV}=L);gridSet()}
 const BX_LI=[];// światła: x,y,z,kolor rgb,promień,siła,migotanie
 function bxBuild(){const S=bxCur();
-  ground=new Array(N).fill('tar');gvar=new Uint8Array(N);walls=new Array(N).fill(null);props=new Array(N).fill(null);containers={};corpses=[];actors=[];explored=new Uint8Array(N);visible=new Uint8Array(N);ELEV=new Float32Array(N);
+  ground=new Array(N).fill('tar');gridSet();gvar=new Uint8Array(N);walls=new Array(N).fill(null);props=new Array(N).fill(null);containers={};corpses=[];actors=[];explored=new Uint8Array(N);visible=new Uint8Array(N);ELEV=new Float32Array(N);
   const R=mulberry32(77017);BX_LI.length=0;
   BX_R.forEach((o,n)=>{const X=x=>o.x+x,Y=y=>o.y+y,ft=['bxA','bxB','bxC','bxD'][n],wt=['bxWA','bxWB','bxWC','bxWD'][n];
     const G=(x,y,t,v)=>{const i=idx(X(x),Y(y));ground[i]=t;gvar[i]=v==null?(R()*4)|0:v};
