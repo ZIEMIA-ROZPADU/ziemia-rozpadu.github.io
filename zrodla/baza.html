@@ -9094,7 +9094,7 @@ const STATS=[
   ['gadka','GADKA','Lepsze ceny i dodatkowe kwestie w rozmowach.'],
 ];
 const STATNAME=Object.fromEntries(STATS.map(s=>[s[0],s[1]]));
-const LVL=[0,100,250,450,700,1000,1400,1900,2500,3200,4000,5000,6200,7600,9200];
+const LVL=[0,400,1100,2200,3800,6000,8700,12000,16000,20800,26500,33000,40500,49000,58500];
 const PERKS=[
   {id:'twarda',name:'Twarda skóra',d:'+2 do pancerza przez cały czas.'},
   {id:'spust',name:'Szybki spust',d:'Strzały z broni palnej kosztują 1 PA mniej.'},
@@ -9111,7 +9111,7 @@ const ETYPE={
   ryjowa:{name:'Ryjówa',fem:1,beast:'rat',maxHp:8,maxAp:5,bite:3,skill:46,ac:4,dr:0,dmg:[1,3],xp:15,sight:6,sruby:[0,0]},
   pies:{name:'Zdziczały pies',beast:'dog',maxHp:13,maxAp:7,bite:4,skill:52,ac:8,dr:0,dmg:[2,5],xp:25,sight:8,sruby:[0,0]},
   szabrownik:{name:'Szabrownik',maxHp:18,maxAp:6,skill:48,ac:6,dr:1,xp:50,sight:7,sruby:[4,18],look:'raider'},
-  rdzawy:{name:'Rdzawy',maxHp:46,maxAp:8,skill:64,ac:10,dr:3,xp:160,sight:8,sruby:[30,30],look:'boss',scale:1.22,boss:true},
+  rdzawy:{name:'Rdzawy',maxHp:96,maxAp:8,skill:64,ac:10,dr:3,xp:160,sight:8,sruby:[30,30],look:'boss',scale:1.22,boss:true},
   chrzaszcz:{name:'Rdzawy chrząszcz',beast:'beetle',maxHp:22,maxAp:6,bite:3,skill:54,ac:4,dr:4,dmg:[3,8],xp:45,sight:6,sruby:[0,0],mech:0},
   dron:{name:'Dron OC-17',beast:'drone',maxHp:26,maxAp:7,skill:62,ac:12,dr:3,xp:70,sight:8,sruby:[0,0],mech:1,weaponId:'dronArc'},
   kolumnowiec:{name:'Kolumnowiec',maxHp:22,maxAp:6,skill:52,ac:6,dr:2,xp:35,sight:9,sruby:[2,10],look:'kolumna'},
@@ -9884,7 +9884,7 @@ function weaponOf(a){
     return w}
   if(a.kind==='turret')return turretWeapon(a);
   if(a.weaponId)return ITEMS[a.weaponId];
-  return{name:'Kły',ap:a.bite||3,dmg:a.dmg,range:1};
+  return{name:a.beast?'Kły':'Pięści',ap:a.bite||3,dmg:a.dmg||[2,4],range:1};
 }
 function apMax(a){return a.kind==='player'?6+Math.floor(a.st.refleks/2)-(a.rad>=50?1:0)+(wearing('marcin')?1:0):a.maxAp}
 function defense(a){return a.kind==='player'?a.st.refleks*2+gearSum('ac'):(a.ac||0)}
@@ -10764,7 +10764,7 @@ async function enemyAct(e){
 
 /* ---- sojusznicy: wieżyczki i Wacek ---- */
 async function alliesAct(){
-  const allies=actors.filter(a=>a.alive&&!a.gone&&!a.down&&(a.kind==='turret'||a.follower||a.helper||(combat.defense&&a.dlg==='guard')));
+  const allies=actors.filter(a=>a.alive&&!a.gone&&!a.down&&(a.kind==='turret'||a.follower||a.helper||((combat.defense||combat.rab)&&a.dlg==='guard')));
   for(const t of allies){
     if(!player.alive||state.mode!=='combat')return;
     const foes=actors.filter(e=>e.alive&&!e.gone&&e.faction==='hostile'&&e.aware);
@@ -10911,13 +10911,13 @@ function dealDamage(tgt,dmg,att,o={}){
   floatAt(B.x,y-30,(o.sneak?'Z UKRYCIA! ':o.crit?'KRYT! ':'')+'−'+dmg,tgt===player||tgt===PURI?'#ff6a4d':o.crit||o.sneak?'#ffd166':att&&att.kind==='turret'?'#9fd2e8':'#eaa23a',o.crit||o.sneak?1.25:1);
   const rq=combat&&combat.rt&&!o.sneak&&!o.crit;
   if(att===player&&rq){}else if(att===player)log(o.sneak?`Atak z ukrycia! ${tgt.name} obrywa za ${dmg}.`:o.crit?`Trafienie krytyczne! ${tgt.name} obrywa za ${dmg}.`:`Trafiasz: ${tgt.name}, −${dmg} PŻ.`,'l-hit');
-  else if(tgt===player)log(o.crit?`${att?att.name:'Wybuch'} trafia krytycznie za ${dmg}!`:`${att?att.name:'Wybuch'} trafia cię za ${dmg} PŻ.`,'l-dmg');
+  else if(tgt===player)log(o.crit?`${att?att.name:o.powod||'Wybuch'} trafia krytycznie za ${dmg}!`:`${att?att.name:o.powod||'Wybuch'} trafia cię za ${dmg} PŻ.`,'l-dmg');
   else if(tgt===PURI)log(`Oczyszczacz obrywa (−${dmg}). Zostało ${Math.max(0,PURI.hp)}/${PURI.maxHp}.`,'l-dmg');
   if(tgt.faction==='neutral'){tgt.faction='hostile';tgt.aware=true}
   if(tgt.faction==='hostile'&&!tgt.aware&&att===player){alertGroup(tgt.group,tgt)}
   if(tgt.giant&&!tgt.rage&&tgt.hp<tgt.maxHp/2&&tgt.hp>0){tgt.rage=1;tgt.maxAp+=3;shake=12;sfx('boom');log('Smolarz ryczy i wpada w szał! Opony wokół buchają ogniem.','l-dmg');for(let k=0;k<4;k++)addHazard(tgt.x+rnd(-3,3),tgt.y+rnd(-3,3),20)}
   if(tgt.follower&&tgt.hp<=0){tgt.hp=0;tgt.down=true;tgt.path=[];log(`${tgt.name} pada ranny${tgt.fem?'a':''}. Podniesie się po walce.`,'l-dmg');return}
-  if(tgt.hp<=0){if(tgt===player)die(`${att?att.name:'Własny granat'} zadaje ostatni cios.`);else if(tgt===PURI)purifierDown();else kill(tgt,att)}
+  if(tgt.hp<=0){if(tgt===player)die(`${att?att.name:o&&o.powod||'Własny granat'} zadaje ostatni cios.`);else if(tgt===PURI)purifierDown();else kill(tgt,att)}
 }
 function lootFor(t){
   const items=[],sz=[1,1.5,2][perkLv('szaber')],ch=p=>Math.random()<p*[1,1.4,1.8][perkLv('szaber')];
@@ -11051,7 +11051,7 @@ const SETTINGS={rt:true};
 try{const v=localStorage.getItem('zr-tryb');if(v)SETTINGS.rt=v==='akcja'}catch(e){}
 function setCombatMode(rt){SETTINGS.rt=!!rt;try{localStorage.setItem('zr-tryb',rt?'akcja':'turowa')}catch(e){}}
 const rtCd=w=>Math.max(.42,(w.ap||3)*.28);
-const rtFoeCd=(e,w)=>Math.max(.6,(w.ap||3)*.45)*(e.rage?.65:1)*(.9+Math.random()*.3);
+let rtFoeCd=(e,w)=>Math.max(.6,(w.ap||3)*.45)*(e.rage?.65:1)*(.9+Math.random()*.3);
 const TURRET_CD={km:1.0,srut:2.0,iskra:2.4,plomien:1.4};
 const isRt=()=>!!(combat&&combat.rt&&state.mode==='combat');
 
@@ -11074,7 +11074,7 @@ function rtUpdate(dt){
     if(a.stunT>0){a.stunT-=dt;continue}
     if(a.faction==='hostile'&&a.aware){if(a.lava)rtZar(a,dt);else if(a.giant)rtBoss(a,dt);else if(a.raid)rtRaider(a);else rtEnemy(a)}
     else if(a.kind==='turret')rtTurret(a);
-    else if(a.follower||a.helper||(combat.defense&&a.dlg==='guard'))rtAlly(a);
+    else if(a.follower||a.helper||((combat.defense||combat.rab)&&a.dlg==='guard'))rtAlly(a);
   }
   if(!combat)return;
   combat.hz=(combat.hz||0)-dt;if(combat.hz<=0){combat.hz=.6;hazardTick(false)}
@@ -12151,7 +12151,7 @@ function lootAll(c){
   for(let i=c.items.length-1;i>=0;i--){const e=c.items[i],it=ITEMS[e.id];if(!it){c.items.splice(i,1);continue}
     if(e.id==='sruby'){sr+=e.qty;player.sruby+=e.qty;c.items.splice(i,1);continue}
     if(it.type==='note'||it.type==='quest'){const n=c.items.length;takeLoot(c.items,i);if(c.items.length<n)continue}
-    else{addItem(player.inv,e.id,e.qty,e.mag,e.up,e);got.push(`${dispName(e)}${e.qty>1?' ×'+e.qty:''}`);if(e.id==='ogon'&&Q.tails===1&&countItem(player.inv,'ogon')===3)log('Masz trzy ogony dla Mietka.','l-good');c.items.splice(i,1)}}
+    else if(plZbierz(e,c)){addItem(player.inv,e.id,e.qty,e.mag,e.up,e);got.push(`${dispName(e)}${e.qty>1?' ×'+e.qty:''}`);if(e.id==='ogon'&&Q.tails===1&&countItem(player.inv,'ogon')===3)log('Masz trzy ogony dla Mietka.','l-good');c.items.splice(i,1)}}
   if(sr)got.unshift(`${sr} śrub`);
   if(!got.length)return;
   sfx('pick');log(`Zbierasz z ${c.kind==='wreck'?'szczątków':c.kind==='beast'?'truchła':'ciała'} (${c.name}): ${got.join(', ')}.`,'l-good');
@@ -12439,18 +12439,18 @@ function giveLetter(){if(!has('list'))return;removeItem(player.inv,'list',1);Q.l
 const DLG={
   elder:{start:()=>Q.mole===1&&hasEvidence()?'spisek':Q.main===0?'intro':Q.main===1?(has('filtr')?'filtr':'wait'):Q.main===2?'act2':Q.main===3?'def':'after',nodes:{
     spisek:{t:'Masz taką minę, jakbyś połknął żabę. Co się stało?',o:[{t:'Mietek pracuje dla Kolumny. Mam dowód.',go:'bsp'},{t:'Nic. Inna sprawa.',go:()=>Q.main===0?'intro':Q.main===1?(has('filtr')?'filtr':'wait'):Q.main===2?'act2':Q.main===3?'def':'after'}]},
-    bsp:{t:()=>`(Bronka czyta list. Długo. Potem odkłada go tak ostrożnie, jakby mógł wybuchnąć.) Kwas w filtrze… Dwadzieścia lat go znam. Wacek! Przyprowadź Mietka.`,o:[{t:'(Czekaj.)',act:()=>{Q.moleOut='bronka';confrontTraitors('Mietek widzi Wacka z karabinem i sięga po obrzyn! Gienek wyciąga rurę zza lady.')}}]},
+    bsp:{t:()=>`${Q.notes.includes('n_kurier')||Q.notes.includes('n_rachunki')?'(Bronka czyta list. Długo.':'(Bronka słucha do końca, kreska po kresce, jak na tablicy Kaśki. Przewraca kartkę w księdze. Długo milczy.'} Potem odkłada wszystko tak ostrożnie, jakby mogło wybuchnąć.) Kwas w filtrze… Dwadzieścia lat go znam. Wacek! Przyprowadź Mietka.`,o:[{t:'(Czekaj.)',act:()=>{Q.moleOut='bronka';confrontTraitors('Mietek widzi Wacka z karabinem i sięga po obrzyn! Gienek wyciąga rurę zza lady.')}}]},
     intro:{t:'Siadaj, dziecko. Wody nie poczęstuję, bo nie ma czym. Oczyszczacz stanął trzy dni temu — wkład filtra rozsypał się w rękach. Ludzie piją z beczek, a beczki się kończą.',o:[{t:'Da się go naprawić?',go:'fix'},{t:'Kim jesteś?',go:'who'},{t:'Co tu się w ogóle stało? Ten cały Rozpad…',go:'rozpad'},{t:'Nie będę przeszkadzać.'}]},
     who:{t:'Bronisława. Babka Bronka, jak mówią. Kiedyś sprzedawałam bilety w tej zajezdni, dziś liczę ludzi. Trzydzieści dwie dusze, wszystkie spragnione. Wszystko jest w księdze na stole, jak ciekawość cię zje.',o:[{t:'Co z tym oczyszczaczem?',go:'fix'},{t:'Do zobaczenia.'}]},
     rozpad:{t:'Trzydzieści lat temu wszystko naraz zgasło. Prąd, woda, radio, światła na skrzyżowaniach. Mówili, że to awaria sieci — że przejściowa. Ja tam myślę, że maszyny się pokłóciły i nikt nie umiał ich pogodzić. Ludzie zostali sami.',o:[{t:'Co z tym oczyszczaczem?',go:'fix'},{t:'Rozumiem.'}]},
-    fix:{t:'Jest jeden zapasowy moduł. W starej Stacji Uzdatniania, na samym końcu drogi na wschód. Tylko że od zimy siedzą tam szabrownicy. Rządzi nimi jeden taki — Rdzawy.',o:[{t:'Przyniosę ten filtr.',act:acceptMain,go:'go'},{t:'Co dostanę w zamian?',go:'pay'},{t:'Muszę to przemyśleć.'}]},
-    pay:{t:()=>`Wszystko, co osada uzbiera: ${Q.reward} śrub. I mój stary pistolet na drogę, żeby nie iść z gołymi rękami.`,o:[{t:'Za tyle nikt rozsądny nie pójdzie pod lufy szabrowników.',req:['gadka',7],cond:()=>Q.reward<220,act:()=>{Q.reward=220;gainXp(25)},go:'payUp'},{t:'Zgoda. Idę.',act:acceptMain,go:'go'},{t:'Jeszcze nie teraz.'}]},
-    payUp:{t:'(Bronka mruży oczy i długo milczy.) Niech będzie. Dwieście dwadzieścia. Ale wróć z filtrem, a nie z wymówkami.',o:[{t:'Umowa stoi.',act:acceptMain,go:'go'}]},
+    fix:{t:'Jest jeden zapasowy moduł. W starej Stacji Uzdatniania, na samym końcu drogi na wschód. Tylko że od zimy siedzą tam szabrownicy. Rządzi nimi jeden taki — Rdzawy.',o:[{t:'Przyniosę ten filtr.',act:()=>acceptMain(),go:'go'},{t:'Co dostanę w zamian?',go:'pay'},{t:'Muszę to przemyśleć.'}]},
+    pay:{t:()=>`Wszystko, co osada uzbiera: ${Q.reward} śrub. I mój stary pistolet na drogę, żeby nie iść z gołymi rękami.`,o:[{t:'Za tyle nikt rozsądny nie pójdzie pod lufy szabrowników.',req:['gadka',7],cond:()=>Q.reward<220,act:()=>{Q.reward=220;gainXp(25)},go:'payUp'},{t:'Zgoda. Idę.',act:()=>acceptMain(),go:'go'},{t:'Jeszcze nie teraz.'}]},
+    payUp:{t:'(Bronka mruży oczy i długo milczy.) Niech będzie. Dwieście dwadzieścia. Ale wróć z filtrem, a nie z wymówkami.',o:[{t:'Umowa stoi.',act:()=>acceptMain(),go:'go'}]},
     go:{t:'Masz tu mój P-64 i apteczkę. Idź drogą na wschód, za spalonymi autami. Omijaj południowe łąki, chyba że lubisz psy. I nie stój długo na placu z beczkami. A jak trafisz na Kaśkę przy warsztacie — ona ci podrasuje broń, jeśli przyniesiesz części.',o:[{t:'Ruszam.'}]},
     wait:{t:'No i jesteś. Masz filtr?',o:[{t:'Jeszcze nie. Co wiesz o Rdzawym?',go:'rdzawy'},{t:'Przypomnij, gdzie jest stacja.',go:'where'},{t:'Idę dalej.'}]},
     rdzawy:{t:'Był kiedyś mechanikiem na tej stacji. Zna każdą rurę i każdy zawór. Klucze nosi przy pasku i nikomu nie ufa — nawet swoim.',o:[{t:'Rozumiem.',go:'wait'}]},
     where:{t:'Na wschód, starą wojewódzką. Zbiorniki widać z daleka. Brama jest od strony drogi.',o:[{t:'Dzięki.'}]},
-    filtr:{t:'Czy to…? Pokaż mi to, dziecko.',o:[{t:'Mam moduł filtra.',act:completeMain,go:'thanks'}]},
+    filtr:{t:'Czy to…? Pokaż mi to, dziecko.',o:[{t:'Mam moduł filtra.',act:()=>completeMain(),go:'thanks'}]},
     thanks:{t:()=>`(Bronka obraca wkład w dłoniach.) Cały. Woda będzie czysta jeszcze dziś wieczorem. Masz tu ${Q.reward} śrub i trzy butelki — pierwsze z nowego filtra.`,o:[{t:'Dobrze, że się udało.',go:'act2'}]},
     act2:{t:()=>Q.notes.includes('n_rdzawy')?'Czytałam to, co przyniosłeś od Rdzawego. Żelazna Kolumna… Wacek widział wczoraj dym na południu. Oni tu przyjdą, dziecko. Po wodę i po ludzi.':'Jest coś jeszcze. Wacek widział wczoraj dym na południu. Konwój — mówią na nich Żelazna Kolumna. Biorą wodę i ludzi. Wiedzą o naszym oczyszczaczu.',o:[{t:'Co możemy zrobić?',go:'act2b'}]},
     act2b:{t:'Uciekać nie ma dokąd. Kaśka od miesięcy rysuje jakieś wieżyczki na kartkach. Idź do niej, do warsztatu na południu osady. Jeśli ktoś tu potrafi zbudować coś, co strzela samo — to ona.',o:[{t:'Idę do Kaśki.',act:startAct2}]},
@@ -12538,7 +12538,7 @@ function drawPortrait(c,a){
 }
 
 /* ---- spisek, Rzęsa, Kruk, posłaniec ---- */
-const hasEvidence=()=>Q.notes.includes('n_kurier')||Q.notes.includes('n_rachunki');
+const hasEvidence=()=>Q.notes.includes('n_kurier')||Q.notes.includes('n_rachunki')||!!(Q.a1&&Q.a1.sl);
 const mietekGone=()=>!actors.some(a=>a.dlg==='trader'&&a.alive&&!a.gone);
 function mietekExile(){Q.mole=3;Q.moleOut='exiled';gainXp(150);log('Spisek wyszedł na jaw bez jednego strzału. Kolumna straciła informatora.','l-good')}
 function mietekBlackmail(){Q.mole=3;Q.moleOut='blackmail';player.sruby+=150;gainXp(60);log('Mietek płaci 150 śrub i daje zniżkę. Ale wciąż może donosić Kolumnie…','l-dmg')}
@@ -12727,7 +12727,7 @@ function openContainer(k){
 function openCorpse(cs){const c=cs.find(c=>c.items.length)||cs[0];showLoot(`${c.kind==='wreck'?'Szczątki':'Zwłoki'}: ${c.name}`,c.items)}
 function takeLoot(items,i){
   const e=items[i];if(!e)return;
-  const it=ITEMS[e.id];
+  const it=ITEMS[e.id];if(!plWolne(e)){plPelny(e);return}
   if(e.id==='sruby'){player.sruby+=e.qty;log(`Bierzesz ${e.qty} śrub.`,'l-good')}
   else if(it.type==='note'){addNote(e.id)}
   else{addItem(player.inv,e.id,e.qty,e.mag,e.up,e);log(`Bierzesz: ${dispName(e)}${e.qty>1?' ×'+e.qty:''}.`,'l-good');
@@ -19057,7 +19057,7 @@ function ekipaSpawn(){
   for(let k=0;k<3;k++){const s=freeNear(p.x+rnd(-2,2),p.y+rnd(-2,2),3);if(s)enemy(pick(['szabrownik','szabrownik','kolumnowiec']),s.x,s.y,g,{weaponId:pick(wl),maxHp:Math.round(14+lv*5),skill:Math.min(90,46+lv*2),dr:Math.floor(lv/4),xp:Math.round(25+lv*8),dyn:true,wander:true,camp:{x:p.x,y:p.y}})}
   log(`Na pustkowiu pojawiła się ekipa: ${name} (poziom ${lv}, jak ty) z trzema kumplami rozbiła obóz (${compassDir(p)}). Siedzą tam i czekają — mini-boss ma lepszy łup.`,'l-rad');sfx('alert');return true}
 function ekWeapons(t){const L=[];for(const id in ITEMS){const it=ITEMS[id];if(it.type!=='weapon'||it.unique||it.tool||it.noLoot||!it.price||GEAR_EXCLUDE.has(id))continue;const wt=it.t||1;if(wt===t||wt===t-1)L.push(id)}return L.length?L:['rura','nagan']}
-setInterval(()=>{try{if(!player||!player.alive||state.mode==='title'||state.mode==='over'||modalKind)return;if((typeof DUN!=='undefined'&&DUN.on)||SKL.z||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&STW.z)||(BX&&BX.on)))||(combat&&combat.defense))return;
+setInterval(()=>{try{if(!player||!player.alive||state.mode==='title'||state.mode==='over'||modalKind)return;if((typeof DUN!=='undefined'&&DUN.on)||SKL.z||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&(STW.z||STW.on))||(BX&&BX.on)))||(combat&&combat.defense))return;
   const every=String(player.name||'').trim().toLowerCase()==='random'?30:300;if(calmOn())return;ekipaT+=1;if(ekipaT<every)return;
   const live=actors.filter(a=>a.miniBoss&&a.alive&&!a.gone&&!a.dlg&&a.group!=='tabor').length;if(live>=3){ekipaT=every-20;return}
   if(ekipaSpawn())ekipaT=0;else ekipaT=every-5}catch(e){}},1000);
@@ -19177,7 +19177,7 @@ function pdCall(A,n,t){const live=actors.filter(a=>a.group==='pd3'&&a.alive&&!a.
 let dingoT=20;
 setInterval(()=>{try{
   if(!player||!player.alive||state.mode==='title'||state.mode==='over')return;
-  if((typeof DUN!=='undefined'&&DUN.on)||SKL.z||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&STW.z)||(BX&&BX.on))))return;const n=nightF(),W=actors.filter(a=>a.dingoW&&a.alive&&!a.gone);
+  if((typeof DUN!=='undefined'&&DUN.on)||SKL.z||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&(STW.z||STW.on))||(BX&&BX.on))))return;const n=nightF(),W=actors.filter(a=>a.dingoW&&a.alive&&!a.gone);
   if(n<.3){for(const a of W)if(!a.aware){a.gone=true;a.alive=false}return}
   if(pdQ().boss||n<.55||(combat&&combat.defense))return;
   // wędrówka: sfory węszą i zbliżają się
@@ -19185,7 +19185,7 @@ setInterval(()=>{try{
   dingoT-=1;if(dingoT>0||W.length>=6)return;dingoT=40+rnd(0,25);
   const ok=['grass','dirt','sand','rubble','gravel','plesn','mud','asphalt'];let p=null;
   for(let k=0;k<300&&!p;k++){const x=player.x+rnd(-24,24),y=player.y+rnd(-24,24);if(!inb(x,y))continue;const d=cheb(player,{x,y});if(d<15||d>25)continue;if(x>=2&&x<=21&&y>=14&&y<=34)continue;const i=idx(x,y);if(!ok.includes(ground[i])||!passable(x,y)||visible[i])continue;p={x,y}}
-  if(!p)return;const k=2+(Math.random()<.4?1:0);
+  if(!p)return;const k=2+(Q.main>=2&&Math.random()<.4?1:0);if(Q.main<2)dingoT+=60;
   for(let i=0;i<k;i++){const s=i?freeNear(p.x,p.y,2):p;if(!s)continue;const d=enemy(i===2?'dingoT':'dingo',s.x,s.y,'sfora',{dyn:true,wander:true});d.dingoW=1;d.huntT=rnd(3,8)}
   log(`Gdzieś w ciemności metaliczne ujadanie: sfora mechanicznych dingo (${compassDir(p)}). Przychodzą z Psiej Dziury, na zachód od skłotu.`,'l-rad');
 }catch(e){}},1000);
@@ -19195,7 +19195,7 @@ setInterval(()=>{try{const ch=document.querySelector('#topl .chips');if(!ch||!pl
   let e=$('#ekipaChip');if(!e){e=document.createElement('span');e.className='chip';e.id='ekipaChip';ch.appendChild(e)}
   let d=$('#dingoChip');if(!d){d=document.createElement('span');d.className='chip warn';d.id='dingoChip';ch.appendChild(d)}
   const every=String(player.name||'').trim().toLowerCase()==='random'?30:300,live=actors.filter(a=>a.miniBoss&&a.alive&&!a.gone&&!a.dlg&&a.group!=='tabor').length;
-  const paused=(typeof DUN!=='undefined'&&DUN.on)||SKL.z||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&STW.z)||(BX&&BX.on)))||state.mode==='title';
+  const paused=(typeof DUN!=='undefined'&&DUN.on)||SKL.z||((typeof RK!=='undefined'&&RK.on)||((typeof STW!=='undefined'&&(STW.z||STW.on))||(BX&&BX.on)))||state.mode==='title';
   e.hidden=state.mode==='title'||calmOn();e.textContent=paused?'Ekipy: tu nie przyjdą':live>=3?'Ekipy: 3 na mapie':`Ekipa za ${mmss(Math.max(0,every-ekipaT))}`;
   const night=nightF()>.55&&!pdQ().boss&&!paused;d.hidden=!night;d.textContent='Noc · dingo na łowach'}catch(er){}},500);
 
@@ -20608,11 +20608,11 @@ function cmpMenu(a){if(!a||!a.follower){return}const c=cmpQ(a),an=cmpAnimal(a);c
   const W=weaponOf(a)||{},nx=CMP_LV[Math.min(10,c.lv+1)],pv=CMP_LV[c.lv],pct=c.lv>=10?100:clamp((c.xp-pv)/(nx-pv)*100,0,100);
   const kv=[['Poziom',`${c.lv}${c.lv>=10?' (maks.)':''}`],['Doświadczenie',c.lv>=10?`${c.xp}`:`${c.xp} / ${nx}`],['Zdrowie',`${Math.max(0,a.hp)}/${a.maxHp} PŻ`],['Atak',`${W.dmg?W.dmg[0]+'–'+W.dmg[1]:'—'}${W.name?' · '+esc(W.name):''}`],['Celność',a.skill],['Obrona',a.ac||0],['Pancerz',`−${a.dr||0}`],['Punkty akcji',a.maxAp],['Rozkaz',a.wait?'czeka w miejscu':'idzie za tobą']].map(([x,y])=>`<div><span>${x}</span><span>${y}</span></div>`).join('');
   let gear='';
-  if(!an){const slot=(k,lab,e)=>`<div class="cmpslot"><span class="k">${lab}</span><span>${e?rarName(e):'<span class="dim">— pusto —</span>'}</span>${e?`<button class="btn sm" data-take="${k}">Zabierz</button>`:'<span></span>'}</div>`;
+  if(!an){const slot=(k,lab,e)=>`<div class="cmpslot"><span class="k">${lab}</span><span>${e?ikImg(e.id,26)+' '+rarName(e):'<span class="dim">— pusto —</span>'}</span>${e?`<button class="btn sm" data-take="${k}">Zabierz</button>`:'<span></span>'}</div>`;
     const ws=player.inv.map((e,i)=>({e,i})).filter(({e})=>ITEMS[e.id]&&ITEMS[e.id].type==='weapon'&&e!==player.weapon&&!ITEMS[e.id].noLoot);
     const as=player.inv.map((e,i)=>({e,i})).filter(({e})=>ITEMS[e.id]&&ITEMS[e.id].type==='armor'&&armorSlot(e.id)==='kamizelka'&&!isWorn(e)&&e!==player.armor);
     const meds=player.inv.map((e,i)=>({e,i})).filter(({e})=>ITEMS[e.id]&&ITEMS[e.id].type==='use'&&ITEMS[e.id].heal);
-    const row=({e,i},act,lab)=>`<div class="trow"><span class="nm">${rarName(e)}${e.qty>1?` <span class="iq">×${e.qty}</span>`:''}</span><button class="btn sm" data-${act}="${i}">${lab}</button></div>`;
+    const row=({e,i},act,lab)=>`<div class="trow">${ikImg(e.id,30)}<span class="nm">${rarName(e)}${e.qty>1?` <span class="iq">×${e.qty}</span>`:''}</span><button class="btn sm" data-${act}="${i}">${lab}</button></div>`;
     gear=`<h3 style="margin:14px 0 4px">Ekwipunek towarzysza</h3>${slot('w','Broń',c.w)}${slot('ar','Kamizelka',c.ar)}
       ${a.fik?`<p class="dim" style="margin:6px 0 0;font-size:12px">${c.w?'Z bronią w ręku Fikoł też walczy.':'Fikoł nie walczy, dopóki nie dasz mu broni.'}</p>`:''}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px">
@@ -20621,7 +20621,7 @@ function cmpMenu(a){if(!a||!a.follower){return}const c=cmpQ(a),an=cmpAnimal(a);c
         <div><div class="kick" style="margin-bottom:2px">Lecz</div><div class="cmplist">${meds.map(x=>row(x,'med','Podaj')).join('')||'<p class="dim" style="margin:4px 0">Brak leków.</p>'}</div></div></div>`}
   else{const fed=Date.now()-(c.fed||0)<30000;const food=player.inv.map((e,i)=>({e,i})).filter(({e})=>CMP_FOOD[e.id]);
     gear=`<h3 style="margin:14px 0 4px">Opieka nad zwierzęciem</h3><p class="dim" style="margin:0 0 6px;font-size:12px">Zwierzę nie nosi broni ani pancerza — rośnie samo. Karmienie leczy i daje doświadczenie${fed?' <b style="color:var(--ok)">(najedzony — wróć za chwilę)</b>':''}.</p>
-      <div class="cmplist">${food.map(({e,i})=>`<div class="trow"><span class="nm">${rarName(e)}${e.qty>1?` <span class="iq">×${e.qty}</span>`:''} <span class="dim">+${CMP_FOOD[e.id].hp} PŻ · +${CMP_FOOD[e.id].xp} PD</span></span><button class="btn sm" data-feed="${i}" ${fed?'disabled':''}>Nakarm</button></div>`).join('')||'<p class="dim" style="margin:4px 0">Nie masz nic, co by zjadł (konserwa, ogon ryjówy, chityna, ser…).</p>'}</div>
+      <div class="cmplist">${food.map(({e,i})=>`<div class="trow">${ikImg(e.id,30)}<span class="nm">${rarName(e)}${e.qty>1?` <span class="iq">×${e.qty}</span>`:''} <span class="dim">+${CMP_FOOD[e.id].hp} PŻ · +${CMP_FOOD[e.id].xp} PD</span></span><button class="btn sm" data-feed="${i}" ${fed?'disabled':''}>Nakarm</button></div>`).join('')||'<p class="dim" style="margin:4px 0">Nie masz nic, co by zjadł (konserwa, ogon ryjówy, chityna, ser…).</p>'}</div>
       <div class="acts" style="margin-top:8px"><button class="btn" data-pet="1">Pogłaszcz</button></div>
       <p class="dim" style="margin:8px 0 0;font-size:11.5px">Instynkty: poziom 4 i 8 — dodatkowy PA; co 3 poziomy — grubsza skóra (pancerz); co poziom — mocniejsze kły.</p>`}
   openModal('cmp',sheet(`Towarzysz: ${a.name}`,`<div class="cmpw"><div><canvas width="300" height="300"></canvas><div class="bar"><b style="width:${pct}%"></b></div><div class="dim" style="font-size:11px">${c.lv>=10?'Poziom maksymalny':`do poziomu ${c.lv+1}: ${Math.max(0,nx-c.xp)} PD`}</div></div>

@@ -27,6 +27,31 @@ MAPA = r'''(()=>{const o=[],at=d=>{const a=actors.find(a=>a.dlg===d);return a||{
   // czas gry jedzie w zapisie; stary zapis zaczyna od zera
   if(CZ.s!==0||!CZ.od)o.push('czas gry: stary zapis');CZ.s=3725;const Z=serialize();CZ.s=0;applySave(Z);if(CZ.s!==3725||czas15(CZ.s)!=='1 h 02 min')o.push('czas gry: zapis');
   return o})()'''
+AKT1 = r'''(()=>{const o=[],bez=Object.keys(ITEMS).filter(k=>!ITEMS[k].noLoot&&!IK[k]&&k!=='sruby');if(bez.length)o.push('brak ikon: '+bez.join(' '));
+  const bron=Object.keys(ETYPE).filter(k=>!ETYPE[k].dmg&&!ETYPE[k].weaponId&&!BR0[k]);if(bron.length)o.push('wrogowie bez broni: '+bron.join(' '));
+  closeModal();newGame&&0;Q.main=0;acceptMain();if(!Q.a1||Q.a1.s!==1)o.push('akt I nie rusza po rozmowie z Bronką');Q.a1.s=2;
+  for(const id of['a1h0','a1h1','a1h2','a1wl','a1pA','a1v0','a1v1','a1v2','a1roz','a1kw','a1bec',...A1K.map((q,k)=>'a1k'+k)]){const p=a1At(id);if(!p)o.push('brak miejsca '+id);else if(!findPath(12,25,p.x,p.y,{adj:true,max:99999,occ:()=>false}))o.push('nie da się dojść: '+id)}
+  // plan kolektora: 60 losowych podziemi, z każdego klapą da się dojść do celu albo ułożyć nowy plan
+  let ok=0;for(let n=0;n<60;n++){Q.a1k=null;kolNowy();for(let s=0;s<30&&kolK().c>0;s++){const K=kolK();let b=null;for(const r of K.r)for(let k=0;k<4;k++){if(!(r[3]&(1<<k)))continue;const x=r[0]+KKD[k][0],y=r[1]+KKD[k][1];if(x<0||y<0||x>=KN||y>=KN)o.push('klapa poza planem');if(kolAt(x,y))continue;const roz=K.r.some(q=>q[2]==='roz');if(kolWCel(x,y)&&!roz)continue;const d=Math.abs(x-KCEL[0])+Math.abs(y-KCEL[1]);if(!b||d<b.d)b={d,x,y,w:(k+2)%4}}
+      if(!b)break;if(kolWCel(b.x,b.y)){ok++;break}const L=kolLosuj(b.x,b.y,b.w,K.r.length),t=!K.r.some(q=>q[2]==='roz')&&L.includes('roz')?'roz':L.slice().sort((p,q)=>'kor zak zaL skr roz zal gni'.indexOf(q)<0?-1:1)[0];if(L.length!==3)o.push('mniej niż 3 pokoje do wyboru');K.r.push([b.x,b.y,t,kolDrzwi(t,b.x,b.y,b.w),1,1]);K.c--;if(t==='roz')K.c+=4}}
+  if(ok<25)o.push('kolektor: za rzadko da się dojść do celu ('+ok+'/60)');
+  // zapis w podziemiach i przy racjach wody
+  Q.a1k=null;const P=a1At('a1wl'),s=freeNear(P.x,P.y,1);player.x=player.px=s.x;player.y=player.py=s.y;state.mode='explore';kolWejdz();if(!KOL.on)o.push('nie da się wejść do kolektora');
+  Q.a1.w=[0,2,2];Q.a1.g=['','n','n'];Q.a1.dz=2;Q.a1.rc=[3,1,2,2,1,3,0,2,2,0];const D=JSON.parse(JSON.stringify(serialize()));applySave(D);if(KOL.on)o.push('zapis: gracz utknął w kolektorze');if(!Q.a1||Q.a1.dz!==2||!Q.a1k)o.push('zapis: akt I przepadł');if(cheb(player,P)>3)o.push('zapis: zła pozycja po kolektorze');
+  if(quest12('a1k',{r:[['<img>',1,'start',1,1,1]],c:1,n:1,b:[]})||!quest12('a1k',Q.a1k)||!quest12('a1',Q.a1))o.push('kontrola planu z sieci');
+  // akt I dochodzi do końca i zmienia akt II
+  Q.a1.kw=1;Q.a1.op=1;Q.a1.s=3;Q.a1.be=3;Q.a1.fi=90;addItem(player.inv,'filtr',1);dlg={npc:actors.find(a=>a.dlg==='elder'),D:DLG.elder};showNode('filtr');chooseOpt(0);if(Q.main!==2||Q.a1.s!==9||PURI.maxHp!==182)o.push('koniec aktu I: '+[Q.main,Q.a1.s,PURI.maxHp]);closeModal();
+  return o})()'''
+PLECAK = r'''(()=>{const o=[],kaf=()=>modal.querySelector('.sheet').getBoundingClientRect(),ile=PL.cols*PL.rows;closeModal();state.mode='explore';
+  // dno: do plecaka wchodzi tyle, ile ma pól, a nic nie ginie
+  player.inv=player.inv.filter(plWorn);let n=0;for(let i=0;i<60;i++){const L=[{id:'kosa',qty:1}];const z=player.inv.length;takeLoot(L,0);if(player.inv.length>z)n++;else if(!L.length)o.push('plecak: rzecz zniknęła')}
+  if(!n||n>13||plZajete()>ile||plUkladaj().nad.length)o.push('plecak: limit '+[n,plZajete()]);
+  const c={x:-999,y:0,name:'t',kind:'human',items:[{id:'kosa',qty:1,r:2},{id:'sruby',qty:5},{id:'klucz',qty:1}]};lootAll(c);if(c.items.length!==1||!has('klucz'))o.push('plecak: łup przy pełnym');
+  addItem(player.inv,'kbk',1);addItem(player.inv,'mlot',1);openInv();if(modal.querySelectorAll('.nad .plit').length<1)o.push('plecak: nagroda bez miejsca nie jest widoczna');
+  // okno nie zmienia miejsca ani rozmiaru, kiedy pokazuje opis
+  for(const w of[()=>openInv(),()=>{player.sruby=9999;openTrade('mietek')},()=>showLoot('t',[genItem('kbk',4),{id:'bandaz',qty:1}])]){PL.sel=null;w();const a=kaf();for(const k of modal.querySelectorAll('.plit')){k.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));const q=kaf();if(Math.abs(q.top-a.top)>.5||Math.abs(q.height-a.height)>.5){o.push('okno skacze: '+modalKind);break}}}
+  openTrade('mietek');for(const s of['b','s']){const L=[...modal.querySelectorAll(`[data-${s}]`)];if(!L.length||L.some(b=>!(+b.querySelector('.plc').lastChild.textContent>0)))o.push('sklep: brak ceny '+s)}
+  closeModal();return o})()'''
 def mapa(b):
     tst = os.path.join(D, 'gra', '_test.html'); html = open(os.path.join(D, 'gra', 'index.html'), encoding='utf8').read()
     open(tst, 'w', encoding='utf8').write(html.replace('function boot(data){', 'window.__E=s=>eval(s);function boot(data){', 1))
@@ -35,7 +60,7 @@ def mapa(b):
         g.route('**/three.min.js', lambda r: r.fulfill(path=T, content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'}))
         g.route('**/wersja.json*', lambda r: r.abort()); g.route('**://abacus.jasoncameron.dev/**', licznik); g.set_default_timeout(120000); g.goto(U + 'gra/_test.html', wait_until='domcontentloaded', timeout=120000); g.wait_for_function('typeof window.__E==="function"'); g.wait_for_timeout(4000)
         g.fill('#nameIn', 'Test'); g.click('#tStart'); g.wait_for_function('document.querySelector("#title").hidden'); g.wait_for_timeout(2500)
-        err.extend('mapa: ' + q for q in g.evaluate('s=>__E(s)', MAPA)); c.close()
+        err.extend('mapa: ' + q for q in g.evaluate('s=>__E(s)', MAPA)); err.extend('akt I: ' + q for q in g.evaluate('s=>__E(s)', AKT1)); err.extend(g.evaluate('s=>__E(s)', PLECAK)); c.close()
     finally: os.remove(tst)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])

@@ -1,5 +1,43 @@
 # Zmiany w grze
 
+## 115 · Trzy dni bez wody
+
+**Akt I od nowa**
+
+- **Filtr trzeba teraz zdobyć, a nie przynieść.** Skarbiec Stacji otworzy się dopiero, gdy trzy maszyny dawnej sieci wodociągowej osiągną KWORUM. Budzisz je w dowolnej kolejności.
+- **ZLEWNIA-3: nasłuch rur.** Przykładasz stetoskop do hydrantów i czekasz, aż zwęzi się niebieski stożek. Dwa stożki przecinają się tam, gdzie trzeba kopać. Pod ziemią śpi Matka Ryjów.
+- **HYDRO-1: wieża ciśnień.** Utrzymaj trzy zawory, aż zbiornik się napełni. Mokra ziemia przewodzi, więc wrogów można zwabić w kałużę i włączyć prąd.
+- **KOLEKTOR-2: podziemia, których plan układasz sam.** Za każdą klapą wybierasz jedno z trzech pomieszczeń, a każda klapa kosztuje ciśnienie. Na końcu czeka nurek Kolumny „Sum”.
+- **Racje wody.** Po pierwszym i drugim dniu dzielisz wiadra między dzieci, chorych, wartę, warsztat i siebie. Zawsze jest ich za mało. Kto dostał pić, ten pomoże.
+- **Nocny rabunek.** Szabrownicy nie przychodzą się bić, tylko wynieść beczki. Zatrzymaj tragarza i odstaw beczkę na miejsce.
+- **Śledztwo.** Zbierasz pięć śladów i układasz na tablicy Kaśki zdanie o tym, kto zatruł oczyszczacz.
+- **Debata maszyn.** Trzy ekrany kłócą się o ciebie. Przekonaj dwa. Jeśli się nie uda, wezwą drony i zostaje siła.
+- **Powrót z filtrem.** Każdy cios uszkadza wkład, a po drodze czeka zasadzka.
+- **Skutki w akcie II:** stan filtra i uratowane beczki dodają wytrzymałości oczyszczaczowi, zgodne kworum osłabia fale Kolumny, a napojona warta staje na murach.
+
+**Trudność i walka**
+
+- **Każdy akt ma własny poziom trudności:** „Spokojnie”, „Po ludzku” albo „Bez litości”. Wybierasz go na początku aktu, a zmienisz w menu w trakcie gry.
+- **Elity.** Siedem rodzajów wzmocnionych wrogów ze znakiem nad głową. Mają więcej życia i lepszy łup.
+- **Więcej walki:** patrole na pustkowiu, nowe grupy przy drogach, bossowie z zapowiadanymi atakami na podłodze.
+- **Poziomy wbija się wolniej,** a słabi wrogowie dają z czasem mniej doświadczenia. Zapisane postacie zachowują swój poziom.
+- Po śmierci Wacek dorzuca trochę amunicji. Wrogowie, których zgubisz, wracają na swoje miejsca.
+- Część szabrowników nie miała broni i stała w miejscu zamiast atakować. Naprawione.
+
+**Ekwipunek**
+
+- **Plecak w kratkę.** Przeciągasz rzeczy na postać, dwuklik albo prawy przycisk zakłada i używa, a opis od razu porównuje przedmiot z tym, co nosisz.
+- **Plecak ma ograniczone miejsce: 80 pól.** Gdy brakuje miejsca, gra sama ciaśniej układa rzeczy. Co się nie zmieści, zostaje na ziemi. Rzeczy z zadań nie zajmują pól, a nagrody nigdy nie przepadają.
+- **Ceny na każdym przedmiocie w sklepie,** osobno przy kupnie i przy sprzedaży.
+- Zwykłej broni i pancerza, które już masz, postać nie zbiera z ciał w biegu. Kliknij ciało, żeby je wziąć.
+- **Każdy przedmiot ma własną ikonę,** od śruby po harpun nurka.
+- Łup z ciał i skrzyń, handel, warsztat i plecaki towarzyszy pokazują te same ikony.
+
+**Zapisy i gra online**
+
+- Stare zapisy działają. Kto zaczął akt I wcześniej, dokończy go po staremu. Nowy przebieg zobaczysz w nowej grze.
+- Do gry online wszyscy potrzebują wersji 115.
+
 ## 114 · Jedna wspólna mapa
 
 - **Skłot, Psia Dziura i stawy są na tej samej mapie co Zajezdnia.** Koniec z przenoszeniem przez drogowskaz: idziesz drogą pod wiadukt na zachód albo ścieżką za Bractwem Rzęsy na południe.

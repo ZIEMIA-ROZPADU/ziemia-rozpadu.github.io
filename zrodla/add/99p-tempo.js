@@ -21,7 +21,7 @@ SH_EX.add('deaths');
 const calmOn=()=>!!(Q&&Q.calm&&!Q.doom&&!Q.ufo&&!Q.standalone);
 function calmEnd(){const byLv=Q.main<2;Q.calm=0;Q.doomT=0;ekipaT=0;sfx('alert');T3.tipT=0;{const t=$('#tip3');if(t)t.classList.remove('on')}showBigBanner('ZEGARY RUSZYŁY',byLv?'jesteś już znany na pustkowiu':'woda płynie i widać to z daleka');
   log(`${byLv?'Masz już poziom '+player.level+' i robi się o tobie głośno.':'Oczyszczacz działa, a dym z komina widać na całym pustkowiu.'} Od teraz przychodzą ekipy, za 7 minut coś przyleci z nieba, a za 20 minut pęknie ziemia. Ukończone zadania odsuwają Doom.`,'l-rad');updateDoomClock()}
-{const _dt=doomTick;doomTick=function(dt){if(calmOn()&&player&&state.mode!=='title'&&state.mode!=='over'){if((Q.main>=2||player.level>=5)&&!modalKind&&state.mode==='explore'&&!t3Layer())calmEnd();return}return _dt.apply(this,arguments)}}
+{const _dt=doomTick;doomTick=function(dt){if(calmOn()&&player&&state.mode!=='title'&&state.mode!=='over'){if((Q.main>=2||player.level>=9)&&!modalKind&&state.mode==='explore'&&!t3Layer())calmEnd();return}return _dt.apply(this,arguments)}}
 {const _ut=ufoTick;ufoTick=function(){if(calmOn())return;return _ut.apply(this,arguments)}}
 {const _uc=updateDoomClock;updateDoomClock=function(){if(!calmOn()||state.mode==='title')return _uc.apply(this,arguments);const el=$('#doomClk');if(!el)return;el.hidden=false;el.className='doom done';el.innerHTML='<b>SPOKÓJ</b><span>do naprawy oczyszczacza</span>'}}
 // pierwsze fale UFO dopasowane do niskiego poziomu
@@ -33,7 +33,7 @@ planHTML=function(){
   const sec=(t,arr,cls)=>arr.length?`<h4 class="planH">${t}</h4>`+arr.map(q=>row(q,cls)).join(''):'',fold=(t,arr,cls,n)=>arr.length?`<details class="planMore"><summary class="planH" style="cursor:pointer;padding:6px 0">${t} (${arr.length})</summary>${n?`<p class="dim">${n}</p>`:''}${arr.map(q=>row(q,cls)).join('')}</details>`:'';
   const act=L.filter(q=>q.state==='active'),av=L.filter(q=>q.state==='avail'),dn=L.filter(q=>q.state==='done'),sc=q=>Math.max(0,q.lvl-lv)*30+(q.at?Math.min(60,cheb(player,q.at)):25)+q.prio*1.5;
   av.sort((a,b)=>sc(a)-sc(b));const mx=calmOn()?3:5,now=av.filter(q=>q.lvl<=lv+1).slice(0,mx),later=av.filter(q=>!now.includes(q)).sort((a,b)=>a.lvl-b.lvl||sc(a)-sc(b));
-  return `<div class="planNext"><b>NASTĘPNY KROK</b><p>${h?`<span class="pq">${esc(h.name)}</span> — ${esc(h.text)}${h.dir?` <span class="dim">(${h.dir})</span>`:''}`:'Wszystko zrobione!'}</p><p class="dim">Znacznik ◆ na mapie i w FPS prowadzi do celu.${calmOn()?' Zegary stoją, dopóki nie naprawisz oczyszczacza albo nie zdobędziesz 5. poziomu.':''}</p></div>`+
+  return `<div class="planNext"><b>NASTĘPNY KROK</b><p>${h?`<span class="pq">${esc(h.name)}</span> — ${esc(h.text)}${h.dir?` <span class="dim">(${h.dir})</span>`:''}`:'Wszystko zrobione!'}</p><p class="dim">Znacznik ◆ na mapie i w FPS prowadzi do celu.${calmOn()?' Zegary stoją, dopóki nie naprawisz oczyszczacza albo nie zdobędziesz 9. poziomu.':''}</p></div>`+
     sec(`W TOKU (${act.length})`,act,'')+sec(`DLA CIEBIE TERAZ (${now.length})`,now,'avail')+fold('NA PÓŹNIEJ',later,'avail','Dalej albo trudniej. Możesz iść od razu, ale nikt nie obiecuje, że wrócisz.')+fold('UKOŃCZONE',dn,'done')+(calmOn()?'':'<p class="dim">Ukończone zadania odsuwają tryb Doom — im większe zadanie, tym dłużej.</p>')};
 
 /* ================= B. WROGOWIE Z CHARAKTEREM ================= */
@@ -137,7 +137,7 @@ function over3(reason,K,body){if(state.mode!=='over'||player.alive)return;Q.deat
 function rise3(drop,stay,sr,K,body){const i=corpses.indexOf(body);if(i>=0)corpses.splice(i,1);const inFP=FP.on;
   state.mode='explore';combat=null;busy=false;Object.assign(player,{alive:true,hp:1,path:[],stepping:false,attacking:false,reloadT:0,iframe:0,cd:0,target:null,fast:false,ctr:0,hitT:0,flash:0});player.px=player.x;player.py=player.y;
   for(const a of actors){a.tel=null;a.flee=null;if(a!==player&&a.faction==='hostile'){a.aware=false;a.path=[];a.attacking=false;a.charging=0;a.leap=0;a.fast=false}}
-  try{if(DUN.on)dunExit();else if(RK.on)rkExit()}catch(e){console.warn('wyjście',e)}
+  try{if(DUN.on)dunExit();else if(RK.on)rkExit();else if(KOL.on)kolExit()}catch(e){console.warn('wyjście',e)}
   player.inv=stay;if(player.weapon&&!stay.includes(player.weapon))player.weapon=null;const sNew=(player.sruby||0)-sr;
   if(drop.length||sr>0){const it=drop.slice();if(sr>0)it.push({id:'sruby',qty:sr});corpses.push({x:player.x,y:player.y,name:'Twój plecak',kind:'wreck',plecak:1,items:it,facing:1,born:Date.now()});let P=corpses.filter(c=>c.plecak);while(P.length>3){corpses.splice(corpses.indexOf(P.shift()),1)}}
   player.sruby=sNew;
@@ -147,9 +147,9 @@ function rise3(drop,stay,sr,K,body){const i=corpses.indexOf(body);if(i>=0)corpse
   // nikt nie czeka pod łóżkiem
   for(const a of actors){if(a.kind!=='enemy'||!a.alive||a.gone||a.net||a.faction!=='hostile'||cheb(a,H)>12)continue;const s=a.sx!=null&&cheb({x:a.sx,y:a.sy},H)>12?freeNear(a.sx,a.sy,4):null;if(s){a.x=a.px=s.x;a.y=a.py=s.y;a.stepping=false}else if(a.dyn&&!a.miniBoss){a.alive=false;a.gone=true}}
   player.x=player.px=H.x;player.y=player.py=H.y;player.hp=Math.max(8,Math.round(player.maxHp*(ozHas('ambul')?1:.6)));player.rad=Math.min(player.rad||0,25);player.ap=apMax(player);Q.time+=180;
-  addItem(player.inv,'bandaz',2);for(const f of followers()){const s=freeNear(H.x,H.y,4);if(s){f.x=f.px=s.x;f.y=f.py=s.y;f.path=[];f.stepping=false;f.hp=Math.max(f.hp,Math.round(f.maxHp*.5))}}try{reviveFollowers()}catch(e){}
+  addItem(player.inv,'bandaz',2);{const br=player.inv.filter(e=>ITEMS[e.id].ranged&&ITEMS[e.id].ammo).sort((a,b)=>(b===player.weapon)-(a===player.weapon))[0],w=br&&ITEMS[br.id];if(w&&player.level<=6){const m=Math.max(10,(w.magSize||6)*2),j=countItem(player.inv,w.ammo)+(br.mag||0);if(j<m){addItem(player.inv,w.ammo,m-j);log(`Stary Wacek wciska ci do kieszeni garść amunicji: ${ITEMS[w.ammo].name}. „Tylko celuj”.`,'l-good')}}}for(const f of followers()){const s=freeNear(H.x,H.y,4);if(s){f.x=f.px=s.x;f.y=f.py=s.y;f.path=[];f.stepping=false;f.hp=Math.max(f.hp,Math.round(f.maxHp*.5))}}try{reviveFollowers()}catch(e){}
   if(inFP){FP.x=player.x+.5;FP.y=player.y+.5;FP.lastTile=-1;F3.vx=F3.vy=0}
-  if(K&&K.alive&&!K.gone&&!K.net&&!K.boss&&!K.beast&&!K.nem&&K.kind==='enemy'){K.nem=1;K.name=String(K.name)+' — twój kat';K.maxHp=Math.round(K.maxHp*1.35);K.hp=K.maxHp;K.skill=(K.skill||50)+6;K.xp=Math.round((K.xp||40)*2.5);K.fled=1;K.nk=K.nk||netKey(K);log(`${K.name.replace(' — twój kat','')} chwali się na pustkowiu, że cię położył. Ma teraz ☠ nad głową i więcej życia, ale za wyrównanie rachunków jest premia.`,'l-dmg')}
+  if(K&&K.alive&&!K.gone&&!K.net&&!K.boss&&!K.beast&&!K.nem&&K.kind==='enemy'&&!K.rab&&K.a1v==null&&aktT()!==AKT.s&&player.level>=(aktT()===AKT.b?2:3)){K.nem=1;K.name=String(K.name)+' — twój kat';K.maxHp=Math.round(K.maxHp*1.35);K.hp=K.maxHp;K.skill=(K.skill||50)+6;K.xp=Math.round((K.xp||40)*2.5);K.fled=1;K.nk=K.nk||netKey(K);log(`${K.name.replace(' — twój kat','')} chwali się na pustkowiu, że cię położył. Ma teraz ☠ nad głową i więcej życia, ale za wyrównanie rachunków jest premia.`,'l-dmg')}
   else if(K&&K.alive)K.hp=K.maxHp;
   lastPen=-1;computeFOV();snapCam();updateHUD();try{syncPresence(true)}catch(e){}log('Budzisz się w Zajezdni. Babka Bronka dorzuca dwa bandaże.','l-good');
   if(pack3())tip3('pack','Plecak leży tam, gdzie padłeś. Prowadzi do niego <b style="color:#8fd0ff">niebieski znacznik</b>. Wystarczy podejść.');saveGame(true)}

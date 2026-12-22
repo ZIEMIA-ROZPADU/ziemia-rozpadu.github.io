@@ -113,7 +113,7 @@ setInterval(()=>{try{if(!zlOn()||state.mode==='over')return;const t=LORE_BY.zlta
 const ZL_E={v:0};
 {const _k=kill;kill=function(t,att){const was=t&&t.alive,r=_k.apply(this,arguments);try{if(was&&!t.alive&&t.kind==='enemy'&&t.faction!=='ally'&&(!att||att===player||att.follower||att.helper||att.kind==='turret')){ACN.kill=(ACN.kill|0)+1;zlEv('kill');if(t.beast&&!t.mech)zlEv('beast');else if(!t.beast)zlEv('czlek')}}catch(e){}return r}}
 {const _p=pd3;pd3=function(){const b=player.pdT,r=_p.apply(this,arguments);try{if(player.pdT!==b){ACN.unik=(ACN.unik|0)+1;zlEv('unik')}}catch(e){}return r}}
-{const _l=lootAll;lootAll=function(c){const had=!!(c&&c.items&&c.items.length),r=_l.apply(this,arguments);try{if(had&&!c.plecak&&!c.items.length&&!c.zl4){c.zl4=1;zlEv('lup')}}catch(e){}return r}}
+{const _l=lootAll;lootAll=function(c){const had=!!(c&&c.items&&c.items.length),r=_l.apply(this,arguments);try{if(had&&!c.plecak&&(!c.items.length||c.zostN||c.plN)&&!c.zl4){c.zl4=1;zlEv('lup')}}catch(e){}return r}}
 {const _t=trArrive;trArrive=function(){const r=_t.apply(this,arguments);try{zlEv('tram')}catch(e){}return r}}
 
 /* ---------- 4. Osiągnięcia (wspólne dla wszystkich zapisów w tej przeglądarce) ---------- */

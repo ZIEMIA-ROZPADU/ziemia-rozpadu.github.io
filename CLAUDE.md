@@ -17,3 +17,11 @@
 - Skłot i stawy mają plany we własnych współrzędnych; na mapę przenoszą je `SKO`, `PDO`, `STO`. „Czy gracz tam jest”: `SKL.z`, `STW.z`, `zoneAt(x,y)`.
 - 3D powierzchni buduje się kawałkami (`F3_STAGES`). Wspólne tekstury i bryły przez `f3Once`, pętle po polach kawałka przez `f3Tiles` albo `VX0..VY1`.
 - Zmiana układu pól w zapisie = nowy numer `map` w `serialize` i przeróbka starego zapisu w `applySave`, z kopią.
+- Nowy przedmiot potrzebuje ikony w `99zd-ikony.js` (`IK[id]=[szer,wys,svg]`, pola po 32). Test zatrzyma publikację, jeśli jej brakuje. Rozmiar ikony to też rozmiar w plecaku (`99ze-plecak.js`, pozycja w `e.g`).
+- Trudność aktów, elity, patrole i tabela doświadczenia: `99zf-akty.js` (`AKT`, `AKB`, `ELI`). Wróg bez kłów (`dmg`) musi mieć broń albo wpis w `BR0`.
+- Akt I: stan w `Q.a1` (opis na górze `99zg-akt1.js`), racje i rabunek w `99zi-racje.js`, podziemia w `99zh-kolektor.js` (`Q.a1k`). Nowe pole w tych stanach: dopisz je do `a1Dobre`, inaczej gra online i wczytywanie je odrzucą.
+- Atak obszarowy z zapowiedzią na podłodze: `mk15(pola, sekundy, [min,max], kto, {col,fx,all,stun,pow})`. Działa w 2D, 3D i w turach.
+- `STW.on` oznacza teraz „gracz jest w kolektorze” (`KOL.on`): dawne warunki „we wnętrzu” pytają właśnie o to.
+- W rozmowach akcje zapisuj jako `act:()=>funkcja()`, a nie `act:funkcja`, bo późniejsze pliki podmieniają funkcje.
+- Plecak ma dno (`PL.cols`×`PL.rows`). Rzecz podnoszona, kupowana albo zdejmowana: najpierw `plWolne(e)`. Nagroda z rozmowy: zwykłe `addItem`, nadmiar pokaże się pod kratką. Pętla z `takeLoot` musi kończyć się także wtedy, gdy rzecz zostaje.
+- Okna z kratką mają stały rozmiar: opis przedmiotu przewija się w `.plside`, nie może zmieniać wysokości okna.
