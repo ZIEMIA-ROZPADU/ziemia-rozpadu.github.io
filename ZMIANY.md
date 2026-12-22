@@ -1,5 +1,10 @@
 # Zmiany w grze
 
+## 109 · Ikonka portfela
+
+- **Donate** to teraz ikonka portfela na dole menu, w tym samym stylu i rozmiarze co ikonka Beat Loop Maszyny.
+- Napisy na przyciskach menu nie wychodzą już poza ramki.
+
 ## 108 · Nowy adres
 
 - Gra ma własny adres: **ziemia-rozpadu.github.io**. Zapis ze starego adresu przeniesiesz plikiem: zapisz grę do pliku, a potem użyj „Wczytaj z pliku” w menu.
