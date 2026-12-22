@@ -66,7 +66,8 @@ wr(csp(s.replace(CDN, '<script src="three.min.js"></script>'), (400, 500, 600), 
 shutil.copy(os.path.join(D, 'vendor/three.min.js'), os.path.join(D, '_site/gra/three.min.js'))
 SRI = 'sha512-' + base64.b64encode(hashlib.sha512(open(os.path.join(D, 'vendor/three.min.js'), 'rb').read()).digest()).decode()
 i = s.index('<title>')     # wersja do artefaktu Claude: ma własną ochronę strony, więc bez naszej
-wr(s[:i] + fonts((400, 500, 600)) + s[i:].replace(CDN, CDN.replace('></script>', f' integrity="{SRI}" crossorigin="anonymous"></script>')), '_wydanie', 'artefakt', 'index.html')
+OPIS = '<meta name="claude:search" content="Postapokaliptyczne RPG akcji po polsku, w duchu dawnych Falloutów. Widok izometryczny z góry albo tryb 3D z pierwszej osoby. Trzy akty, walka w czasie rzeczywistym lub turowa, plecak w kratkę, handel, rozbudowa osady, bossowie i gra przez internet.">'
+wr(s[:i] + fonts((400, 500, 600)) + s[i:].replace('</title>', '</title>' + OPIS, 1).replace(CDN, CDN.replace('></script>', f' integrity="{SRI}" crossorigin="anonymous"></script>')), '_wydanie', 'artefakt', 'index.html')
 shutil.copytree(os.path.join(D, 'zasoby'), os.path.join(D, '_site/gra/assets'))
 i = s.index(K); st = s.index('>', s.rfind('<script', 0, i)) + 1
 wr(s[st:s.index('</script>', i)], '_wydanie', 'gra.js')          # do sprawdzenia składni
