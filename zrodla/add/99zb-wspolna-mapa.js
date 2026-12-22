@@ -25,13 +25,13 @@ function actors114(L,dx,dy,pick){const o=[];for(const a of L.actors){const[ex,ey
 function build114(){
   // plany budujemy „od zera”: co już pokonane, ustala potem sync114 (kolejność postaci musi być stała, bo tak je pamięta zapis)
   const q0=Q;let SK,ST_;try{Q={skl:{v:0,boss:0,gang:0,zyga:0},pd:{d1:0,d2:0,boss:0,seen:0},tabQ:0,fik:0};SK=skBuild();ST_=stBuild()}finally{Q=q0}
-  ground.B=[WX0,WX1,MH];gridSet();STW.dep=new Uint8Array(N);
+  ground.B=[WX0,OX1,OMH];gridSet();STW.dep=new Uint8Array(N);
   const R=mulberry32(11400),sf=(x,y)=>x>=0&&y<SH0;                       // sf = pole dawnej mapy
   const W=(x,y,t,h)=>{if(inb(x,y)&&!sf(x,y)){const i=idx(x,y);walls[i]={t,h:h||WH,v:(R()*3)|0};props[i]=null}};
   const G=(x,y,t)=>{if(inb(x,y)&&!sf(x,y)){const i=idx(x,y);walls[i]=null;props[i]=null;ground[i]=t}};
   const P=(x,y,type,o)=>{if(!inb(x,y)||sf(x,y))return null;const i=idx(x,y);return props[i]=Object.assign({type,v:(R()*4)|0,seed:(x*73856093^y*19349663)>>>0},PROPDEF[type]||{},o||{})};
   // 1. tło: łąki i ściółka
-  for(let y=0;y<MH;y++)for(let x=WX0;x<WX1;x++){if(sf(x,y))continue;const i=idx(x,y),n=fnoise(x/5.2,y/5.2,1141),m=fnoise(x/2.8,y/2.8,1142);ground[i]=n<.3?'dirt':n<.38?'sand':m>.8?'dirt':'grass';gvar[i]=(R()*4)|0;walls[i]=null;props[i]=null}
+  for(let y=0;y<OMH;y++)for(let x=WX0;x<OX1;x++){if(sf(x,y))continue;const i=idx(x,y),n=fnoise(x/5.2,y/5.2,1141),m=fnoise(x/2.8,y/2.8,1142);ground[i]=n<.3?'dirt':n<.38?'sand':m>.8?'dirt':'grass';gvar[i]=(R()*4)|0;walls[i]=null;props[i]=null}
   // 2. skłot, Psia Dziura, skarpy między nimi
   for(let y=0;y<=77;y++){W(-108,y,'cliff');W(-107,y,'cliff');for(let x=-82;x<=-75;x++)W(x,y,'cliff')}
   put114(SK,1,2,72,79,SKO[0],SKO[1]);put114(SK,74,2,98,79,PDO[0],PDO[1]);
@@ -59,7 +59,7 @@ function build114(){
   // 6. Rdzawa Puszcza na zachodzie i las za lunaparkiem
   const las=(x,y)=>(x<-82&&y>77)||(y>=SH0&&x>=-1);
   const HUT=[-99,108,-93,113],HAR={x:34,y:142},clr=(x,y)=>(x>=HUT[0]-2&&x<=HUT[2]+3&&y>=HUT[1]-2&&y<=HUT[3]+3)||Math.hypot(x-HAR.x,y-HAR.y)<6.5||Math.hypot(x+92,y-140)<4||Math.hypot(x-78,y-140)<4;
-  for(let y=78;y<MH;y++)for(let x=WX0;x<WX1;x++){if(sf(x,y)||!las(x,y))continue;const i=idx(x,y),d=fnoise(x/6.4,y/6.4,1145),h=hash2(x,y,1146);if(d>.62&&h>.4)ground[i]='grass';else if(d>.4&&h>.86)ground[i]='mud';if(clr(x,y))continue;
+  for(let y=78;y<OMH;y++)for(let x=WX0;x<OX1;x++){if(sf(x,y)||!las(x,y))continue;const i=idx(x,y),d=fnoise(x/6.4,y/6.4,1145),h=hash2(x,y,1146);if(d>.62&&h>.4)ground[i]='grass';else if(d>.4&&h>.86)ground[i]='mud';if(clr(x,y))continue;
     if(h<.06+Math.max(0,d-.3)*.42)P(x,y,'tree');else if(h>.985)P(x,y,'rock');else if(h>.972)P(x,y,'grzyb',{v:(h*977|0)%4})}
   const cont=(x,y,name,items)=>{P(x,y,'crate');containers[idx(x,y)]={name,items}};
   {const[x0,y0,x1,y1]=HUT;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(x===x0||x===x1||y===y0||y===y1)W(x,y,'wood',WH);else G(x,y,'planks');G(x1,y0+3,'planks');P(x0+1,y0+1,'bed');P(x0+3,y0+1,'table');P(x0+1,y1-1,'boxes');cont(x0+3,y1-1,'Szafka leśniczego',[{id:'ziola',qty:3},{id:'belty',qty:10},{id:'n_lesnik',qty:1}]);P(x1+2,y0+4,'fire');P(x1+2,y1+1,'tires')}
@@ -73,7 +73,7 @@ function build114(){
   for(const a of add.filter(a=>!a.dyn))actors.push(a);for(const a of add.filter(a=>a.dyn))actors.push(a);
   for(const a of add)if(a.alive&&(walls[idx(a.x,a.y)]||(props[idx(a.x,a.y)]||{}).block)){const s=free114(a.x,a.y);if(s){a.x=a.px=s.x;a.y=a.py=s.y}}
   // wysokość skarp dla trybu 3D (bez niej nasyp byłby płaski, choć nie do przejścia)
-  for(let y=0;y<MH;y++)for(let x=WX0;x<0;x++){const i=idx(x,y);if(walls[i]&&walls[i].t==='cliff')ELEV[i]=x===-1?1.5+fnoise(y/4,.5,1143)*1.3:y===77?1.5+fnoise(x/4,2.5,1143)*1.2:2+fnoise(x/4,y/4,1144)*2.6}
+  for(let y=0;y<OMH;y++)for(let x=WX0;x<0;x++){const i=idx(x,y);if(walls[i]&&walls[i].t==='cliff')ELEV[i]=x===-1?1.5+fnoise(y/4,.5,1143)*1.3:y===77?1.5+fnoise(x/4,2.5,1143)*1.2:2+fnoise(x/4,y/4,1144)*2.6}
   promien114();
 }
 const free114=(x,y)=>{for(let r=0;r<6;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const X=x+a,Y=y+b;if(!inb(X,Y))continue;const i=idx(X,Y);if(!walls[i]&&!(props[i]&&props[i].block)&&ground[i]!=='water')return{x:X,y:Y}}return null};
@@ -85,7 +85,7 @@ NOTES.n_lesnik={date:'jesień 2088',from:'Leśniczówka w Rdzawej Puszczy',text:
   'Połamałem drogowskazy. Ludzie i tak chodzili za strzałkami zamiast za drogą.']};
 
 /* ---------- „Promień”: budynek na końcu drogi, wejście przez wrota ---------- */
-const RK_DOOR={x:97,y:20};
+const RK_DOOR=geo({x:97,y:20});
 function promien114(){
   for(let y=15;y<=20;y++)for(let x=95;x<=99;x++){const i=idx(x,y);if(containers[i])continue;walls[i]={t:'concrete',h:WH,v:(x*7+y*3)%3};props[i]=null}
   const d=idx(RK_DOOR.x,RK_DOOR.y);walls[d]=null;ground[d]='concrete';props[d]=Object.assign({type:'drogaRK',seed:77,wrota:1,tall:1},PROPDEF.drogaRK);
@@ -111,7 +111,7 @@ function promien114(){
   ell(c,sx,sy+1,15,5,'rgba(0,0,0,.3)');for(const o of[-13,13]){c.fillStyle='#3a2a1c';c.fillRect(sx+o-1.4,sy-30+o*.5,2.8,30)}
   c.translate(sx,sy-32);c.transform(1,.5,0,1,0,0);c.fillStyle='#6b5840';c.fillRect(-23,-9,46,17);c.strokeStyle='#2e2216';c.lineWidth=1.2;c.strokeRect(-23,-9,46,17);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(-23,-1,46,1);
   c.fillStyle='#efe0ba';c.font='bold 8.5px "Arial Narrow",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(p.text||'').width;if(w>42)c.scale(42/w,1);c.fillText(p.text||'',0,.4);c.restore()}}
-{const _bp=buildProp;buildProp=function(p){if(!p||p.type!=='tabl')return _bp.apply(this,arguments);const g=new THREE.Group(),w=matC('#3a2a1c',{roughness:1});for(const s of[-.36,.36])mesh(cyl3(.03,.035,1.3,6),w,s,.65,0,g);
+{const _bp=buildProp;buildProp=function(p){if(!p||p.type!=='tabl')return _bp.apply(this,arguments);const g=new THREE.Group(),w=matC('#3a2a1c',{roughness:1});for(const s of[-.36,.36])mesh(cyl3(.03,.035,1.02,6),w,s,.51,0,g);
   const m=new THREE.MeshStandardMaterial({map:canvasTex(256,96,c=>{c.fillStyle='#6b5840';c.fillRect(0,0,256,96);c.strokeStyle='#2e2216';c.lineWidth=8;c.strokeRect(4,4,248,88);c.fillStyle='#efe0ba';c.font='bold 46px "Arial Narrow",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(p.text||'',128,50,230)}),roughness:.95});
   mesh(box(.95,.36,.04),m,0,1.18,0,g);g.rotation.y=Math.PI/4;return g}}
 {const _h=updateHover;updateHover=function(){const r=_h.apply(this,arguments);try{if(!hover||!hover.tile||hover.actor||!inb(hover.tile.x,hover.tile.y))return r;const p=props[idx(hover.tile.x,hover.tile.y)];if(!p)return r;const h=p.type==='tabl'?`<b>${esc(p.text)}</b><br><span class="dim" style="display:inline-block;max-width:260px;white-space:normal">${esc(p.tx)}</span>`:p.wrota?'<b>Ośrodek „PROMIEŃ”</b><br><span class="dim">stalowe wrota — wejście do reaktora</span>':null;if(!h)return r;
@@ -129,28 +129,37 @@ function sync114(){if(!Q||!ground||!ground.B)return;const S=skQ(),P=pdQ(),T=Q.ta
     else if(a.fik&&!a.follower&&(Q.fik===2||Q.fik===4))off(a)}
   let ch=0;for(const p of props)if(p){if(p.type==='krata'&&(p.gate==='pd1'&&P.d1||p.gate==='pd2'&&P.d2)&&!p.open){p.open=1;p.block=0;ch=1}if(p.type==='psiGen'&&P.boss&&!p.broken){p.broken=1;ch=1}}
   if(ch)F3.gen=-1}
-{const _as=applySave;applySave=function(D){const old=D&&typeof D==='object'&&D.map!==2;if(old)D=mig114(D);const r=_as.call(this,D);try{sync114();
+{const _as=applySave;applySave=function(D){const old=D&&typeof D==='object'&&D.map!==3,o114=old&&D.map!==2;if(old)D=mig114(D);const r=_as.call(this,D);try{sync114();
   for(const a of[player,...actors])if(a&&a.alive&&!a.gone&&inb(a.x,a.y)&&(walls[idx(a.x,a.y)]||(a===player&&solid(a.x,a.y)))){const s=free114(a.x,a.y);if(s){a.x=a.px=s.x;a.y=a.py=s.y;a.path=[]}}
-  computeFOV();snapCam();if(old)whenFree(()=>news114())}catch(e){console.warn('zapis 114',e)}return r}}
+  computeFOV();snapCam();if(o114)whenFree(()=>news114());if(old)whenFree(()=>news116())}catch(e){console.warn('zapis 114',e)}return r}}
 {const _ap=shAfterQ;shAfterQ=function(){const r=_ap.apply(this,arguments);try{sync114()}catch(e){}return r}}
 
 /* ---------- stare zapisy: przenumerowanie pól z siatki 100×128 ---------- */
-{const _s=serialize;serialize=function(){const d=_s.apply(this,arguments);d.map=2;return d}}
-function mig114(D){
-  try{const k=SKEY+'-przed114',raw=localStorage.getItem(SKEY);if(raw&&!localStorage.getItem(k)&&JSON.parse(raw).map!==2)localStorage.setItem(k,raw)}catch(e){}
-  const O=Object.assign({},D),old=SW*SH0,c=i=>{i=+i;return Number.isInteger(i)&&i>=0&&i<old?((i/SW)|0)*MW+i%SW-WX0:-1};
+{const _s=serialize;serialize=function(){const d=_s.apply(this,arguments);d.map=3;return d}}
+function mig114(D){ // zapisy sprzed 114 (siatka 100×128) i sprzed 116 (208×156) → dzisiejsza, szersza mapa
+  const m2=D.map===2,w=m2?208:SW,h=m2?156:SH0,x0=m2?-108:0;
+  try{const k=SKEY+(m2?'-przed116':'-przed114'),raw=localStorage.getItem(SKEY);if(raw&&!localStorage.getItem(k)&&JSON.parse(raw).map===D.map)localStorage.setItem(k,raw)}catch(e){}
+  const O=Object.assign({},D),old=w*h,c=i=>{i=+i;if(!Number.isInteger(i)||i<0||i>=old)return-1;const p=mp(i%w+x0,(i/w)|0);return p.y*MW+p.x-WX0};
   const L=a=>Array.isArray(a)?a.map(c).filter(i=>i>=0):a,M=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return o;const n={};for(const k in o){const i=c(k);if(i>=0)n[i]=o[k]}return n};
-  O.C=M(D.C);O.D=L(D.D);
-  if(typeof D.E==='string'){const e=new Uint8Array(N);for(let i=0;i<old&&i<D.E.length;i++)if(D.E.charCodeAt(i)===49)e[c(i)]=1;O.E=Array.from(e).join('')}
-  if(D.Q&&typeof D.Q==='object'){const q=O.Q=Object.assign({},D.Q);for(const k of['pipes','lava','a3meg'])if(q[k])q[k]=L(q[k]);if(q.cut)q.cut=M(q.cut)}
-  O.map=2;return O}
+  const xy=o=>{if(!o||typeof o!=='object'||!Number.isFinite(o.x)||!Number.isFinite(o.y))return o;const p=mp(Math.round(o.x),Math.round(o.y)),dx=p.x-Math.round(o.x),dy=p.y-Math.round(o.y),n=Object.assign({},o,{x:o.x+dx,y:o.y+dy});if(Number.isFinite(o.px))n.px=o.px+dx;if(Number.isFinite(o.py))n.py=o.py+dy;return n};
+  O.C=M(D.C);O.D=L(D.D);O.P=xy(D.P);for(const k of['A','B','K'])if(Array.isArray(D[k]))O[k]=D[k].map(xy);
+  if(typeof D.E==='string'){const e=new Uint8Array(N);for(let i=0;i<old&&i<D.E.length;i++)if(D.E.charCodeAt(i)===49)e[c(i)]=1;
+    // nowy teren jest odkryty, jeśli odkryte było miejsce, które rozsunął
+    for(let y=0;y<MH;y++)for(let x=WX0;x<WX1;x++){const p=polePl(x,y);if(!p.n)continue;const a=(p.y)*w+p.x-x0;if(p.x>=x0&&p.x<x0+w&&p.y<h&&D.E.charCodeAt(a)===49)e[y*MW+x-WX0]=1}
+    O.E=Array.from(e).join('')}
+  if(D.Q&&typeof D.Q==='object'){const q=O.Q=Object.assign({},D.Q);for(const k of['pipes','lava','a3meg'])if(q[k])q[k]=L(q[k]);if(q.cut)q.cut=M(q.cut);
+    if(q.roz&&typeof q.roz==='object'){const r=q.roz={...q.roz};for(const k in r)if(Array.isArray(r[k])){const p=mp(+r[k][1]||0,+r[k][2]||0);r[k]=[r[k][0],p.x,p.y]}}
+    if(q.jr&&typeof q.jr==='object'){const r=q.jr={...q.jr};for(const k in r)r[k]=xy(r[k])}
+    for(const[a,b]of[['ufoX','ufoY'],['ufoTX','ufoTY']])if(Number.isFinite(q[a])&&Number.isFinite(q[b])&&q[a]>=x0&&q[a]<w+x0){const p=mp(Math.round(q[a]),clamp(Math.round(q[b]),0,h-1));q[a]=p.x;q[b]=p.y}}
+  O.map=3;return O}
 function news114(){if(!Q||Q.n114)return;Q.n114=1;log('Świat się połączył: skłot, Psia Dziura i stawy leżą teraz na tej samej mapie. Na zachód od Zajezdni droga prowadzi pod wiadukt, za Bractwem Rzęsy ścieżka schodzi nad stawy. Kopia zapisu sprzed zmiany została w przeglądarce.','l-good');showBigBanner('JEDNA MAPA','skłot i stawy są teraz w zasięgu spaceru','')}
-try{SH_EX.add('n114')}catch(e){}
+function news116(){if(!Q||Q.n116)return;Q.n116=1;log('Mapa się rozsunęła: za bramą Zajezdni jest teraz sporo miejsca, a budynki stoją dalej od siebie. Między nimi przybyło nowych okolic. Kopia zapisu sprzed zmiany została w przeglądarce.','l-good')}
+try{SH_EX.add('n114');SH_EX.add('n116')}catch(e){}
 
 /* ---------- nazwy okolic ---------- */
 {const _rg=region;region=function(x,y){if(!ground||!ground.B||(x>=0&&y<SH0))return _rg.apply(this,arguments);
   if(y>=SH0&&x>=-1)return Math.hypot(x-34,y-142)<7?'Las za Lunaparkiem · Obóz zastępu':'Las za Lunaparkiem';
-  const z=zoneAt(x,y);if(z==='las')return x>=-100&&x<=-91&&y>=106&&y<=115?'Rdzawa Puszcza · Leśniczówka':'Rdzawa Puszcza';
+  const z=zoneAt(x,y);if(z==='las')return x>=-100&&x<=-91&&y>=136&&y<=145?'Rdzawa Puszcza · Leśniczówka':'Rdzawa Puszcza';
   if(z==='st'){const X=x-STO[0],Y=y-STO[1],w=inb(x,y)&&ground[idx(x,y)]==='water';if(X>=67&&Y>=20&&Y<=60&&!w)return'Stawy · Osada Ludków';if(Math.hypot(x-ST_ISL.x,y-ST_ISL.y)<=4)return'Stawy · Wyspa z latarnią';if(w)return x>-24?'Stawy · Strumień':x<ST_C.x-12?'Stawy · Trzcinowa zatoka':'Stawy · Wielki Staw';return'Stawy · Brzeg'}
   if(z==='pd'){const Y=y-PDO[1];return x>-83?'Psia Dziura · Wąwóz':Y<=23?'Psia Dziura · Psiarnia':Y<=45?'Psia Dziura · Montownia':'Psia Dziura · Generator'}
   const X=x-SKO[0],Y=y-SKO[1],H=ROP_HOUSE;if(X>=73)return y>45?'Ścieżka nad stawy':'Pod wiaduktem';if(X>=H.x0-1&&X<=H.x1+1&&Y>=H.y0-1&&Y<=H.y1+1)return'Skłot · Opuszczony budynek';if(X>=55&&Y>=49&&Y<=62)return'Skłot · Tabor Rdzawych Kół';if(Y>=63)return'Skłot · Nieużytki';

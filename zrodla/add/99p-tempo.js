@@ -143,7 +143,7 @@ function rise3(drop,stay,sr,K,body){const i=corpses.indexOf(body);if(i>=0)corpse
   player.sruby=sNew;
   for(const a of actors){if(a===player||!a.alive||a.gone||a.net)continue;if(a.raid){a.alive=false;a.gone=true}else if(a.ufoW){a.alive=false;a.gone=true}}
   if(Q.def)Q.def=null;if(PURI.hp<PURI.maxHp*.5)PURI.hp=Math.round(PURI.maxHp*.5);if(Q.ufo===1&&Q.ufoPhase!=='boss'){Q.ufoPhase='fly';Q.ufoWave=Math.max(0,Q.ufoWave-1);Q.ufoX=GX1+30;Q.ufoY=player.y;ufoRetarget()}else if(Q.ufo===1){Q.ufoPhase='fly';Q.ufoWave=UFO_WAVES;Q.ufoX=GX1+30;ufoRetarget()}
-  const H=freeNear(8,20,4)||{x:9,y:21};
+  const H=freeNear(8,32,4)||mp(9,21);
   // nikt nie czeka pod łóżkiem
   for(const a of actors){if(a.kind!=='enemy'||!a.alive||a.gone||a.net||a.faction!=='hostile'||cheb(a,H)>12)continue;const s=a.sx!=null&&cheb({x:a.sx,y:a.sy},H)>12?freeNear(a.sx,a.sy,4):null;if(s){a.x=a.px=s.x;a.y=a.py=s.y;a.stepping=false}else if(a.dyn&&!a.miniBoss){a.alive=false;a.gone=true}}
   player.x=player.px=H.x;player.y=player.py=H.y;player.hp=Math.max(8,Math.round(player.maxHp*(ozHas('ambul')?1:.6)));player.rad=Math.min(player.rad||0,25);player.ap=apMax(player);Q.time+=180;

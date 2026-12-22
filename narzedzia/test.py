@@ -14,23 +14,28 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=D)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 U = f'http://127.0.0.1:{srv.server_port}/'; err = []
 MAPA = r'''(()=>{const o=[],at=d=>{const a=actors.find(a=>a.dlg===d);return a||{x:NaN,y:NaN}},zy=at('zyga'),wo=at('stWojt');
-  // dawna mapa stoi co do pola tam, gdzie zawsze
-  let h=5381;for(let y=0;y<128;y++)for(let x=0;x<94;x++){if(y>14&&y<33&&x<5)continue;const w=walls[idx(x,y)];h=(h*33^(w?w.h+w.t.length:0))>>>0}if(h!==2410996240)o.push('zmienił się układ dawnej mapy '+h);
+  // dawna mapa jest tylko rozsunięta: każdy mur z planu stoi dokładnie tam, gdzie wskazuje mp()
+  let h=5381;for(let y=0;y<128;y++)for(let x=0;x<94;x++){if(y>14&&y<33&&x<5)continue;const z=mp(x,y),w=walls[idx(z.x,z.y)];h=(h*33^(w?w.h+w.t.length:0))>>>0}if(h!==2410996240)o.push('zmienił się układ miejsc z planu '+h);
+  for(let y=0;y<156;y++)for(let x=-108;x<100;x++){const z=mp(x,y),s=stare(z.x,z.y);if(s.x!==x||s.y!==y||s.n){o.push('mp i stare nie pasują do siebie: '+x+','+y);y=999;break}}
   // wszędzie da się dojść pieszo
   const droga=(n,a,b,c,d)=>{if(!findPath(a,b,c,d,{adj:true,max:99999}))o.push('nie ma dojścia: '+n)};
-  droga('skłot',2,26,zy.x,zy.y);droga('Psia Dziura',2,26,-90,6);droga('stawy',2,52,wo.x,wo.y);droga('las',2,96,34,140);droga('leśniczówka',-9,104,-96,111);droga('Promień',80,25,97,21);
-  if(!passable(97,21)||!props[idx(97,20)]||!props[idx(97,20)].wrota)o.push('brak wrót Promienia');
+  droga('skłot',2,38,zy.x,zy.y);droga('Psia Dziura',2,38,-90,18);droga('stawy',2,76,wo.x,wo.y);droga('las',2,126,54,176);droga('leśniczówka',-9,134,-96,141);droga('Promień',106,37,123,33);
+  for(const a of actors)if(a.x116&&!findPath(12,37,a.x,a.y,{adj:true,max:99999,occ:()=>false}))o.push('nowe miejsca: nie ma dojścia do '+a.type+' '+a.x+','+a.y);
+  for(const L of LORE_AT)if(L.fp&&!L.flat)for(const[a,b]of L.fp){const p=props[idx(L.at.x+a,L.at.y+b)];if(!p||p.lore!==L.id)o.push('rozcięty obiekt '+L.id)}
+  if(!passable(123,33)||!props[idx(123,32)]||!props[idx(123,32)].wrota)o.push('brak wrót Promienia');
   for(const k of['tr8','tr9'])if(!LORE_BY[k].at)o.push('brak przystanku '+k);
-  // stary zapis (siatka 100×128) po wczytaniu ma wszystko na swoich miejscach
-  const D=serialize(),k0=Object.keys(D.C).find(k=>xOf(+k)>=0&&yOf(+k)<128),stare=i=>yOf(+i)*100+xOf(+i),S=JSON.parse(JSON.stringify(D));delete S.map;delete S.cz;S.C={[stare(k0)]:{items:[{id:'konserwa',qty:9}]}};S.D=[];S.E='0'.repeat(2630)+'1'+'0'.repeat(10169);S.P.x=30;S.P.y=25;S.Q.skl={v:1,boss:1,gang:1,zyga:2};S.A=S.A.slice(0,60);
-  applySave(S);if(player.x!==30||player.y!==25)o.push('zapis: pozycja');if((containers[k0].items[0]||{}).qty!==9)o.push('zapis: skrzynie');if(!explored[idx(30,26)])o.push('zapis: odkryty teren');if(actors.some(a=>a.group==='nafta'&&a.alive))o.push('zapis: Nafciarz wrócił');
+  // stare zapisy (siatka 100×128 i 208×156) po wczytaniu mają wszystko na swoich miejscach
+  const D=serialize(),k0=Object.keys(D.C).find(k=>{const s=stare(xOf(+k),yOf(+k));return xOf(+k)>=0&&s.y<128&&!s.n}),s0=stare(xOf(+k0),yOf(+k0)),p30=mp(30,25),e30=mp(30,26),S=JSON.parse(JSON.stringify(D));delete S.map;delete S.cz;S.C={[s0.y*100+s0.x]:{items:[{id:'konserwa',qty:9}]}};S.D=[];S.E='0'.repeat(2630)+'1'+'0'.repeat(10169);S.P.x=30;S.P.y=25;S.Q.skl={v:1,boss:1,gang:1,zyga:2};S.A=S.A.slice(0,60);
+  const S2=JSON.parse(JSON.stringify(S));S2.map=2;S2.C={[s0.y*208+s0.x+108]:{items:[{id:'konserwa',qty:7}]}};S2.E='0'.repeat(26*208+138)+'1'+'0'.repeat(208*156-26*208-139);S2.P.x=-50;S2.P.y=100;S2.Q.roz={dom1:[1,5,31]};
+  applySave(S2);if(player.x!==-50||player.y!==130)o.push('zapis 115: pozycja '+player.x+','+player.y);if((containers[k0].items[0]||{}).qty!==7)o.push('zapis 115: skrzynie');if(!explored[idx(e30.x,e30.y)])o.push('zapis 115: odkryty teren');if(Q.roz.dom1[2]!==43)o.push('zapis 115: osada');
+  applySave(S);if(player.x!==p30.x||player.y!==p30.y)o.push('zapis: pozycja');if((containers[k0].items[0]||{}).qty!==9)o.push('zapis: skrzynie');if(!explored[idx(e30.x,e30.y)])o.push('zapis: odkryty teren');if(actors.some(a=>a.group==='nafta'&&a.alive))o.push('zapis: Nafciarz wrócił');
   // czas gry jedzie w zapisie; stary zapis zaczyna od zera
   if(CZ.s!==0||!CZ.od)o.push('czas gry: stary zapis');CZ.s=3725;const Z=serialize();CZ.s=0;applySave(Z);if(CZ.s!==3725||czas15(CZ.s)!=='1 h 02 min')o.push('czas gry: zapis');
   return o})()'''
 AKT1 = r'''(()=>{const o=[],bez=Object.keys(ITEMS).filter(k=>!ITEMS[k].noLoot&&!IK[k]&&k!=='sruby');if(bez.length)o.push('brak ikon: '+bez.join(' '));
   const bron=Object.keys(ETYPE).filter(k=>!ETYPE[k].dmg&&!ETYPE[k].weaponId&&!BR0[k]);if(bron.length)o.push('wrogowie bez broni: '+bron.join(' '));
   closeModal();newGame&&0;Q.main=0;acceptMain();if(!Q.a1||Q.a1.s!==1)o.push('akt I nie rusza po rozmowie z Bronką');Q.a1.s=2;
-  for(const id of['a1h0','a1h1','a1h2','a1wl','a1pA','a1v0','a1v1','a1v2','a1roz','a1kw','a1bec',...A1K.map((q,k)=>'a1k'+k)]){const p=a1At(id);if(!p)o.push('brak miejsca '+id);else if(!findPath(12,25,p.x,p.y,{adj:true,max:99999,occ:()=>false}))o.push('nie da się dojść: '+id)}
+  for(const id of['a1h0','a1h1','a1h2','a1wl','a1pA','a1v0','a1v1','a1v2','a1roz','a1kw','a1bec',...A1K.map((q,k)=>'a1k'+k)]){const p=a1At(id);if(!p)o.push('brak miejsca '+id);else if(!findPath(12,37,p.x,p.y,{adj:true,max:99999,occ:()=>false}))o.push('nie da się dojść: '+id)}
   // plan kolektora: 60 losowych podziemi, z każdego klapą da się dojść do celu albo ułożyć nowy plan
   let ok=0;for(let n=0;n<60;n++){Q.a1k=null;kolNowy();for(let s=0;s<30&&kolK().c>0;s++){const K=kolK();let b=null;for(const r of K.r)for(let k=0;k<4;k++){if(!(r[3]&(1<<k)))continue;const x=r[0]+KKD[k][0],y=r[1]+KKD[k][1];if(x<0||y<0||x>=KN||y>=KN)o.push('klapa poza planem');if(kolAt(x,y))continue;const roz=K.r.some(q=>q[2]==='roz');if(kolWCel(x,y)&&!roz)continue;const d=Math.abs(x-KCEL[0])+Math.abs(y-KCEL[1]);if(!b||d<b.d)b={d,x,y,w:(k+2)%4}}
       if(!b)break;if(kolWCel(b.x,b.y)){ok++;break}const L=kolLosuj(b.x,b.y,b.w,K.r.length),t=!K.r.some(q=>q[2]==='roz')&&L.includes('roz')?'roz':L.slice().sort((p,q)=>'kor zak zaL skr roz zal gni'.indexOf(q)<0?-1:1)[0];if(L.length!==3)o.push('mniej niż 3 pokoje do wyboru');K.r.push([b.x,b.y,t,kolDrzwi(t,b.x,b.y,b.w),1,1]);K.c--;if(t==='roz')K.c+=4}}

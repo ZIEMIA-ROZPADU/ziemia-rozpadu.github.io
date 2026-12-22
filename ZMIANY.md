@@ -1,5 +1,25 @@
 # Zmiany w grze
 
+## 116 · Szersza mapa
+
+**Mapa**
+
+- **Za bramą Zajezdni jest w końcu miejsce.** Budynki, które stały jeden przy drugim, odsunęły się od siebie. Cała mapa urosła o ponad jedną trzecią.
+- **Wysypisko Smolarza leży dalej od Zajezdni.** Dzieli je teraz szerokie, osmolone pole z tablicą ostrzegawczą.
+- **Nowe okolice między starymi:** cmentarz autobusów, ogródki działkowe „Kalina”, zagajnik pod masztem, stary poligon, hałda, łąki z polem namiotowym nad stawem i cyrkowa polana w lesie. W każdej jest coś do znalezienia.
+- Wąwozy, drogi, tory i gazociąg są dłuższe, ale prowadzą tam, gdzie zawsze. Wszystkie zadania i przystanki zostają na swoich miejscach.
+- Przy włazie do Kolektora leży torba z amunicją i opatrunkami.
+
+**Bossowie**
+
+- **Smolarz nie przychodzi już pod bramę.** W grze we dwoje jeden gracz mógł go obudzić, a boss szedł potem do drugiego. Teraz wraca na wysypisko, gdy nikogo nie ma w pobliżu. Tak samo Nafciarz i Alfa.
+- Boss zostawiony w spokoju powoli odzyskuje zdrowie.
+
+**Zapisy i gra online**
+
+- Stare zapisy działają: postać, skrzynie, odkryty teren i zabudowa osady trafiają w odpowiednie miejsca nowej mapy. Przeglądarka zachowuje kopię zapisu sprzed zmiany.
+- Gracze z wersją 115 i 116 nie zobaczą się nawzajem w grze online. Wszyscy muszą mieć tę samą wersję.
+
 ## 115 · Trzy dni bez wody
 
 **Akt I od nowa**

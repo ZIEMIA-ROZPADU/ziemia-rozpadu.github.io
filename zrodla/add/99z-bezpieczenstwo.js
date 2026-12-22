@@ -77,8 +77,8 @@ const EC12={name:'ECDSA',namedCurve:'P-256'},SG12={name:'ECDSA',hash:'SHA-256'};
 const id12=async raw=>B32(new Uint8Array(await N12.sub.digest('SHA-256',raw))).slice(0,14);
 async function me12(){if(N12.id)return;if(N12.sub)try{const k=await N12.sub.generateKey(EC12,false,['sign','verify']),raw=await N12.sub.exportKey('raw',k.publicKey);N12.sk=k.privateKey;N12.pk=b64(raw);N12.id=await id12(raw);return}catch(e){N12.sk=null}
   N12.id='x'+p2pRnd(10)} // bez Web Crypto: identyfikator bez podpisu, zawsze z małym „x” na początku
-async function room12(code){const m=await N12.sub.importKey('raw',mqEnc.encode(code),'PBKDF2',false,['deriveBits']),b=new Uint8Array(await N12.sub.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:mqEnc.encode('ziemia-rozpadu/v4'),iterations:250000},m,384));
-  return{code,topic:'ziemia-rozpadu/v4/'+[...b.slice(32)].map(x=>x.toString(16).padStart(2,'0')).join(''),key:await N12.sub.importKey('raw',b.slice(0,32),'AES-GCM',false,['encrypt','decrypt'])}}
+async function room12(code){const m=await N12.sub.importKey('raw',mqEnc.encode(code),'PBKDF2',false,['deriveBits']),b=new Uint8Array(await N12.sub.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:mqEnc.encode('ziemia-rozpadu/v5'),iterations:250000},m,384));
+  return{code,topic:'ziemia-rozpadu/v5/'+[...b.slice(32)].map(x=>x.toString(16).padStart(2,'0')).join(''),key:await N12.sub.importKey('raw',b.slice(0,32),'AES-GCM',false,['encrypt','decrypt'])}}
 async function pack12(obj,R){const b=JSON.stringify(Object.assign({},obj,{q:++N12.seq})),w={v:2,i:N12.id,b};
   if(N12.sk){w.pk=N12.pk;w.g=b64(await N12.sub.sign(SG12,N12.sk,mqEnc.encode(R.topic+'\n'+b)))}
   const t=JSON.stringify(w);if(!R.key)return t;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await N12.sub.encrypt({name:'AES-GCM',iv},R.key,mqEnc.encode(t))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return'E'+b64(o)}
@@ -104,11 +104,11 @@ p2pOnMsg=function(text,gen){if(gen!==P2P.gen||typeof text!=='string'||text.lengt
   N12.rx=N12.rx.then(async()=>{try{const m=await open12(text,R);if(m&&gen===P2P.gen)take12(m)}catch(e){}finally{N12.wait--}})};
 p2pPub=function(sub,obj){const R=N12.room,S=P2P.socks.slice();if(!R||!N12.id)return false;const m=Object.assign({},obj);delete m.i;delete m.n;
   N12.tx=N12.tx.then(async()=>{try{const t=await pack12(m,R);for(const s of S)if(s.pub)s.pub('m',t)}catch(e){}});return true};
-const _topic12=p2pTopic;p2pTopic=()=>N12.room?N12.room.topic:'ziemia-rozpadu/v4/brak';
+const _topic12=p2pTopic;p2pTopic=()=>N12.room?N12.room.topic:'ziemia-rozpadu/v5/brak';
 p2pRnd=n=>{let s='';const u=typeof crypto!=='undefined'&&crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(n)):null;for(let i=0;i<n;i++)s+=P2P_ABC[u?u[i]&31:Math.floor(Math.random()*32)];return s};
 {const _ca=p2pConnectAll;p2pConnectAll=async function(gen){try{
   await me12();if(gen!==P2P.gen)return;const code=P2P.code;
-  if(P2P.pub)N12.room={code,topic:'ziemia-rozpadu/v4/otwarty',key:null};
+  if(P2P.pub)N12.room={code,topic:'ziemia-rozpadu/v5/otwarty',key:null};
   else{if(!N12.sub){p2pStop('Pokój prywatny wymaga szyfrowania, a ta przeglądarka go tu nie udostępnia. Otwórz grę ze strony ziemia-rozpadu.github.io.');return}if(!N12.room||N12.room.code!==code)N12.room=await room12(code)}
   if(gen!==P2P.gen)return;if(P2P.id!==N12.id){P2P.id=N12.id;p2pPushPeers()}_ca(gen)}catch(e){console.warn('online',e);if(gen===P2P.gen)p2pStop('Nie udało się przygotować połączenia.')}}}
 p2pNorm=s=>{const q=String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return(q.length===10&&q.startsWith('ZR')?q.slice(2):q).slice(0,8)};

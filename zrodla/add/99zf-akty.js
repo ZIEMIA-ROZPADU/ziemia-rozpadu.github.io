@@ -75,8 +75,8 @@ let elLast=0;setInterval(()=>{try{if(!player||!Q||state.mode==='title'||state.mo
 
 /* ---------- D. patrole ---------- */
 const PT={t:45,g:null,n:0,at:0};
-const ptZajezdnia=(x,y)=>x>=1&&x<=22&&y>=13&&y<=35;
-const PT_A=()=>{const n=aktNr(),l=player.level||1,p=n===3&&player.y>84?[['siwy','siwy','skoczek'],['siwy','purchlak'],['skoczek','skoczek','siwy']]:n>=2?[['kolumnowiec','kolumnowiec','strzelec'],['piesb','piesb','piesb'],['kolumnowiec','strzelec','piesb'],['szabrownik','szabrownik','szabrownik','szabrownik'],['chrzaszcz','chrzaszcz']]:l<=1?[['ryjowa','ryjowa'],['ryjowa','ryjowa','ryjowa'],['pies']]:l<=3?[['szabrownik','szabrownik'],['pies','pies'],['ryjowa','ryjowa','ryjowa','ryjowa'],['szabrownik','pies']]:[['szabrownik','szabrownik','szabrownik'],['pies','pies','pies'],['chrzaszcz','ryjowa','ryjowa'],['kolumnowiec','kolumnowiec'],['kolumnowiec','strzelec']];return pick(p)};
+const ptZajezdnia=(x,y)=>wPl({x,y},1,14,21,35);
+const PT_A=()=>{const n=aktNr(),l=player.level||1,p=n===3&&stare(player.x,player.y).y>84?[['siwy','siwy','skoczek'],['siwy','purchlak'],['skoczek','skoczek','siwy']]:n>=2?[['kolumnowiec','kolumnowiec','strzelec'],['piesb','piesb','piesb'],['kolumnowiec','strzelec','piesb'],['szabrownik','szabrownik','szabrownik','szabrownik'],['chrzaszcz','chrzaszcz']]:l<=1?[['ryjowa','ryjowa'],['ryjowa','ryjowa','ryjowa'],['pies']]:l<=3?[['szabrownik','szabrownik'],['pies','pies'],['ryjowa','ryjowa','ryjowa','ryjowa'],['szabrownik','pies']]:[['szabrownik','szabrownik','szabrownik'],['pies','pies','pies'],['chrzaszcz','ryjowa','ryjowa'],['kolumnowiec','kolumnowiec'],['kolumnowiec','strzelec']];return pick(p)};
 function ptSpawn(L,o={}){L=L||PT_A();for(let k=0;k<60;k++){const a=Math.random()*6.283,d=o.d||13+Math.random()*4,x=Math.round(player.x+Math.cos(a)*d),y=Math.round(player.y+Math.sin(a)*d);if(!inb(x,y)||!passable(x,y)||visible[idx(x,y)]||ptZajezdnia(x,y)||zoneAt(x,y)==='st')continue;const p=findPath(x,y,player.x,player.y,{adj:true,max:1600});if(!p||p.length>34)continue;
     const g=(o.g||'patrol')+(++PT.n)+'_'+Math.random().toString(36).slice(2,6),A=[];for(const t of L){const s=A.length?freeNear(x,y,3):{x,y};if(!s)continue;const e=enemy(t,s.x,s.y,g,{dyn:true,wander:false});e.patr=1;e.nk='pt'+g+A.length;A.push(e)}PT.g=g;PT.at=TIME;return A}return null}
 setInterval(()=>{try{if(!player||!player.alive||!Q||state.mode==='title'||state.mode==='over'||Q.main<1||Q.standalone||modalKind||t3Layer()||(Q.def&&Q.def.active)||(Q.sp&&Q.sp.active)||Q.doom===1||Q.ufo===1)return;
@@ -94,15 +94,19 @@ function aktKarta(n){openModal('akt',`<div class="sheet" role="dialog" aria-labe
 setInterval(()=>{try{if(!player||!Q||state.mode==='title'||Q.standalone||Q.skunksRun)return;const n=aktNr();if(n>1&&!(Q.akT&&Q.akT[n])){AKT_CZ(n)}}catch(e){}},900);
 let AKTCZ=0;function AKT_CZ(n){if(AKTCZ===n)return;AKTCZ=n;whenFree(()=>{if(aktNr()===n&&!(Q.akT&&Q.akT[n]))aktKarta(n);else AKTCZ=0})}
 {const _a=applySave;applySave=function(){AKTCZ=0;const r=_a.apply(this,arguments);try{if(!SH.applying&&!Q.akT){const n=aktNr();Q.akT={};for(let i=1;i<=n;i++)Q.akT[i]='n'}PT.g=null;PT.t=45}catch(e){}return r}}
-/* wrogowie pilnują swoich miejsc: po walce wracają do siebie, a Rdzawy nie goni nikogo po całej okolicy */
-const SMY={rdzawy:9};
-{const _g=alertGroup;alertGroup=function(){const r=_g.apply(this,arguments);for(const a of actors)if(SMY[a.type]&&a.aware&&!a.net&&a.home&&player&&cheb(player,a.home)>12)a.aware=false;return r}}
+/* wrogowie pilnują swoich miejsc: po walce wracają do siebie, a bossowie nie gonią nikogo po całej okolicy.
+   SMY[typ] = jak daleko od swojego miejsca boss jeszcze walczy. Liczy się najbliższy z graczy, także ten po drugiej stronie sieci:
+   gdy nikogo nie ma w pobliżu jego domu, boss wraca do siebie (wcześniej jeden gracz mógł go sprowadzić drugiemu pod bramę). */
+const SMY={rdzawy:9,smolarz:13,nafciarz:24,alfa:19},SMYT={rdzawy:'Nie ruszam się z pompowni. Sam tu wrócisz.',smolarz:'Mój dym. Moje opony. Poczekam.',nafciarz:'Paliwa szkoda. Wracam na stację.'};
+const smyBlisko=(a,r)=>{if(!a.home)return true;if(player.alive&&cheb(player,a.home)<=r)return true;try{for(const q of remotes())if(cheb({x:Math.round(q.x),y:Math.round(q.y)},a.home)<=r)return true}catch(e){}return false};
+{const _g=alertGroup;alertGroup=function(){const r=_g.apply(this,arguments);for(const a of actors)if(SMY[a.type]&&a.aware&&!a.net&&!a.dyn&&!a.raid&&a.home&&player&&!smyBlisko(a,SMY[a.type]+3))a.aware=false;return r}}
 /* więcej walk = mniej śrub i żelastwa z każdego przeciwnika, żeby ekonomia się nie rozjechała */
 {const _l=lootFor;lootFor=function(t){let L=_l.apply(this,arguments);try{if(t&&!t.boss&&!t.eli&&!t.miniBoss&&!t.nem){for(const e of L)if(e.id==='sruby')e.qty=Math.max(1,Math.round(e.qty*.5));if(t.weaponId&&player&&player.inv.some(e=>e.id===t.weaponId)&&Math.random()<.5)L=L.filter(e=>e.id!==t.weaponId)}}catch(e){}return L}}
 {const _d=detectRange;detectRange=function(e){return e.smyT>TIME?0:_d.apply(this,arguments)}}
 function doDomu(){if(!player||!g2Surf())return;for(const a of actors){if(a.kind!=='enemy'||!a.alive||a.gone||a.net||a.dyn||a.raid||a.follower||!a.home||a.faction!=='hostile'||a.journey)continue;const d=cheb(a,a.home),L=SMY[a.type];
-    if(L&&a.aware&&d>L&&cheb(player,a.home)>L-1){a.aware=false;a.path=[];a.tel=null;a.smyT=TIME+9;bark(a,'Nie ruszam się z pompowni. Sam tu wrócisz.');log(`${a.name} wraca do siebie i opatruje rany.`,'l-sys');if(player.target===a)player.target=null;continue}
-    if(a.aware||d<=6||a.stepping||a.path.length||state.mode==='combat'&&!L)continue;
+    if(L&&a.aware&&(a.type==='rdzawy'?d>L&&!smyBlisko(a,L-1):!smyBlisko(a,L))){a.aware=false;a.path=[];a.tel=null;a.smyT=TIME+9;if(SMYT[a.type])bark(a,SMYT[a.type]);log(`${a.name} wraca do siebie i opatruje rany.`,'l-sys');if(player.target===a)player.target=null;continue}
+    if(L&&!a.aware&&d<=6&&a.hp<a.maxHp&&!smyBlisko(a,L))a.hp=Math.min(a.maxHp,a.hp+Math.ceil(a.maxHp*.04));
+    if(a.aware||d<=(L?1:6)||a.stepping||a.path.length||state.mode==='combat'&&!L)continue;
     if(cheb(a,player)>13&&!visible[idx(a.x,a.y)]&&(a.smyD=(a.smyD||0)+1)>4){a.smyD=0;const s=freeNear(a.home.x,a.home.y,2);if(s&&!visible[idx(s.x,s.y)]){a.x=a.px=s.x;a.y=a.py=s.y;a.hp=Math.max(a.hp,Math.round(a.maxHp*(L?1:.8)))}continue}
     const p=findPath(a.x,a.y,a.home.x,a.home.y,{self:a,adj:true,max:1500});if(p&&p.length)moveActor(a,p)}}
 setInterval(()=>{try{if(state.mode==='explore'||state.mode==='combat')doDomu()}catch(e){}},1000);

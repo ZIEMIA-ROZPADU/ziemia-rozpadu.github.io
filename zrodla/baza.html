@@ -8835,16 +8835,44 @@ function assetU8(v){if(v==null)return null;if(typeof v==='string'){const s=atob(
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s);
 const cv=$('#cv'), ctx=cv.getContext('2d');
-const TW=64, TH=32, WH=46, MW=208, MH=156, MH0=84, MH1=98, N=MW*MH;
+const TW=64, TH=32, WH=46, MW=234, MH=192, MH0=84, MH1=98, N=MW*MH;
 /* Siatka świata. Dawna mapa zajmuje x 0..99, y 0..127 i ma te same współrzędne co zawsze.
    Od wersji 114 świat ciągnie się dalej: na zachód (x ujemne, do WX0) i na południe (do MH-1).
    GX0..GX1, GY1 = granice tego, na czym właśnie stoimy (powierzchnia albo osobne wnętrze). */
-const WX0=-108, WX1=100, SW=100, SH0=128;
+const WX0=-108, WX1=126, SW=100, SH0=128;
 let GX0=0, GX1=SW, GY1=SH0;
 const xOf=i=>i%MW+WX0, yOf=i=>(i/MW)|0;
 /* Strefy zachodu. SKO, PDO, STO = o ile przesunięte są plany skłotu, Psiej Dziury i stawów, które budujemy w ich własnych współrzędnych. */
 const SKO=[-76,-2], PDO=[-180,-2], STO=[-83,78];
-function zoneAt(x,y){if(typeof ground==='undefined'||!ground||!ground.B||x>=0)return'';return y>=78?(x>=-82?'st':'las'):x<-75?'pd':'skl'}
+function zoneAt(x,y){if(typeof ground==='undefined'||!ground||!ground.B||x>=0)return'';return y>=(GEOW?98:78)?(x>=-82?'st':'las'):x<-75?'pd':'skl'}
+/* ===== 116: SZERSZA MAPA =====
+   Świat dalej buduje się w starych współrzędnych („plan”: x −108..99, y 0..155), a na końcu 99zj-szersza-mapa.js rozsuwa go
+   na większą siatkę. Każde miejsce (budynek, plac, wąwóz) przesuwa się w całości, a między nimi przybywa nowego terenu.
+     mp(x,y)      pole planu → pole świata (działa zawsze tak samo),
+     stare(x,y)   pole świata → najbliższe pole planu (tylko na powierzchni; we wnętrzach nic nie zmienia),
+     wPl(p,x0,y0,x1,y1)  czy p stoi w prostokącie planu,
+     geo(stała)   miejsca zapisane w stałych: podczas budowy są w planie (GEOW=0), w grze w świecie (GEOW=1). */
+let GEOW=0;
+const OX1=100, OMH=156, GXS=20, GYS=98;
+const XG=[[22,9],[32,5],[43,6],[67,6]];
+const YG=[[[14,12],[36,12],[59,6]],[[14,12],[28,4],[36,8],[59,6]],[[12,12],[28,7],[36,5],[59,6]],[[13,12],[38,12],[59,6]],[[0,12],[40,12],[59,6]]];
+const bnd=x=>x<22?0:x<32?1:x<43?2:x<67?3:4, przes=(L,v)=>{let s=0;for(const g of L)if(v>=g[0])s+=g[1];return s};
+function mp(x,y){if(x<0)return{x,y:y+(y>=78?30:12)};if(y>=GYS)return{x:x+GXS,y:y+36};return{x:x+przes(XG,x),y:y+przes(YG[bnd(x)],y)}}
+// odwrotność w jednym wymiarze: [pole planu, 1 jeśli to nowy teren między polami]
+function odwr(L,V,mx){let s=0;for(const[g,d]of L){if(V<g+s)break;if(V<g+s+d)return[V-g-s<d/2&&g>0?g-1:g,1];s+=d}const v=V-s;return v>mx?[mx,1]:[v,0]}
+function polePl(x,y){ // {x,y,n}: n=1 nowy teren
+  if(x<0){if(y<12)return{x,y:0,n:1};if(y<90)return{x,y:y-12,n:0};if(y<108)return{x,y:y<99?77:78,n:1};return y<186?{x,y:y-30,n:0}:{x,y:155,n:1}}
+  if(y>=GYS+36){const X=x-GXS;return{x:clamp(X,0,99),y:y-36,n:X<0||X>99?1:0}}
+  const a=odwr(XG,x,99),b=odwr(YG[bnd(a[0])],y,97);return{x:a[0],y:b[0],n:a[1]||b[1]}}
+function stare(x,y){return GEOW&&ground&&ground.B?polePl(Math.round(x),Math.round(y)):{x,y}}
+const wPl=(p,x0,y0,x1,y1)=>{const s=stare(p.x,p.y);return s.x>=x0&&s.x<=x1&&s.y>=y0&&s.y<=y1};
+const REG=[];
+function geo(o){const go=o=>{if(!o||typeof o!=='object')return;
+    if(Array.isArray(o)){if(o.length===2&&typeof o[0]==='number'&&typeof o[1]==='number'){const p=mp(o[0],o[1]),a=[o[0],o[1]];REG.push(n=>{o[0]=n?p.x:a[0];o[1]=n?p.y:a[1]});return}o.forEach(go);return}
+    if(typeof o.x0==='number'){const p=mp(o.x0,o.y0),q=mp(o.x1,o.y1),a=[o.x0,o.y0,o.x1,o.y1];REG.push(n=>{o.x0=n?p.x:a[0];o.y0=n?p.y:a[1];o.x1=n?q.x:a[2];o.y1=n?q.y:a[3]})}
+    if(typeof o.x==='number'&&typeof o.y==='number'){const p=mp(o.x,o.y),a=[o.x,o.y];REG.push(n=>{o.x=n?p.x:a[0];o.y=n?p.y:a[1]})}
+    for(const k in o)if(o[k]&&typeof o[k]==='object')go(o[k])};go(o);return o}
+function geoSet(n){GEOW=n;for(const f of REG)f(n);SKO[1]=PDO[1]=n?10:-2;STO[1]=n?108:78}
 function gridSet(){const B=typeof ground!=='undefined'&&ground&&ground.B;if(B){GX0=B[0];GX1=B[1];GY1=B[2]}else{GX0=0;GX1=SW;GY1=SH0}}
 const idx=(x,y)=>y*MW+x-WX0, inb=(x,y)=>x>=GX0&&y>=0&&x<GX1&&y<GY1;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -9162,7 +9190,9 @@ const TD={
   iskra:{name:'Iskrownik',masc:1,hp:28,dr:2,cost:120,parts:4,range:5,dmg:[6,11],chain:3,stun:3,skill:100,req:'radio',desc:'Łuk elektryczny skacze po trzech celach i odbiera im 3 PA.'},
 };
 const TD_ORDER=['barykada','km','srut','iskra'];
-const SPAWNS=[{x:41,y:24},{x:41,y:25},{x:27,y:44},{x:29,y:44},{x:30,y:5}];
+const SPAWNS=geo([{x:41,y:24},{x:41,y:25},{x:27,y:44},{x:29,y:44},{x:30,y:5}]);
+// fale startują bliżej, niż wynika z rozsunięcia mapy, żeby obrona nie zamieniła się w czekanie
+REG.push(n=>{if(n)[[43,36],[43,37],[30,59],[32,59],[34,10]].forEach((q,i)=>{SPAWNS[i].x=q[0];SPAWNS[i].y=q[1]})});
 const STORY_WAVES=[
   {name:'Zwiad',groups:[[0,['kolumnowiec','kolumnowiec','kolumnowiec']],[1,['kolumnowiec','kolumnowiec']]]},
   {name:'Psy i ludzie',groups:[[0,['piesb','piesb','kolumnowiec']],[1,['kolumnowiec','kolumnowiec','piesb']],[2,['strzelec']]]},
@@ -9504,9 +9534,9 @@ function buildWorld(){
   PURI={kind:'obj',name:'Oczyszczacz',x:7,y:27,px:7,py:27,hp:120,maxHp:120,ac:0,dr:2,alive:true,faction:'ally',scale:1,flash:0,id:-1};
 }
 /* ================= wschód: więzienie, kopalnia, dolina z gazownią ================= */
-const SKLAD={x:15,y:24};
-const PIPE_BREAKS=[[66,37],[72,37],[77,37]];
-const SP_ARENA={x0:70,y0:11,x1:92,y1:19,gates:[{x:74,y:10},{x:79,y:10},{x:84,y:10}],start:{x:81,y:16},ammo:{x:81,y:14}};
+const SKLAD=geo({x:15,y:24});
+const PIPE_BREAKS=geo([[66,37],[72,37],[77,37]]);
+const SP_ARENA={x0:70,y0:11,x1:92,y1:19,gates:[{x:74,y:10},{x:79,y:10},{x:84,y:10}],start:{x:81,y:16},ammo:{x:81,y:14}};geo(SP_ARENA);
 function buildEast(R,H){
   const{G,Wl,clearW,P,box,perim,cont}=H;
   // — Zajezdnia: tablica najmu, skład, piec, drewutnia —
@@ -9573,10 +9603,10 @@ function buildEastActors(){
 /* ================= POŁUDNIE: Czarci Jar (wąwóz), Góra Łysica, bar „Pod Złamanym Kołem”, obóz Hare Kryszna =================
    ELEV = wysokość terenu na środku pola (jednostki 3D). Urwiska to ściany typu 'cliff' — w 2D skały, w 3D prawdziwy teren. */
 let ELEV=new Float32Array(N);
-const LYS={x:77,y:72,R:11,H:7.5};           // Łysica
+const LYS=geo({x:77,y:72,R:11,H:7.5});           // Łysica
 const JAR_PATH=[[30,59],[30,63],[25,66],[26,70],[20,73],[13,72],[9,75],[9,80]];
 const JAR_SIDE=[[26,70],[31,73],[37,76]];
-const SOUTH={glaz:{x:9,y:77},wreck:{x:20,y:73},jozek:{x:9,y:80},bar:{x:53,y:64},jukebox:{x:50,y:63},meteo:{x:78,y:71},summit:{x:77,y:72},hermit:{x:76,y:58},krCamp:{x:54,y:77}};
+const SOUTH={glaz:{x:9,y:77},wreck:{x:20,y:73},jozek:{x:9,y:80},bar:{x:53,y:64},jukebox:{x:50,y:63},meteo:{x:78,y:71},summit:{x:77,y:72},hermit:{x:76,y:58},krCamp:{x:54,y:77}};geo(SOUTH);
 function hTile(x,y){return inb(x,y)?ELEV[idx(x,y)]:0}
 const isCliff=(x,y)=>inb(x,y)&&walls[idx(x,y)]&&walls[idx(x,y)].t==='cliff';
 // wysokość pod stopami (dwuliniowo; urwiska przyjmują wysokość pola, na którym stoisz)
@@ -9655,7 +9685,7 @@ function vnoise(x,y,k){const x0=Math.floor(x),y0=Math.floor(y);let tx=x-x0,ty=y-
   const a=hash2(x0,y0,k),b=hash2(x0+1,y0,k),c=hash2(x0,y0+1,k),d=hash2(x0+1,y0+1,k);return (a*(1-tx)+b*tx)*(1-ty)+(c*(1-tx)+d*tx)*ty}
 // dwie oktawy, rozciągnięte do pełnego zakresu 0..1
 function fnoise(x,y,k){const n=vnoise(x,y,k)*.68+vnoise(x*2.3+7.1,y*2.3-3.7,k+11)*.32;return Math.max(0,Math.min(1,(n-.5)*1.9+.5))}
-const FARM={x0:60,y0:85,x1:66,y1:89,bed:{x:61,y:86},chest:{x:65,y:88}};
+const FARM={x0:60,y0:85,x1:66,y1:89,bed:{x:61,y:86},chest:{x:65,y:88}};geo(FARM);
 const KRAG={x:38,y:92};
 function creekY(x){return Math.max(90.6,Math.min(95.2,92.6+1.9*Math.sin(x*.13+.4)+1.1*Math.sin(x*.31+1)))}
 function buildFarSouth(H){
@@ -9728,7 +9758,7 @@ function naturalizeGround(){
    Południe: autodrom i szkielet kolejki górskiej. Północ: brama od strony Suchych Łąk. */
 const LUNA={gate:{x:51,y:100},plaza:{x:51,y:113},wheel:{x:74,y:112,r:6.5},castle:{x0:13,y0:105,x1:31,y1:123},heart:{x:18,y:114},
   booth:{x:40,y:104},gen:{x:89,y:104},auto:{x0:80,y0:117,x1:94,y1:125},fuse:{x:92,y:123},
-  megafony:[[44,103],[58,108],[36,118],[64,122],[47,124]]};
+  megafony:[[44,103],[58,108],[36,118],[64,122],[47,124]]};geo(LUNA);
 function wheelRimAt(x,y){const W=LUNA.wheel,d=Math.hypot(x-W.x,y-W.y);return Math.abs(d-W.r)<.5}
 function buildLunapark(H){
   const{G,Wl,clearW,P,box,perim,cont}=H;const R=mulberry32(41059);
@@ -9835,7 +9865,7 @@ function buildLunaparkActors(){
 }
 /* ================= player & items ================= */
 function makePlayer(name,st){
-  const p=mkActor({kind:'player',type:'player',look:'player',name,x:11,y:24,faction:'player',maxHp:20+st.hart*2});
+  const p=mkActor({kind:'player',type:'player',look:'player',name,x:mp(11,24).x,y:mp(11,24).y,faction:'player',maxHp:20+st.hart*2});
   p.st=Object.assign({},st);p.level=1;p.xp=0;p.points=0;p.perkPts=0;p.perks=[];p.sruby=25;p.rad=0;p.kills=0;p.inv=[];p.armor=null;p.gear={};p.aim=false;p.sneak=false;p.stimAp=0;
   addItem(p.inv,'noz',1);addItem(p.inv,'bandaz',2);addItem(p.inv,'konserwa',2);addItem(p.inv,'szmaty',2);
   p.weapon=p.inv.find(e=>e.id==='noz');return p;
@@ -10654,7 +10684,7 @@ function onStep(a){
   if(a!==player)return;
   stats.steps++;computeFOV();radStep();
   if(!player.alive)return;
-  if(player.x>=43&&player.x<=57&&player.y>=14&&player.y<=36)Q.seenStation=1;
+  if(ground.B&&wPl(player,43,14,57,36))Q.seenStation=1;
   if(state.mode==='combat')joinNewcomers();else checkDetection();
   updateHUD();updateHover(true);
 }
@@ -11266,7 +11296,7 @@ async function companionTurn(c,foes){
 /* pomocnicy Rzęsy w obronie */
 function spawnHelpers(){
   if(Q.rzesa!==2)return;
-  for(const[x,y]of[[16,24],[16,26]]){const spot=passable(x,y)?{x,y}:freeNear(x,y,2);if(!spot)continue;
+  for(const[x,y]of[[16,36],[16,38]]){const spot=passable(x,y)?{x,y}:freeNear(x,y,2);if(!spot)continue;
     const T=ETYPE.trzcinowy;actors.push(mkActor({kind:'enemy',type:'trzcinowy',x:spot.x,y:spot.y,name:'Strażnik Rzęsy',look:'rzesa',faction:'ally',helper:true,dyn:true,maxHp:T.maxHp,maxAp:T.maxAp,skill:T.skill,ac:T.ac,dr:T.dr,weaponId:'kusza',xp:0,sight:9,wander:false}))}
   log('Dwóch strażników Bractwa Rzęsy staje z tobą przy bramie.','l-good');
 }
@@ -11526,7 +11556,7 @@ function toggleBuild(force){
   }
   build.on=want;if(want&&!build.sel)build.sel='barykada';build.pick=null;aimMode=null;sfx('ui');renderBuild();updateHover(true);
 }
-const inZone=(x,y)=>x>=3&&x<=40&&y>=12&&y<=38;
+const inZone=(x,y)=>wPl({x,y},3,12,40,38);
 function placeCheck(x,y){
   const key=x+','+y+':'+actors.length;if(build.ck===key)return build.cv;
   let why='';
@@ -11662,11 +11692,11 @@ function gatherTick(dt){
 /* — najemnicy — */
 let lastWorkT=null;
 function workSite(job){
-  if(job==='gornik'){for(let k=0;k<40;k++){const x=rnd(82,86),y=rnd(29,36);if(passable(x,y))return{x,y}}return{x:84,y:33}}
-  const trees=[];for(let y=12;y<40;y++)for(let x=20;x<44;x++){const p=props[idx(x,y)];if(p&&p.type==='tree')trees.push({x,y})}
-  trees.sort((a,b)=>Math.hypot(a.x-19,a.y-24)-Math.hypot(b.x-19,b.y-24));
+  if(job==='gornik'){for(let k=0;k<40;k++){const{x,y}=mp(rnd(82,86),rnd(29,36));if(passable(x,y))return{x,y}}return mp(84,33)}
+  const trees=[];for(let y=20;y<64;y++)for(let x=20;x<62;x++){const p=props[idx(x,y)];if(p&&p.type==='tree')trees.push({x,y})}
+  trees.sort((a,b)=>Math.hypot(a.x-19,a.y-36)-Math.hypot(b.x-19,b.y-36));
   for(const t of trees.slice(0,8))for(const[dx,dy]of[[1,0],[0,1],[-1,0],[0,-1]])if(passable(t.x+dx,t.y+dy))return{x:t.x+dx,y:t.y+dy};
-  return{x:22,y:27};
+  return{x:23,y:39};
 }
 function spawnWorker(w){
   const J=JOBS[w.job],s=w.pos||workSite(w.job);w.pos=s;
@@ -11790,9 +11820,9 @@ function startDoom(){
 function showDoomBanner(){const b=document.createElement('div');b.className='doomBanner';b.innerHTML='<b>TRYB DOOM</b><span>niebo płonie · demony nadchodzą</span>';$('#view').appendChild(b);setTimeout(()=>b.remove(),4200)}
 function makeLava(){
   const R=mulberry32((Q.doomT|0)+77),L=[];
-  const ok=(x,y)=>{if(!inb(x,y))return false;const i=idx(x,y);if(walls[i]||props[i])return false;const g=ground[i];if(['water','floor','floor_m','planks','lava'].includes(g))return false;if(x>=4&&x<=18&&y>=16&&y<=32)return false;if(Math.abs(x-player.x)<=2&&Math.abs(y-player.y)<=2)return false;return true};
+  const ok=(x,y)=>{if(!inb(x,y))return false;const i=idx(x,y);if(walls[i]||props[i])return false;const g=ground[i];if(['water','floor','floor_m','planks','lava'].includes(g))return false;if(wPl({x,y},4,16,18,32))return false;if(Math.abs(x-player.x)<=2&&Math.abs(y-player.y)<=2)return false;return true};
   const starts=[];for(let k=0;k<6;k++){const a=R()*Math.PI*2,d=7+R()*8;starts.push([Math.round(player.x+Math.cos(a)*d),Math.round(player.y+Math.sin(a)*d)])}
-  for(let k=0;k<26;k++)starts.push([(R()*SW)|0,(R()*SH0)|0]);
+  for(let k=0;k<26;k++)starts.push([(R()*GX1)|0,(R()*Math.min(GY1,164))|0]);
   for(let[x,y]of starts){let dir=R()*Math.PI*2;const n=6+((R()*12)|0);for(let s=0;s<n;s++){if(ok(x,y)){const i=idx(x,y);ground[i]='lava';L.push(i)}dir+=(R()-.5)*1.2;x=Math.round(x+Math.cos(dir));y=Math.round(y+Math.sin(dir))}}
   Q.lava=L;WORLD_GEN++;
 }
@@ -11883,7 +11913,7 @@ function startSpecial(standalone){
     player.inv=[];addItem(player.inv,'kbk',1,10,1);addItem(player.inv,'pompka',1,5);addItem(player.inv,'rak',1,15);addItem(player.inv,'a762',140);addItem(player.inv,'a12',40);addItem(player.inv,'a9',90);
     addItem(player.inv,'granat',4);addItem(player.inv,'apteczka',4);addItem(player.inv,'stym',2);addItem(player.inv,'kamizelka',1);
     player.weapon=player.inv.find(e=>e.id==='kbk');player.armor=player.inv.find(e=>e.id==='kamizelka');
-    for(let y=0;y<=21;y++)for(let x=66;x<SW;x++)explored[idx(x,y)]=1;
+    for(let y=0;y<=33;y++)for(let x=88;x<GX1;x++)explored[idx(x,y)]=1;
     for(const a of actors)if(a.group==='recydywa'){a.gone=true;a.alive=false}
     hideTitle();logs=[];renderLogAll();
     log('MISJA SPECJALNA: BUNT W SIÓDEMCE. Recydywa i zbuntowane klawisze atakują spacerniak falami. Przetrwaj jak najdłużej.','l-dmg');
@@ -12612,7 +12642,7 @@ Object.assign(DLG,{
 function freeProfesor(how){
   Q.prof=2;const a=actors.find(x=>x.dlg==='profesor');sfx('level');
   log(how==='term'?'Zmieniasz w systemie datę końca wyroku na „wczoraj”. Zenek mruga: „OSADZONY PROFESOR — ZWOLNIONY. PROSZĘ NIE WRACAĆ. CHYBA ŻE CHCE PAN.”':'Zenek długo buczy. „Wyrok… zakończony. Przepraszam za opóźnienie. Wynosiło dwadzieścia jeden lat.”','l-good');
-  if(a){npcWalk(a,{x:81,y:16},'stay','profesor');bark(a,'Wolność! Pachnie… rdzą. Cudownie.')}gainXp(120);
+  if(a){npcWalk(a,mp(81,16),'stay','profesor');bark(a,'Wolność! Pachnie… rdzą. Cudownie.')}gainXp(120);
 }
 Object.assign(DLG,{
   zenek:{start:()=>Q.zenek?'hub':'intro',nodes:{
@@ -14625,7 +14655,7 @@ function f3Details(sc0){
   const pud=[];for(let y=VY0;y<VY1;y++)for(let x=VX0;x<VX1;x++){const g=ground[idx(x,y)];if(!['mud','asphalt','road_l','dirt'].includes(g)||!freeT(x,y))continue;if(H(x,y,120)<(g==='mud'?.25:.04))pud.push([x+(H(x,y,121)-.5)*.5,y+(H(x,y,122)-.5)*.5,H(x,y,123)])}
   if(pud.length){const pg=new THREE.CircleGeometry(.4,10);pg.rotateX(-Math.PI/2);const im=new THREE.InstancedMesh(pg,new THREE.MeshStandardMaterial({color:0x121412,metalness:.55,roughness:.12,polygonOffset:true,polygonOffsetFactor:-1}),pud.length);pud.forEach((t,k)=>im.setMatrixAt(k,M4(t[0],.011,t[1],0,t[2]*6,0,.6+t[2],1,.5+t[2]*.6)));sc.add(im)}
   // słupy energetyczne wzdłuż starej drogi
-  const poles=[];if(f3Big()&&VY0<=22&&VY1>22)for(let x=21;x<SW;x+=7){const y=22;if(freeT(x,y))poles.push([x,y])}
+  const poles=[];if(f3Big()&&VY0<=34&&VY1>34)for(let x=21;x<GX1;x+=7){const y=34;if(freeT(x,y))poles.push([x,y])}
   const wood=matC('#4a3626',{roughness:1}),ins=matC('#9ab0b8',{roughness:.3,metalness:.2}),wire=matC('#141210',{roughness:.8});
   const inV=(x,y)=>x>=VX0&&x<VX1&&y>=VY0&&y<VY1;
   for(const[x,y]of poles){if(!inV(x,y))continue;const g=new THREE.Group();mesh(cyl3(.06,.08,3.4,7),wood,0,1.7,0,g);mesh(box(.9,.07,.07),wood,0,3.15,0,g).rotation.y=Math.PI/2;for(const dz of[-.38,0,.38])mesh(cyl3(.035,.035,.1,6),ins,0,3.24,dz,g);g.position.set(x,0,y);sc0.add(g)}
@@ -15687,7 +15717,7 @@ function hMesh(fx,fy){
   h+=(Math.sin(fx*3.1+fy*1.7)*.5+Math.sin(fx*7.3-fy*5.1)*.28+Math.sin(fx*13.7+fy*11.3)*.12)*.24;
   return h;
 }
-function f3TerRegs(){const regs=[];for(const side of[0,1]){let x0=MW,y0=MH,x1=-1,y1=-1;for(let y=VY0;y<VY1;y++)for(let x=VX0;x<VX1;x++){if(!isCliff(x,y))continue;if((x<60)!==(side===0))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}if(x1>=0)regs.push([x0-1,y0-1,x1+1,y1+1])}return regs}
+function f3TerRegs(){const regs=[];for(const side of[0,1]){let x0=MW,y0=MH,x1=-1,y1=-1;for(let y=VY0;y<VY1;y++)for(let x=VX0;x<VX1;x++){if(!isCliff(x,y))continue;if((x<80)!==(side===0))continue;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}if(x1>=0)regs.push([x0-1,y0-1,x1+1,y1+1])}return regs}
 function f3Terrain(sc,cl){
   // kawałek z urwiskiem albo wzniesieniem dostaje siatkę terenu zamiast płaskiej podłogi
   const gm=cl.gm;let any=false;for(let y=Math.max(0,VY0-2);y<Math.min(GY1,VY1+2)&&!any;y++)for(let x=Math.max(GX0,VX0-2);x<Math.min(GX1,VX1+2);x++)if(isCliff(x,y)||ELEV[idx(x,y)]){any=true;break}if(!any)return;
@@ -15766,7 +15796,7 @@ Object.assign(DLG,{
       {t:'Gdzie dokładnie szukać?',go:'jar'},{t:'Wracam do szukania.'}]},
     done:{t:'Leki pojadą do Zajezdni. Józek pije trzecie piwo z pokrzyw i twierdzi, że głaz był wielkości kościoła. Zawsze jesteś tu mile widziany.',o:[{t:'Na zdrowie.'}]}}},
   jozek:{start:()=>Q.jozek?'thanks':'free',nodes:{
-    free:{t:'Człowiek! Prawdziwy człowiek! Trzy dni gadałem z kanapką. Kanapka miała na imię Zbigniew. Zbigniew nie przeżył.',o:[{t:'Fredek cię szuka. Wracaj do baru.',act:a=>{Q.jozek=1;if(Q.waw<3)Q.waw=3;gainXp(60);npcWalk(a,{x:51,y:65},'stay','jozek');log('Józek kuśtyka w stronę baru „Pod Złamanym Kołem”.','l-good')},go:'bye'}]},
+    free:{t:'Człowiek! Prawdziwy człowiek! Trzy dni gadałem z kanapką. Kanapka miała na imię Zbigniew. Zbigniew nie przeżył.',o:[{t:'Fredek cię szuka. Wracaj do baru.',act:a=>{Q.jozek=1;if(Q.waw<3)Q.waw=3;gainXp(60);npcWalk(a,mp(51,65),'stay','jozek');log('Józek kuśtyka w stronę baru „Pod Złamanym Kołem”.','l-good')},go:'bye'}]},
     bye:{t:'Skrzynie z lekami są przy rozbitym wozie, w połowie jaru. Uważaj na szczury, żarły nasz ser. I zapasy. I trochę wozu.',o:[{t:'Uważaj na siebie.'}]},
     thanks:{t:'Mój wybawca! Piwo z pokrzyw na mój koszt. To znaczy na koszt Fredka.',o:[{t:'Na zdrowie.'}]}}},
   heniu:{start:()=>'hub',nodes:{
@@ -15841,7 +15871,7 @@ function jukeTick(){const A=audio();if(!A)return;if(A.state==='suspended')return
   const mel=[523,659,784,659,587,698,880,698,523,659,784,1047,988,784,659,587],bs=[131,196,165,196];
   for(let k=0;k<2;k++){const n=jukeStep++%16;tone(t+k*.25,.18,'square',mel[n],0,v*.5);tone(t+k*.25,.12,'triangle',bs[(n>>2)%4],0,v)}}
 /* ---------- Hare Kryszna: wędrówka po mapie, zagadywanie, muzyka ---------- */
-const KR_ROUTE=[[54,77],[53,62],[53,56],[48,25],[33,25],[20,25],[12,25],[20,24],[40,24],[62,30],[66,45],[76,57],[64,56],[53,56]];
+const KR_ROUTE=geo([[54,77],[53,62],[53,56],[48,25],[33,25],[20,25],[12,25],[20,24],[40,24],[62,30],[66,45],[76,57],[64,56],[53,56]]);
 const KR_SAY_PLAYER=['Hare Kryszna! Masz chwilkę dla duszy?','Bracie, czy słyszałeś o świadomości Kryszny?','Nie jesteś tym ciałem! Ani tą kurtką!','Darmowa książka! Datek dobrowolny, karma obowiązkowa.','Zatańcz z nami! Twoje kolana są tylko iluzją.'];
 const KR_SAY_NPC=['Hare Kryszna! Wiesz, że nie jesteś tym ciałem?','Darmowa broszurka? Dobra na rozpałkę i na duszę.','Czy przyjąłeś już halawę do serca?','Bóg jest w każdej śrubie, bracie.','Zapraszamy na ucztę w obozie na południu!'];
 const KR_SAY_HOSTILE=['Bracie szabrowniku, odłóż rurę, weź mantrę!','Hare Kryszna! Twój karabin też jest iluzją!','Przemoc to tylko zły nastrój ciała. Halawy?'];
@@ -15881,16 +15911,16 @@ function QPLAN(){
   const day=dayNo();
   return[
   {id:'main',name:'Woda dla Zajezdni',prio:0,lvl:1,st:()=>Q.main>=2?'done':'active',
-   step:()=>Q.main===0?['Porozmawiaj z Babką Bronką w murowanym domu na zachodzie Zajezdni.',at(7,19)]:has('filtr')?['Zanieś moduł filtra Babce Bronce.',at(7,19)]:has('klucz')?['Otwórz szafkę Rdzawego w pompowni Stacji Uzdatniania.',at(55,22)]:['Zdobądź moduł filtra ze Stacji Uzdatniania na końcu drogi na wschód. Strzeże jej banda Rdzawego.',at(50,25)],
+   step:()=>Q.main===0?['Porozmawiaj z Babką Bronką w murowanym domu na zachodzie Zajezdni.',mp(7,19)]:has('filtr')?['Zanieś moduł filtra Babce Bronce.',mp(7,19)]:has('klucz')?['Otwórz szafkę Rdzawego w pompowni Stacji Uzdatniania.',mp(55,22)]:['Zdobądź moduł filtra ze Stacji Uzdatniania na końcu drogi na wschód. Strzeże jej banda Rdzawego.',mp(50,25)],
    rumor:'Babka Bronka szuka kogoś, kto przyniesie moduł filtra ze Stacji Uzdatniania'},
   {id:'kolumna',name:'Żelazna Kolumna',prio:1,lvl:3,st:()=>Q.main>=4?'done':Q.main>=3?'active':'locked',
-   step:()=>!Q.kaskaGift?['Porozmawiaj z Kaśką Iskrą przy warsztacie.',npcAt('mech')]:['Zbuduj obronę (B) i uderz w dzwon przy bramie.',at(17,22)],rumor:'Żelazna Kolumna szykuje się do ataku na Zajezdnię'},
+   step:()=>!Q.kaskaGift?['Porozmawiaj z Kaśką Iskrą przy warsztacie.',npcAt('mech')]:['Zbuduj obronę (B) i uderz w dzwon przy bramie.',mp(17,22)],rumor:'Żelazna Kolumna szykuje się do ataku na Zajezdnię'},
   {id:'tails',name:'Ogony dla Mietka',prio:2,lvl:1,st:()=>Q.tails===2?'done':Q.tails?'active':'avail',
-   step:()=>!Q.tails?['Mietek Złomiarz ma zlecenie na ogony ryjówek.',npcAt('trader')]:countItem(player.inv,'ogon')>=3?['Zanieś trzy ogony Mietkowi.',npcAt('trader')]:[`Upoluj ryjówki w ruinach przy Lipowej (${countItem(player.inv,'ogon')}/3).`,at(27,10)],rumor:'Mietek płaci za ogony ryjówek z ruin przy Lipowej'},
+   step:()=>!Q.tails?['Mietek Złomiarz ma zlecenie na ogony ryjówek.',npcAt('trader')]:countItem(player.inv,'ogon')>=3?['Zanieś trzy ogony Mietkowi.',npcAt('trader')]:[`Upoluj ryjówki w ruinach przy Lipowej (${countItem(player.inv,'ogon')}/3).`,mp(27,10)],rumor:'Mietek płaci za ogony ryjówek z ruin przy Lipowej'},
   {id:'list',name:'List Kapiszona',prio:3,lvl:1,st:()=>Q.list===2?'done':(Q.list||has('list'))?'active':'avail',
-   step:()=>has('list')||Q.list?['Oddaj list Heli z Zajezdni.',npcAt('hela')]:['Na południowych łąkach leży ciało wędrowca z listem.',at(29,42)],rumor:'na łąkach na południu leży ciało jakiegoś wędrowca'},
+   step:()=>has('list')||Q.list?['Oddaj list Heli z Zajezdni.',npcAt('hela')]:['Na południowych łąkach leży ciało wędrowca z listem.',mp(29,42)],rumor:'na łąkach na południu leży ciało jakiegoś wędrowca'},
   {id:'waw',name:'Zaginiona karawana (Czarci Jar)',prio:4,lvl:3,st:()=>Q.waw>=4?'done':Q.waw?'active':'avail',
-   step:()=>!Q.waw?['Kupiec Fredek w barze „Pod Złamanym Kołem” szuka zaginionej karawany.',npcAt('fredek')]:has('leki')?['Zanieś skrzynię leków Fredkowi do baru.',npcAt('fredek')]:Q.waw===1?['Wejdź do Czarciego Jaru (na południe od przejazdu kolejowego) i znajdź rozbity wóz.',at(20,73)]:(!Q.jozek&&props[idx(SOUTH.glaz.x,SOUTH.glaz.y)])?['Rozwal głaz w końcu jaru (kilof albo 2× proch) — za nim jest Józek. Skrzynia leków leży przy wozie.',at(SOUTH.glaz.x,SOUTH.glaz.y)]:!Q.jozek?['Porozmawiaj z Józkiem w kieszeni wąwozu.',npcAt('jozek')]:['Weź skrzynię leków z rozbitych skrzyń przy wozie.',at(22,72)],
+   step:()=>!Q.waw?['Kupiec Fredek w barze „Pod Złamanym Kołem” szuka zaginionej karawany.',npcAt('fredek')]:has('leki')?['Zanieś skrzynię leków Fredkowi do baru.',npcAt('fredek')]:Q.waw===1?['Wejdź do Czarciego Jaru (na południe od przejazdu kolejowego) i znajdź rozbity wóz.',mp(20,73)]:(!Q.jozek&&props[idx(SOUTH.glaz.x,SOUTH.glaz.y)])?['Rozwal głaz w końcu jaru (kilof albo 2× proch) — za nim jest Józek. Skrzynia leków leży przy wozie.',at(SOUTH.glaz.x,SOUTH.glaz.y)]:!Q.jozek?['Porozmawiaj z Józkiem w kieszeni wąwozu.',npcAt('jozek')]:['Weź skrzynię leków z rozbitych skrzyń przy wozie.',mp(22,72)],
    rumor:'w Czarcim Jarze przepadła karawana Fredka, a w kieszeni wąwozu ktoś woła o pomoc'},
   {id:'bar',name:'Szafa grająca',prio:5,lvl:1,st:()=>Q.bar===2?'done':Q.bar?'active':'avail',
    step:()=>!Q.bar?['Barman Heniu chce, żeby ktoś naprawił szafę grającą.',npcAt('heniu')]:countItem(player.inv,'czesci')>=3?['Masz 3 części — oddaj je Heniowi albo napraw szafę.',at(SOUTH.jukebox.x,SOUTH.jukebox.y)]:[`Zdobądź 3 części (${countItem(player.inv,'czesci')}/3) — wraki, skrzynie albo Mietek.`,npcAt('trader')],
@@ -15899,21 +15929,21 @@ function QPLAN(){
    step:()=>!Q.kry?['Krysznowcy wędrują po pustkowiu i potrzebują pomocy przy uczcie.',npcAt('kryszna')]:countItem(player.inv,'konserwa')>=5?['Zanieś 5 konserw Bhakcie Mirosławowi.',npcAt('kryszna')]:[`Zbierz 5 konserw (${countItem(player.inv,'konserwa')}/5) — skrzynie, łup, Mietek.`,npcAt('trader')],
    rumor:'łysi w pomarańczowych szatach chodzą po okolicy i szukają konserw na jakąś ucztę'},
   {id:'gora',name:'Na szczyt Łysicy',prio:7,lvl:4,st:()=>Q.gora>=4?'done':Q.gora?'active':'avail',
-   step:()=>!Q.gora?['Pustelnik Zbyszek mieszka pod Górą Łysicą, na południe od gazowni.',npcAt('pustelnik')]:Q.gora===3?['Wróć do Pustelnika po nagrodę.',npcAt('pustelnik')]:Q.gora===2||cheb(player,SOUTH.summit)<4?[countItem(player.inv,'czesci')>=2?'Uruchom terminal stacji meteo na szczycie.':'Potrzebujesz 2 części do przekaźnika.',at(SOUTH.meteo.x,SOUTH.meteo.y)]:['Wejdź ścieżką na szczyt Łysicy (start za chatą pustelnika). Weź 2 części.',at(77,61)],
+   step:()=>!Q.gora?['Pustelnik Zbyszek mieszka pod Górą Łysicą, na południe od gazowni.',npcAt('pustelnik')]:Q.gora===3?['Wróć do Pustelnika po nagrodę.',npcAt('pustelnik')]:Q.gora===2||cheb(player,SOUTH.summit)<4?[countItem(player.inv,'czesci')>=2?'Uruchom terminal stacji meteo na szczycie.':'Potrzebujesz 2 części do przekaźnika.',at(SOUTH.meteo.x,SOUTH.meteo.y)]:['Wejdź ścieżką na szczyt Łysicy (start za chatą pustelnika). Weź 2 części.',mp(77,61)],
    rumor:'pustelnik spod Łysicy szuka śmiałka, który wejdzie na szczyt i uruchomi stację meteo'},
   {id:'radio',name:'Moduł nadajnika',prio:8,lvl:3,st:()=>Q.radio>=3?'done':Q.radio>=1?'active':Q.main>=3?'avail':'locked',
-   step:()=>has('modul')?['Oddaj moduł Kaśce.',npcAt('mech')]:Q.radio>=1?['Zdobądź moduł z terminala przy maszcie Wolnej Fali.',at(55,8)]:['Kaśka Iskra ma robotę przy maszcie Wolnej Fali.',npcAt('mech')],rumor:'na maszcie Wolnej Fali coś nadaje w pętli'},
+   step:()=>has('modul')?['Oddaj moduł Kaśce.',npcAt('mech')]:Q.radio>=1?['Zdobądź moduł z terminala przy maszcie Wolnej Fali.',mp(55,8)]:['Kaśka Iskra ma robotę przy maszcie Wolnej Fali.',npcAt('mech')],rumor:'na maszcie Wolnej Fali coś nadaje w pętli'},
   {id:'oc17',name:'Schron OC-17',prio:9,lvl:4,st:()=>Q.notes.includes('n_oc17')?'done':(has('karta')||Q.bunker)?'active':'locked',
-   step:()=>!Q.bunker?['Otwórz właz schronu kartą dostępu.',at(44,42)]:['Odczytaj terminal dyżurnego w schronie.',at(46,40)],rumor:'schron OC-17 kryje uzbrojenie, ale bez karty nie wejdziesz'},
+   step:()=>!Q.bunker?['Otwórz właz schronu kartą dostępu.',mp(44,42)]:['Odczytaj terminal dyżurnego w schronie.',mp(46,40)],rumor:'schron OC-17 kryje uzbrojenie, ale bez karty nie wejdziesz'},
   {id:'toxin',name:'Zatruta woda',prio:10,lvl:3,st:()=>Q.toxin===3?'done':Q.toxin?'active':Q.rzesa===-1?'locked':'avail',
-   step:()=>!Q.toxin?['Matka Rzęsa na moczarach ma kłopot z wodą.',npcAt('matka')]:Q.toxin===1?['Zakręć zawór zbiornika smoły na wysypisku opon. Pilnuje go Smolarz.',at(9,4)]:['Wróć do Matki Rzęsy.',npcAt('matka')],rumor:'Bractwo Rzęsy z moczarów narzeka na zatrutą wodę'},
-  {id:'kurier',name:'Posłaniec Kolumny',prio:11,lvl:3,st:()=>Q.kurier>=2?'done':'avail',step:()=>['Posłaniec Kolumny obozuje przy przejeździe kolejowym. Zdobądź jego list.',at(38,54)],rumor:'przy przejeździe kolejowym obozuje posłaniec Kolumny z jakimś listem'},
+   step:()=>!Q.toxin?['Matka Rzęsa na moczarach ma kłopot z wodą.',npcAt('matka')]:Q.toxin===1?['Zakręć zawór zbiornika smoły na wysypisku opon. Pilnuje go Smolarz.',mp(9,4)]:['Wróć do Matki Rzęsy.',npcAt('matka')],rumor:'Bractwo Rzęsy z moczarów narzeka na zatrutą wodę'},
+  {id:'kurier',name:'Posłaniec Kolumny',prio:11,lvl:3,st:()=>Q.kurier>=2?'done':'avail',step:()=>['Posłaniec Kolumny obozuje przy przejeździe kolejowym. Zdobądź jego list.',mp(38,54)],rumor:'przy przejeździe kolejowym obozuje posłaniec Kolumny z jakimś listem'},
   {id:'gas',name:'Rurociąg',prio:12,lvl:4,st:()=>Q.gas>=3?'done':Q.gas?'active':'avail',
-   step:()=>!Q.gas?['Inżynier Gaweł w gazowni „Dolina” potrzebuje pomocy.',npcAt('gawel')]:Q.gas===1?[`Załataj pęknięcia gazociągu (${Q.pipes.length}/3) obejmami.`,(()=>{const b=PIPE_BREAKS.find(([x,y])=>!Q.pipes.includes(x+','+y)&&!Q.pipes.includes(idx(x,y)));return b?at(b[0],b[1]):at(72,37)})()]:['Wróć do Gawła.',npcAt('gawel')],rumor:'gazownia w dolinie ma dziurawy rurociąg, a inżynier rozmawia z rurami'},
+   step:()=>!Q.gas?['Inżynier Gaweł w gazowni „Dolina” potrzebuje pomocy.',npcAt('gawel')]:Q.gas===1?[`Załataj pęknięcia gazociągu (${Q.pipes.length}/3) obejmami.`,(()=>{const b=PIPE_BREAKS.find(([x,y])=>!Q.pipes.includes(x+','+y)&&!Q.pipes.includes(idx(x,y)));return b?at(b[0],b[1]):mp(72,37)})()]:['Wróć do Gawła.',npcAt('gawel')],rumor:'gazownia w dolinie ma dziurawy rurociąg, a inżynier rozmawia z rurami'},
   {id:'sztygar',name:'Kopalnia „Wujek Zdzisiek”',prio:13,lvl:2,st:()=>Q.sztygar?'done':'avail',step:()=>['Sztygar Bolek pożyczy kilof (przyda się w Czarcim Jarze!).',npcAt('sztygar')],rumor:'Sztygar Bolek z kopalni pożycza kilofy'},
   {id:'zenek',name:'Bunt w Siódemce',prio:14,lvl:5,st:()=>Q.spDone?'done':'avail',step:()=>['Zenek (ASW-7) w więzieniu potrzebuje pomocy przy buncie.',npcAt('zenek')],rumor:'w Siódemce szykuje się bunt, a automat strażniczy szuka pomocy'},
-  {id:'prof',name:'Wolność dla Profesora',prio:15,lvl:3,st:()=>Q.prof===2?'done':Q.prof?'active':'avail',step:()=>Q.prof?['Zmień datę wyroku w terminalu naczelnika albo przekonaj Zenka.',at(91,5)]:['Profesor siedzi w bloku cel więzienia.',npcAt('profesor')],rumor:'w więzieniu siedzi profesor geologii za mandat sprzed trzydziestu lat'},
-  {id:'boss',name:'Bestia z wysypiska',prio:16,lvl:6,st:()=>Q.boss?(Q.bossQ===1?'active':'done'):Q.bossQ?'active':'avail',step:()=>Q.boss?['Odbierz nagrodę od Matki Rzęsy.',npcAt('matka')]:['Pokonaj Smolarza na wysypisku opon (trudne!).',at(8,7)],rumor:'na wysypisku opon żyje coś wielkiego i smolistego'},
+  {id:'prof',name:'Wolność dla Profesora',prio:15,lvl:3,st:()=>Q.prof===2?'done':Q.prof?'active':'avail',step:()=>Q.prof?['Zmień datę wyroku w terminalu naczelnika albo przekonaj Zenka.',mp(91,5)]:['Profesor siedzi w bloku cel więzienia.',npcAt('profesor')],rumor:'w więzieniu siedzi profesor geologii za mandat sprzed trzydziestu lat'},
+  {id:'boss',name:'Bestia z wysypiska',prio:16,lvl:6,st:()=>Q.boss?(Q.bossQ===1?'active':'done'):Q.bossQ?'active':'avail',step:()=>Q.boss?['Odbierz nagrodę od Matki Rzęsy.',npcAt('matka')]:['Pokonaj Smolarza na wysypisku opon (trudne!).',mp(8,7)],rumor:'na wysypisku opon żyje coś wielkiego i smolistego'},
   ];
 }
 function planList(){
@@ -15962,13 +15992,13 @@ Object.assign(LOOK,{onlyballs:{skin:'#e2b49a',shirt:'#1c1d21',coat:'#262b38',pan
 Object.assign(RIG_PRESET,{onlyballs:{belly:1,raise:120,top:'hoodie',outer:'fleece',pants:'jeans',boots:'work',belt:'belt',hair:'crew',face:'beard',gear:'none'}});
 PROC_LOOKS.add('onlyballs');RIG_NAMES.onlyballs='Onlyballs';
 const OB_BALLS=[
-  {k:'kreg',id:'kula_kreglarska',name:'Kula Kręglarska',desc:'Ciężka, czarna, z trzema dziurkami. Pachnie kręgielnią z 2054 roku.',hint:()=>`Odpowiedz dobrze 5 razy z rzędu w Quizomacie w Zajezdni (seria: ${Q.qzStreak||0}/5).`,at:()=>({x:11,y:24})},
-  {k:'snieg',id:'kula_sniezna',name:'Kula Śnieżna',desc:'Szklana kula z miniaturową Zajezdnią. Gdy nią potrząsnąć, pada radioaktywny śnieg.',hint:()=>'Szczyt Łysicy — skrzynka meteorologa przy stacji.',at:()=>({x:77,y:73})},
-  {k:'armata',id:'kula_armatnia',name:'Kula Armatnia',desc:'Żeliwna, z czasów, gdy wojny miały jeszcze armaty. Ślepy Edek używał jej jako przycisku do papieru.',hint:()=>'Łup Wąwozowców w obozie Ślepego Edka, w Czarcim Jarze.',at:()=>({x:39,y:75})},
+  {k:'kreg',id:'kula_kreglarska',name:'Kula Kręglarska',desc:'Ciężka, czarna, z trzema dziurkami. Pachnie kręgielnią z 2054 roku.',hint:()=>`Odpowiedz dobrze 5 razy z rzędu w Quizomacie w Zajezdni (seria: ${Q.qzStreak||0}/5).`,at:()=>mp(11,24)},
+  {k:'snieg',id:'kula_sniezna',name:'Kula Śnieżna',desc:'Szklana kula z miniaturową Zajezdnią. Gdy nią potrząsnąć, pada radioaktywny śnieg.',hint:()=>'Szczyt Łysicy — skrzynka meteorologa przy stacji.',at:()=>mp(77,73)},
+  {k:'armata',id:'kula_armatnia',name:'Kula Armatnia',desc:'Żeliwna, z czasów, gdy wojny miały jeszcze armaty. Ślepy Edek używał jej jako przycisku do papieru.',hint:()=>'Łup Wąwozowców w obozie Ślepego Edka, w Czarcim Jarze.',at:()=>mp(39,75)},
   {k:'krysztal',id:'kula_krysztalowa',name:'Kula Kryształowa',desc:'Przepowiada przyszłość. Głównie deszcz. Czasem burzę piaskową.',hint:()=>`Krysznowcy: najpierw uczta (Prasadam), potem 3 datki do skarbonki (${Math.min(3,Q.kryKarma||0)}/3), na koniec poproś Mirosława.`,at:()=>{const a=actors.find(q=>q.dlg==='kryszna');return a?{x:a.x,y:a.y}:null}},
-  {k:'osemka',id:'kula_osemka',name:'Kula Bilardowa „ósemka”',desc:'Czarna ósemka z sali rekreacyjnej Siódemki. Zenek twierdzi, że „wydana na stan”.',hint:()=>Q.spDone?'Zenek w Siódemce ją wyda — poproś go.':'Przetrwaj bunt w Siódemce (misja z Zenkiem), potem poproś go o ósemkę.',at:()=>({x:83,y:14})},
-  {k:'disco',id:'kula_disco',name:'Kula Disco',desc:'Lustrzana kula z sufitu baru. Nawet na pustkowiu musi być impreza.',hint:()=>Q.bar===2?'Heniu w barze odda kulę z sufitu — poproś go.':'Napraw szafę grającą w barze „Pod Złamanym Kołem”, potem poproś Henia o kulę disco.',at:()=>({x:56,y:63})},
-  {k:'lozysko',id:'kula_lozyskowa',name:'Kula Łożyskowa',desc:'Idealnie gładka, wytoczona ręcznie z żelaza z kopalni. Onlyballs twierdzi, że jest „jak lustro duszy”.',hint:()=>`Wytop w piecu lub na warsztacie: 3 sztaby żelaza + 2 węgiel + 2 części (żelazo: ruda + węgiel w piecu).`,at:()=>({x:16,y:32})}
+  {k:'osemka',id:'kula_osemka',name:'Kula Bilardowa „ósemka”',desc:'Czarna ósemka z sali rekreacyjnej Siódemki. Zenek twierdzi, że „wydana na stan”.',hint:()=>Q.spDone?'Zenek w Siódemce ją wyda — poproś go.':'Przetrwaj bunt w Siódemce (misja z Zenkiem), potem poproś go o ósemkę.',at:()=>mp(83,14)},
+  {k:'disco',id:'kula_disco',name:'Kula Disco',desc:'Lustrzana kula z sufitu baru. Nawet na pustkowiu musi być impreza.',hint:()=>Q.bar===2?'Heniu w barze odda kulę z sufitu — poproś go.':'Napraw szafę grającą w barze „Pod Złamanym Kołem”, potem poproś Henia o kulę disco.',at:()=>mp(56,63)},
+  {k:'lozysko',id:'kula_lozyskowa',name:'Kula Łożyskowa',desc:'Idealnie gładka, wytoczona ręcznie z żelaza z kopalni. Onlyballs twierdzi, że jest „jak lustro duszy”.',hint:()=>`Wytop w piecu lub na warsztacie: 3 sztaby żelaza + 2 węgiel + 2 części (żelazo: ruda + węgiel w piecu).`,at:()=>mp(16,32)}
 ];
 for(const b of OB_BALLS)ITEMS[b.id]={name:b.name,type:'quest',desc:b.desc};
 Object.assign(ITEMS,{
@@ -16021,8 +16051,8 @@ DLG.heniu.nodes.hub.o.splice(DLG.heniu.nodes.hub.o.length-1,0,{t:'Ta kula disco 
 // plan zadań: wpis + bonus doom
 const _QPLAN=QPLAN;
 QPLAN=function(){const L=_QPLAN();L.splice(3,0,{id:'ob',name:'Siedem Kul Onlyballsa',prio:3,lvl:6,st:()=>Q.ob===2?'done':Q.ob===1?'active':'avail',
-  step:()=>{if(!Q.ob)return['Onlyballs stoi przy bramie Zajezdni i ma najtrudniejsze zadanie na pustkowiu — i najlepszą nagrodę.',(a0()?{x:a0().x,y:a0().y}:{x:17,y:25})];
-    if(obHave()===7||obInBag().length+obHave()===7)return['Masz komplet! Zanieś kule Onlyballsowi.',a0()?{x:a0().x,y:a0().y}:{x:17,y:25}];
+  step:()=>{if(!Q.ob)return['Onlyballs stoi przy bramie Zajezdni i ma najtrudniejsze zadanie na pustkowiu — i najlepszą nagrodę.',(a0()?{x:a0().x,y:a0().y}:mp(17,25))];
+    if(obHave()===7||obInBag().length+obHave()===7)return['Masz komplet! Zanieś kule Onlyballsowi.',a0()?{x:a0().x,y:a0().y}:mp(17,25)];
     const miss=OB_BALLS.filter(b=>!(Q.obGot||{})[b.k]&&!has(b.id));const near=miss.map(b=>({b,p:b.at()})).filter(o=>o.p).sort((u,v)=>cheb(player,u.p)-cheb(player,v.p))[0]||{b:miss[0],p:null};
     return[`${near.b.name} (${obHave()+obInBag().length}/7): ${near.b.hint()}`,near.p]},
   rumor:'jakiś rudy brodacz przy bramie Zajezdni zbiera kule i obiecuje za nie fortunę'});return L};
@@ -16445,7 +16475,7 @@ function actFac(a){
   if(a.dlg&&DLG_FAC[a.dlg])return DLG_FAC[a.dlg];
   if(a.group==='rzesa')return'rzesa';if(a.group==='wawozowcy')return'wawozowcy';
   if(a.group==='kurier'||a.group==='lowcy'||KOL_TYPES.has(a.type))return'kolumna';
-  if(a.kind==='npc'||a.faction==='town')return a.y>=56?'poludnie':a.x>=58?'wschod':'zajezdnia';
+  if(a.kind==='npc'||a.faction==='town')return stare(a.x,a.y).y>=56?'poludnie':stare(a.x,a.y).x>=58?'wschod':'zajezdnia';
   return null;
 }
 
@@ -16619,10 +16649,10 @@ function repHTML(){
 const MC_PARTS=[
   {k:'czapa',name:'Czapa M.A.R.C.I.N.',desc:'Hełm z modułem mowy. Cały czas coś szepcze o kierunku, z którego dochodzi dźwięk.',
    hint:()=>repV('wawozowcy')>=0?'Ślepy Edek w obozie Wąwozowców (Czarci Jar) nosi gadający hełm. Zdobądź Szacunek Wąwozowców (20), a sam ci go odda — albo zdejmij mu go siłą.':'Ślepy Edek w obozie Wąwozowców (Czarci Jar) nosi gadający hełm. Pokonaj go albo zdobądź Szacunek Wąwozowców — muzyka w barze ich łagodzi.',
-   at:()=>({x:38,y:76})},
+   at:()=>mp(38,76)},
   {k:'lapa',name:'Łapa M.A.R.C.I.N.',desc:'Ramię ze wspomaganiem. Palce zaciskają się z siłą imadła. Pachnie kretem.',
    hint:()=>mcKretyLeft()?`Kretoszczury wciągnęły łapę do nory w kopalni „Wujek Zdzisiek”. Wybij je (zostało: ${mcKretyLeft()}) i wróć do Sztygara Bolka.`:'Kopalnia czysta — odbierz łapę od Sztygara Bolka.',
-   at:()=>mcKretyLeft()?(()=>{const k=actors.find(a=>a.type==='kret'&&a.alive&&!a.gone);return k?{x:k.x,y:k.y}:{x:92,y:32}})():npcAt('sztygar')},
+   at:()=>mcKretyLeft()?(()=>{const k=actors.find(a=>a.type==='kret'&&a.alive&&!a.gone);return k?{x:k.x,y:k.y}:mp(92,32)})():npcAt('sztygar')},
   {k:'buty',name:'Buty M.A.R.C.I.N.',desc:'Siłowniki nóg. Same wiedzą, gdzie postawić stopę. Pustelnik twierdzi, że to one weszły na górę, a on tylko jechał.',
    hint:()=>Q.gora>=4?'Pustelnik Zbyszek odda buty — porozmawiaj z nim.':'Pustelnik Zbyszek odda buty, gdy uruchomisz stację meteo na szczycie Łysicy.',
    at:()=>npcAt('pustelnik')},
@@ -16631,7 +16661,7 @@ const MC_PARTS=[
    at:()=>npcAt('kryszna')},
   {k:'klata',name:'Klata M.A.R.C.I.N.',desc:'Napierśnik z rdzeniem. Na blasze ktoś wydrapał: „WŁASNOŚĆ KOLUMNY”. Pod spodem, mniejszymi literami: „nieprawda — M.”',
    hint:()=>Q.main>=4?'Komendant padł. Napierśnik zabrała Kaśka Iskra — porozmawiaj z nią.':'Napierśnik nosi Komendant Żelaznej Kolumny. Zdobędziesz go, gdy Komendant padnie (4. fala).',
-   at:()=>Q.main>=4?npcAt('mech'):{x:17,y:22}}
+   at:()=>Q.main>=4?npcAt('mech'):mp(17,22)}
 ];
 for(const p of MC_PARTS)ITEMS['marcin_'+p.k]={name:p.name,type:'quest',desc:p.desc};
 Object.assign(ITEMS,{
@@ -16652,7 +16682,7 @@ NOTES.n_marcin={date:'luty–marzec 2059',from:'Wojewódzki Sztab Kryzysowy, dzi
   '(Ołówkiem na marginesie: „Marcin ma rację w 70% przypadków. Problem w tym, że mówi w 100%.”)']};
 const mcHas=k=>!!Q.marcin||has('marcin_'+k);
 const mcCount=()=>MC_PARTS.filter(p=>mcHas(p.k)).length;
-const mcKretyLeft=()=>actors.filter(a=>a.type==='kret'&&a.alive&&!a.gone&&a.x>=82&&a.y>=24&&a.y<=42).length;
+const mcKretyLeft=()=>actors.filter(a=>a.type==='kret'&&a.alive&&!a.gone&&wPl(a,82,24,99,42)).length;
 function mcGive(k,msg){if(mcHas(k))return false;addItem(player.inv,'marcin_'+k,1);sfx('level');log(msg,'l-good');log(`Części M.A.R.C.I.N.: ${mcCount()}/5.${mcCount()===5?' Komplet! Zanieś je do kapsuły w schronie OC-17.':''}`,'l-good');gainXp(80);if(!Q.mc)mcStart(true);updateHUD();return true}
 function mcStart(silent){if(Q.mc)return;Q.mc=1;if(!silent)log('Nowe zadanie: Egzoszkielet M.A.R.C.I.N. Pięć części rozsianych po pustkowiu — lista w instrukcji (J → Archiwum).','l-good')}
 /* instrukcja: w skrzyni obrony cywilnej na skażonym placu i w kapsule; przeczytanie zaczyna zadanie */
@@ -16756,9 +16786,9 @@ function marcinTick(dt){
 QPLAN=function(){const L=_QPLAN_M();
   L.push({id:'marcin',name:'Egzoszkielet M.A.R.C.I.N.',prio:9.5,lvl:4,st:()=>Q.marcin?'done':Q.mc?'active':'avail',
     step:()=>{
-      if(!Q.mc)return['Na skażonym placu, w skrzyni obrony cywilnej, leży instrukcja jakiegoś egzoszkieletu.',{x:36,y:17}];
+      if(!Q.mc)return['Na skażonym placu, w skrzyni obrony cywilnej, leży instrukcja jakiegoś egzoszkieletu.',mp(36,17)];
       const miss=MC_PARTS.filter(p=>!mcHas(p.k));
-      if(!miss.length){const o=countItem(player.inv,'ogniwo');return[o>=6?'Masz wszystkie części i ogniwa. Złóż egzoszkielet w kapsule w głębi schronu OC-17.':`Komplet części! Do złożenia potrzebne jeszcze ogniwa (${o}/6) — z dronów albo 3 części → 3 ogniwa u Kaśki. Kapsuła stoi w schronie OC-17.`,MARCIN_POD||{x:52,y:42}]}
+      if(!miss.length){const o=countItem(player.inv,'ogniwo');return[o>=6?'Masz wszystkie części i ogniwa. Złóż egzoszkielet w kapsule w głębi schronu OC-17.':`Komplet części! Do złożenia potrzebne jeszcze ogniwa (${o}/6) — z dronów albo 3 części → 3 ogniwa u Kaśki. Kapsuła stoi w schronie OC-17.`,MARCIN_POD||mp(52,42)]}
       const near=miss.map(p=>({p,at:(()=>{try{return p.at()}catch(e){return null}})()})).filter(o=>o.at).sort((a,b)=>cheb(player,a.at)-cheb(player,b.at))[0]||{p:miss[0],at:null};
       return[`${near.p.name} (${mcCount()}/5): ${near.p.hint()}`,near.at]},
     rumor:'gdzieś na pustkowiu rozsiano części egzoszkieletu, który podobno mówi i nie umie przestać'});return L};}
@@ -18372,7 +18402,7 @@ addEventListener('keydown',e=>{if(!DUN.on||state.mode!=='combat'||modalKind||e.k
    Z niego wypadają SMAROBIEGI (buty: szybszy chód, ropa nie spowalnia, +1 PA). W Smarobiegach
    Onlyballs daje nowe zadanie: wydoić zatrute krowy, które łażą po całej mapie — na czas. */
 const SKL={on:false,chk:0,oilT:0,cowT:0,last:null,get z(){if(!player)return false;const q=zoneAt(player.x,player.y);return q==='skl'||q==='pd'}};   // z = gracz jest w skłocie albo w Psiej Dziurze
-const SK_SIGN={x:1,y:24},SK_OUT={x:2,y:25};
+const SK_SIGN=geo({x:1,y:24}),SK_OUT=geo({x:2,y:25});
 Object.assign(PROPDEF,{drogaZ:{block:1},drogaW:{block:1},dystrybutor:{block:1},wiata:{block:1},pylon:{block:1},rampa:{block:1},porecz:{block:1},funbox:{block:1},graffiti:{block:1},kanapa:{block:1}});
 
 /* ---------- dane ---------- */
@@ -18592,7 +18622,7 @@ function cowSpawn(n){
   const reach=new Uint8Array(N),q=[idx(player.x,player.y)];reach[q[0]]=1;
   while(q.length){const i=q.pop(),x=xOf(i),y=(i/MW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const j=idx(nx,ny);if(reach[j]||solid(nx,ny))continue;reach[j]=1;q.push(j)}}
   const ok=['grass','dirt','sand','plesn','mud','gravel','rubble'],cand=[];
-  for(let i=0;i<N;i++){if(!reach[i])continue;const x=xOf(i),y=(i/MW)|0;if(!ok.includes(ground[i])||props[i])continue;const d=Math.max(Math.abs(x-player.x),Math.abs(y-player.y));if(d<12||d>75||zoneAt(x,y)==='pd')continue;if(x>=2&&x<=21&&y>=14&&y<=34)continue;cand.push({x,y})}
+  for(let i=0;i<N;i++){if(!reach[i])continue;const x=xOf(i),y=(i/MW)|0;if(!ok.includes(ground[i])||props[i])continue;const d=Math.max(Math.abs(x-player.x),Math.abs(y-player.y));if(d<12||d>75||zoneAt(x,y)==='pd')continue;if(wPl({x,y},2,14,21,34))continue;cand.push({x,y})}
   const got=[];for(let t=0;t<4000&&got.length<n;t++){const c=cand[(Math.random()*cand.length)|0];if(!c)break;if(got.every(g=>Math.max(Math.abs(g.x-c.x),Math.abs(g.y-c.y))>=16)&&passable(c.x,c.y))got.push(c)}
   for(const c of got){const a=enemy('krowaT',c.x,c.y,'krowy',{faction:'neutral',dlg:'krowaT',wander:true,temper:3,anger:0,dyn:true});a.cowT=8+Math.random()*12}
   return got.length;
@@ -18638,7 +18668,7 @@ const mmss=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.floor(Math.max(0,s)
   })}
 // plan zadań
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{
-  const D=skQ(),sign={x:SK_SIGN.x,y:SK_SIGN.y},ob=()=>{const a=actors.find(a=>a.dlg==='onlyballs');return a?{x:a.x,y:a.y}:{x:17,y:25}};
+  const D=skQ(),sign={x:SK_SIGN.x,y:SK_SIGN.y},ob=()=>{const a=actors.find(a=>a.dlg==='onlyballs');return a?{x:a.x,y:a.y}:mp(17,25)};
   L.splice(4,0,{id:'skl',name:'Skłot i Nafciarz',prio:4,lvl:5,st:()=>D.zyga>=2?'done':D.zyga||D.v?'active':'avail',
     step:()=>{const z=actors.find(a=>a.dlg==='zyga'&&a.alive&&!a.gone),N=actors.find(a=>a.type==='nafciarz'&&a.alive&&!a.gone),p=a=>a?{x:a.x,y:a.y}:sign;return!D.v?['Na zachód od Zajezdni, zaraz za płotem, droga schodzi pod wiadukt do Skłotu.',sign]:D.boss?['Wróć do Starego Zygi w skłocie, na zachód od Zajezdni.',p(z)]:['Skłot pod Wiaduktem: pokonaj NAFCIARZA na stacji PALIWEX — po drugiej stronie skłotu, na zachodzie.',p(N)]},
     rumor:'za wiaduktem na zachodzie jest skłot, a stację benzynową trzyma jakiś Nafciarz'});
@@ -18985,7 +19015,7 @@ DLG.cypis={start:()=>'hi',nodes:{
     czEnd:{t:'Tabor rozbity? Wozy puste? (Onlyballs odetchnął, aż mu broda zafalowała.) Dobra robota. Daj, podkręcę ci tę czołówkę — mam w kieszeni lepszy kondensator, kulisty oczywiście. Teraz laser wytrzyma dłużej. I masz — śruby. Uczciwie zarobione, nie jak u Cypisa.',o:[
       {t:'Dzięki, Onlyballs.',act:()=>{Q.tabQ=3;for(const e of player.inv)if(e.id==='czolowka'){czState(e).max=25;czState(e).ch=25}player.sruby+=600;gainXp(500);sfx('level');log('NAGRODA: czołówka podkręcona (laser: 25 ładunków), 600 śrub, 500 PD.','l-good');updateHUD()},go:()=>_st()}]}
   })}
-{const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{const ob=()=>{const a=actors.find(a=>a.dlg==='onlyballs');return a?{x:a.x,y:a.y}:{x:17,y:25}};
+{const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{const ob=()=>{const a=actors.find(a=>a.dlg==='onlyballs');return a?{x:a.x,y:a.y}:mp(17,25)};
   L.splice(2,0,{id:'tabor',name:'Czołówka Onlyballsa',prio:5,lvl:6,st:()=>Q.tabQ===3?'done':Q.tabQ?'active':(wearing('czolowka')?'avail':'locked'),
     step:()=>!Q.tabQ?['Pokaż się Onlyballsowi z czołówką na głowie.',ob()]:Q.tabQ===1?['Rozbij Tabor Rdzawych Kół w skatepark skłotu na zachód od Zajezdni.',{x:64+SKO[0],y:55+SKO[1]}]:['Wróć do Onlyballsa.',ob()]})}catch(e){}return L}}
 
@@ -19050,7 +19080,7 @@ let ekipaT=0,ekipaN=0;
 function ekipaSpawn(){
   const ok=['grass','dirt','sand','rubble','gravel','plesn','mud'],c=[];
   const others=actors.filter(a=>a.miniBoss&&a.alive&&!a.gone&&!a.dlg&&a.group!=='tabor');
-  for(let k=0;k<1500&&c.length<1;k++){const x=rnd(3,SW-4),y=rnd(3,SH0-4);if(!inb(x,y))continue;const d=cheb(player,{x,y});if(d<20)continue;if(others.some(o=>cheb(o,{x,y})<18))continue;if(x>=2&&x<=21&&y>=14&&y<=34)continue;const i=idx(x,y);if(!ok.includes(ground[i])||!passable(x,y)||visible[i])continue;c.push({x,y})}
+  for(let k=0;k<1500&&c.length<1;k++){const x=rnd(3,GX1-4),y=rnd(3,160);if(!inb(x,y))continue;const d=cheb(player,{x,y});if(d<20)continue;if(others.some(o=>cheb(o,{x,y})<18))continue;if(wPl({x,y},2,14,21,34))continue;const i=idx(x,y);if(!ok.includes(ground[i])||!passable(x,y)||visible[i])continue;c.push({x,y})}
   if(!c.length)return false;const p=c[0],g='ekipa'+(++ekipaN),lv=Math.max(1,player.level||1),name=pick(EKIPA_NAMES);
   const wt=ekWeapons(Math.min(5,1+Math.floor(lv/3))),wl=ekWeapons(Math.max(1,Math.floor(lv/3)));
   const b=enemy(lv>=8?'kolumnowiec':'szabrownik',p.x,p.y,g,{name:`${name} (poz. ${lv})`,weaponId:pick(wt),maxHp:Math.round(55+lv*24),skill:Math.min(96,56+lv*3),dr:2+Math.floor(lv/3),ac:6+Math.floor(lv/2),maxAp:7+(lv>=9?1:0),xp:Math.round(60+lv*40),scale:1.22,boss:true,miniBoss:1,miniLv:lv,dyn:true,wander:false});b.camp={x:p.x,y:p.y};try{for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1],[2,0]]){const fx=p.x+dx,fy=p.y+dy,fi=idx(fx,fy);if(inb(fx,fy)&&!walls[fi]&&!props[fi]&&ground[fi]!=='water'&&!actorAt(fx,fy)){props[fi]=Object.assign({type:'fire',v:0,seed:fi},PROPDEF.fire||{});break}}}catch(e){}
@@ -19184,7 +19214,7 @@ setInterval(()=>{try{
   for(const a of W){if(a.aware)continue;a.huntT=(a.huntT||0)-1;if(a.huntT<=0){a.huntT=10+rnd(0,10);const tx=player.x+rnd(-9,9),ty=player.y+rnd(-9,9);if(inb(tx,ty)&&passable(tx,ty,a))a.home={x:tx,y:ty}}}
   dingoT-=1;if(dingoT>0||W.length>=6)return;dingoT=40+rnd(0,25);
   const ok=['grass','dirt','sand','rubble','gravel','plesn','mud','asphalt'];let p=null;
-  for(let k=0;k<300&&!p;k++){const x=player.x+rnd(-24,24),y=player.y+rnd(-24,24);if(!inb(x,y))continue;const d=cheb(player,{x,y});if(d<15||d>25)continue;if(x>=2&&x<=21&&y>=14&&y<=34)continue;const i=idx(x,y);if(!ok.includes(ground[i])||!passable(x,y)||visible[i])continue;p={x,y}}
+  for(let k=0;k<300&&!p;k++){const x=player.x+rnd(-24,24),y=player.y+rnd(-24,24);if(!inb(x,y))continue;const d=cheb(player,{x,y});if(d<15||d>25)continue;if(wPl({x,y},2,14,21,34))continue;const i=idx(x,y);if(!ok.includes(ground[i])||!passable(x,y)||visible[i])continue;p={x,y}}
   if(!p)return;const k=2+(Q.main>=2&&Math.random()<.4?1:0);if(Q.main<2)dingoT+=60;
   for(let i=0;i<k;i++){const s=i?freeNear(p.x,p.y,2):p;if(!s)continue;const d=enemy(i===2?'dingoT':'dingo',s.x,s.y,'sfora',{dyn:true,wander:true});d.dingoW=1;d.huntT=rnd(3,8)}
   log(`Gdzieś w ciemności metaliczne ujadanie: sfora mechanicznych dingo (${compassDir(p)}). Przychodzą z Psiej Dziury, na zachód od skłotu.`,'l-rad');
@@ -19202,7 +19232,7 @@ setInterval(()=>{try{const ch=document.querySelector('#topl .chips');if(!ch||!pl
 /* ---------- plan zadań ---------- */
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{const D=pdQ();
   L.splice(5,0,{id:'pd',name:'Psia Dziura',prio:6,lvl:9,st:()=>D.boss?'done':D.seen?'active':'avail',
-    step:()=>['Psia Dziura leży za skłotem, na samym zachodzie: trzy poziomy mechanicznych dingo i ALFA. Po jej śmierci nocne sfory znikną.',{x:-74,y:6}],
+    step:()=>['Psia Dziura leży za skłotem, na samym zachodzie: trzy poziomy mechanicznych dingo i ALFA. Po jej śmierci nocne sfory znikną.',mp(-74,6)],
     rumor:'nocą z zachodu przychodzą metalowe psy — podobno z jakiejś Psiej Dziury za skłotem'})}catch(e){}return L}}
 QUEST_BONUS.push({k:'pd',min:12,name:'Psia Dziura',c:()=>pdQ().boss});
 
@@ -20107,7 +20137,7 @@ function netKrApply(k){try{if(!k||!Array.isArray(k.g)||mpLayer()!==0)return;Q.kr
    • Licznik PRZECIĄŻENIA rośnie, dopóki jesteś w środku; przy 100% wyrzut promieniowania. Zabicie Perszinga, wygaszenie stosu
      i pokonanie bossów zbija przeciążenie. */
 const RK={on:false,surf:null,layer:null,salvo:[],rod3:[],wave:0,waveT:0,tick:0,radT:0,heatT:0,lastGate:'',shT:0};
-const RK_SIGN={x:98,y:23},RK_OUT={x:97,y:22},RK_IN={x:30,y:39};
+const RK_SIGN=geo({x:98,y:23}),RK_OUT=geo({x:97,y:22}),RK_IN={x:30,y:39};
 const RK_AT={f0up:{x:55,y:7},f1dn:{x:55,y:49},f1up:{x:50,y:80},f2dn:{x:7,y:95}};
 const RK_ARENA={x0:15,y0:92,x1:60,y1:125},RK_STOS={x0:42,y0:53,x1:58,y1:77};
 const rkQ=()=>Q.rk||(Q.rk={got:0,v:0,f0:0,pers:0,puz:0,byt:0,od:0,done:0,heat:35,rods:null,rods0:null});
@@ -20448,7 +20478,7 @@ function rkTarget(){const D=rkQ(),f=rkFloor(player.y),P=rkA('perszing'),B=rkA('b
 /* ---------- plan zadań i licznik ---------- */
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{const D=rkQ();
   L.splice(6,0,{id:'rk',name:'Przeciążenie reaktora',prio:7,lvl:12,st:()=>D.done?'done':(D.got||D.v)?'active':'avail',
-    step:()=>RK.on?rkTarget():['Ośrodek Badań Jądrowych „Promień” na wschodnim końcu starej drogi wojewódzkiej: trzy piętra, Perszing, stos atomowy, BYT i OD. Wrota w betonowym gmachu tuż przy drogowskazie.',{x:97,y:20}],
+    step:()=>RK.on?rkTarget():['Ośrodek Badań Jądrowych „Promień” na wschodnim końcu starej drogi wojewódzkiej: trzy piętra, Perszing, stos atomowy, BYT i OD. Wrota w betonowym gmachu tuż przy drogowskazie.',mp(97,20)],
     rumor:'radio na krótkich falach powtarza kobiecym głosem: „przeciążenie reaktora zgodnie z planem”'})}catch(e){}return L}}
 QUEST_BONUS.push({k:'rk',min:14,name:'Przeciążenie reaktora',c:()=>rkQ().done});
 setInterval(()=>{try{const ch=document.querySelector('#topl .chips');if(!ch||!player)return;let e=$('#rkChip');if(!e){e=document.createElement('span');e.className='chip';e.id='rkChip';ch.appendChild(e)}
@@ -21042,7 +21072,7 @@ function a3Tick(dt){
   try{a3Tick3(dt)}catch(e){}
   // początek aktu: Lalka zjawia się w Zajezdni
   if(Q.main>=4&&!Q.a3&&!Q.a3lalka&&state.mode==='explore'&&!(Q.def&&Q.def.active)){Q.a3wait=(Q.a3wait||0)+dt;
-    if(Q.a3wait>20){const L=a3Actor('lalka');if(L){Q.a3lalka=1;const s=passable(15,24)?{x:15,y:24}:freeNear(15,24,3)||{x:15,y:24};L.gone=false;L.alive=true;{const e=npcSpawnFar(s);L.x=L.px=e.x;L.y=L.py=e.y;L.path=[];npcWalk(L,s,'stay','lalka1')}
+    if(Q.a3wait>20){const L=a3Actor('lalka');if(L){Q.a3lalka=1;const s=passable(15,36)?{x:15,y:36}:freeNear(15,36,3)||{x:15,y:36};L.gone=false;L.alive=true;{const e=npcSpawnFar(s);L.x=L.px=e.x;L.y=L.py=e.y;L.path=[];npcWalk(L,s,'stay','lalka1')}
       log('Przy bramie Zajezdni ktoś dzwoni dzwoneczkiem. Dziewczyna w zielonej peruce i pasiastych getrach pyta o „tego, co rozbił Kolumnę”.','l-dmg');sfx('alert')}}}
   if(Q.a3>=1){if(Q.a3gen==null)Q.a3gen=0;if(Q.a3prob==null)Q.a3prob=0;if(Q.a3spk==null)Q.a3spk=0}
   // Rozrost
@@ -21072,7 +21102,7 @@ function a3Chip(){
 function a3Start(){if(Q.a3)return;Q.a3=1;Q.a3gen=Q.a3gen||0;Q.a3prob=Q.a3prob||0;Q.a3spk=Q.a3spk||0;Q.a3R=A3.start;Q.a3T=Q.time;sfx('alert');
   log('AKT III: SIWY POCHÓD. Lalka prowadzi do Lunaparku „Słoneczko” — na południe od Suchych Łąk, drogą przez potok.','l-dmg');
   log(`Rozrost Siwizny: ${a3R()}%. Rośnie z każdą godziną — im szybciej działasz, tym słabszy będzie Pochód.`,'l-rad');
-  const L=a3Actor('lalka');if(L){setTimeout(()=>{if(!L.alive)return;npcWalk(L,{x:71,y:112},'stay','lalka2','Lalka czeka przy bramie Lunaparku „Słoneczko”.')},1500)}
+  const L=a3Actor('lalka');if(L){setTimeout(()=>{if(!L.alive)return;npcWalk(L,mp(71,112),'stay','lalka2','Lalka czeka przy bramie Lunaparku „Słoneczko”.')},1500)}
   updateHUD()}
 function a3Pochod(why){
   if(Q.a3>=4)return;Q.a3=4;Q.a3Rf=a3R();Q.a3how=why;sfx('alert');shake=6;
@@ -21129,7 +21159,7 @@ function a3WinDefense(){
   openModal('bell',sheet('Dzwon alarmowy',`<div class="kick" style="margin-bottom:6px">Akt III · Siwizna przy wymarszu: ${R}% · ${W.groups.length} fale</div><div class="big" style="font-size:34px;color:#e2ded0">Siwy Pochód</div><div class="kv">${list}</div><p class="say">${R<35?'Szybko się uwinąłeś — Pochód jest mały i rozciągnięty.':R<65?'Siwizna zdążyła urosnąć. Będzie ciężko.':'Siwizna dojrzała prawie do końca. Szykuj każdą wieżyczkę.'} Twoja obrona: ${turrets} wieżyczek, ${bars} barykad. ${help?'Ziutek i Mira z Trupy Słoneczka staną przy bramie.':'(Przy Szacunku Karuzelników pomogliby ich wojownicy.)'} Gra zapisze się sama.</p><div class="rowb"><button class="btn primary" id="bwGo" data-focus>Uderz w dzwon</button><button class="btn" data-close>Jeszcze nie</button></div>`));
   $('#bwGo').onclick=()=>{closeModal();a3StartDefense()}}}
 {const _sh=spawnHelpers;spawnHelpers=function(){_sh.apply(this,arguments);if(Q.a3!==4||repV('karuzela')<20)return;
-  for(const[x,y,nm,w]of[[16,24,'Siłacz Ziutek','mlot'],[15,26,'Kuglarka Mira','kusza']]){const spot=passable(x,y)?{x,y}:freeNear(x,y,2);if(!spot)continue;const T=ETYPE.karuzelnikT;
+  for(const[x,y,nm,w]of[[16,36,'Siłacz Ziutek','mlot'],[15,38,'Kuglarka Mira','kusza']]){const spot=passable(x,y)?{x,y}:freeNear(x,y,2);if(!spot)continue;const T=ETYPE.karuzelnikT;
     actors.push(mkActor({kind:'enemy',type:'karuzelnikT',x:spot.x,y:spot.y,name:nm,look:nm.startsWith('Kug')?'karuzelnik2':'karuzelnik',fem:nm.startsWith('Kug')?1:0,faction:'ally',helper:true,dyn:true,maxHp:T.maxHp,maxAp:T.maxAp,skill:T.skill,ac:T.ac,dr:T.dr,weaponId:w,xp:0,sight:9,wander:false}))}
   log('Ziutek i Mira z Trupy Słoneczka stają przy bramie.','l-good')}}
 
@@ -21270,15 +21300,15 @@ function a3SpikerFight(a,msg){a.faction='hostile';a.aware=true;a.dlg=null;closeM
   const megLeft=()=>LUNA.megafony.filter(([x,y])=>{const p=props[idx(x,y)];return p&&!p.cut});
   L.splice(1,0,
   {id:'a3',name:'Akt III: Siwy Pochód',prio:0,lvl:7,st:()=>Q.a3>=5?'done':(Q.a3>=1||Q.a3lalka)?'active':'locked',
-   step:()=>!Q.a3?['Lalka z Lunaparku „Słoneczko” czeka przy bramie Zajezdni.',npcAt('lalka')]:Q.a3===1?[`Idź do Lunaparku i porozmawiaj z Dyrektorem Bomblem (obręcz przewróconego młyna). Siwizna: ${a3R()}%.`,npcAt('bombel')||at(74,111)]
+   step:()=>!Q.a3?['Lalka z Lunaparku „Słoneczko” czeka przy bramie Zajezdni.',npcAt('lalka')]:Q.a3===1?[`Idź do Lunaparku i porozmawiaj z Dyrektorem Bomblem (obręcz przewróconego młyna). Siwizna: ${a3R()}%.`,npcAt('bombel')||mp(74,111)]
      :Q.a3===2?(Q.a3gen>=2&&Q.a3prob>=2?['Wróć do Dyrektora Bombla.',npcAt('bombel')]:[`Wykonaj zadania Bombla (generator, próbka, kabina spikera). Siwizna: ${a3R()}% — Pochód będzie ${a3ThreatWord()} (ok. ${a3Threat().n} Siwych).`,null])
      :Q.a3===3?[`Serce Pleśni w Zamku Strachów: kliknij Serce i oblej je naftą z kanistra — albo przekonaj Spikera (GADKA ${A3.need()} + jego dziennik). Siwizna: ${a3R()}%.`,at(LUNA.heart.x+3,LUNA.heart.y)]
-     :[`Siwy Pochód (${a3ThreatWord(Q.a3Rf)}, ok. ${a3Threat(Q.a3Rf).n} Siwych): zbuduj obronę i uderz w dzwon w Zajezdni.`,at(17,22)],
+     :[`Siwy Pochód (${a3ThreatWord(Q.a3Rf)}, ok. ${a3Threat(Q.a3Rf).n} Siwych): zbuduj obronę i uderz w dzwon w Zajezdni.`,mp(17,22)],
    rumor:'w lunaparku na dalekim południu coś rośnie w Zamku Strachów'},
   {id:'a3gen',name:'Prąd dla Obręczy',prio:1,lvl:6,st:()=>Q.a3gen>=2?'done':Q.a3>=2?'active':'locked',
    step:()=>has('bezpiecznik')?['Włóż bezpiecznik do generatora w rozdzielni (wschód lunaparku).',at(LUNA.gen.x-2,LUNA.gen.y)]:['Zabierz bezpiecznik ze skrzynki elektryka w autodromie (południowy wschód lunaparku). Pilnują go Siwi.',at(LUNA.fuse.x,LUNA.fuse.y)],rumor:''},
   {id:'a3prob',name:'Próbka Siwizny',prio:1,lvl:6,st:()=>Q.a3prob>=2?'done':Q.a3>=2?'active':'locked',
-   step:()=>Q.a3prob<1?['Porozmawiaj z Doktor Watą w obręczy młyna.',npcAt('wata')]:has('zarodnia')?['Zanieś zarodnię Doktor Wacie.',npcAt('wata')]:['Zabij Siwego i wytnij zarodnię — alejki lunaparku, okolice Zamku Strachów.',at(34,113)],rumor:''},
+   step:()=>Q.a3prob<1?['Porozmawiaj z Doktor Watą w obręczy młyna.',npcAt('wata')]:has('zarodnia')?['Zanieś zarodnię Doktor Wacie.',npcAt('wata')]:['Zabij Siwego i wytnij zarodnię — alejki lunaparku, okolice Zamku Strachów.',mp(34,113)],rumor:''},
   {id:'a3spk',name:'Głos z megafonów',prio:2,lvl:6,st:()=>Q.a3spk?'done':Q.a3>=2?'active':'locked',step:()=>['Sprawdź kabinę spikera w północno-zachodniej części lunaparku.',at(LUNA.booth.x,LUNA.booth.y+1)],rumor:''},
   {id:'a3meg',name:'Ciche megafony',prio:3,lvl:5,st:()=>megLeft().length===0?'done':Q.a3>=2&&Q.a3<4?'avail':'locked',
    step:()=>{const m=megLeft()[0];return[`Przetnij kable megafonów w alejkach (${LUNA.megafony.length-megLeft().length}/${LUNA.megafony.length}) — każdy cofa Siwiznę.`,m?at(m[0],m[1]):null]},rumor:''});
@@ -22088,7 +22118,7 @@ function mtOpen(id){const n=MTN[id];if(!n)return;MT().met=1;
   const cv=modal.querySelector('canvas.portrait');const loop=()=>{if(modalKind!=='matka'||!cv.isConnected)return;mtDraw(cv);requestAnimationFrame(loop)};loop();
   modal.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.mo];if(!o||(o.req2&&!o.req2()))return;sfx('ui');if(o.act)o.act();if(o.go)mtOpen(o.go);else if(modalKind==='matka')closeModal()});
   sfx('beep')}
-function mtFight(){Q.mt='walka';closeModal();const m={x:55,y:9};let n=0;
+function mtFight(){Q.mt='walka';closeModal();const m=mp(55,9);let n=0;
   for(const[t,dx,dy]of[['dron',-3,2],['dron',3,2],['dron',-2,4],['dron',2,4],['dronS',0,5],['dronS',-4,0]]){const s=freeNear(m.x+dx,m.y+dy,3);if(!s||!ETYPE[t])continue;const e=enemy(t,s.x,s.y,'mtW',{dyn:true,wander:false});e.mtW=1;e.aware=true;if(t==='dronS')e.name='Strażnik Węzła';n++}
   sfx('alert');shake=6;log('Z dachu baraku startują drony strażnicze Węzła 17. MATKA, spokojnie: „Przepraszam. Procedura.”','l-dmg');if(n)startCombat()}
 setInterval(()=>{try{if(Q&&Q.mt==='walka'&&player&&player.alive&&!actors.some(a=>a.mtW&&a.alive&&!a.gone)){mtFinish('wyl')}}catch(e){}},700);
@@ -22127,9 +22157,9 @@ iqNodes('matka',{mtE:{t:()=>Q.mt==='soj'?'(Matka Rzęsa splata trzcinę i nie po
         if(I.g===1)return['Rozdział III · Stuki: zeszyt Gawła to kod serwisowy. Rozszyfruje go Kaśka albo Zenek.',npcAt('mech')];
         if(!has('teczkaPiec'))return[I.p?'Rozdział IV · Profesor chce swojej teczki „PIEC” — szafa w biurze gazowni.':'Rozdział IV · Zapytaj Profesora Wapienia w Siódemce o Odwiert P-1. (Jego teczka leży w szafie w biurze gazowni.)',I.p?A('teczka'):npcAt('profesor')];
         return['Rozdział IV · Zanieś teczkę „PIEC” Profesorowi Wapieniowi do Siódemki.',npcAt('profesor')]}
-      if(s===3||Q.mt==='walka'){if(Q.mt==='walka')return['Zestrzel drony strażnicze Węzła 17.',{x:55,y:9}];
-        if(mtCodes()<3){const k=I.k||0;return[`Rozdział VI · Kody serwisowe ${mtCodes()}/3: ${!(k&1)?'konsola schronu OC-17':!(k&2)?'Zenek w Siódemce':'rdzeń OD z „Promienia” albo obejście Kaśki (4 części, 2 ogniwa)'}.${I.q?'':' (Nieobowiązkowo: 10 dobrych odpowiedzi w Quizomacie albo tabliczka z Krowy Matki.)'}`,!(k&1)?{x:46,y:40}:!(k&2)?npcAt('zenek'):npcAt('mech')]}
-        return['Rozdział VII · Węzeł 17: konsola w baraku pod masztem Wolnej Fali. MATKA czeka.',{x:55,y:8}]}
+      if(s===3||Q.mt==='walka'){if(Q.mt==='walka')return['Zestrzel drony strażnicze Węzła 17.',mp(55,9)];
+        if(mtCodes()<3){const k=I.k||0;return[`Rozdział VI · Kody serwisowe ${mtCodes()}/3: ${!(k&1)?'konsola schronu OC-17':!(k&2)?'Zenek w Siódemce':'rdzeń OD z „Promienia” albo obejście Kaśki (4 części, 2 ogniwa)'}.${I.q?'':' (Nieobowiązkowo: 10 dobrych odpowiedzi w Quizomacie albo tabliczka z Krowy Matki.)'}`,!(k&1)?mp(46,40):!(k&2)?npcAt('zenek'):npcAt('mech')]}
+        return['Rozdział VII · Węzeł 17: konsola w baraku pod masztem Wolnej Fali. MATKA czeka.',mp(55,8)]}
       return null},
     rumor:'radio Wolnej Fali nie jest nagraniem — ktoś co noc czyta, ilu nas jest'})}catch(e){console.warn('mt',e)}return L}}
 QUEST_BONUS.push({k:'mt',min:5,name:'MATKA — Węzeł 17',c:()=>mtEnd()});
@@ -22147,7 +22177,7 @@ QUEST_BONUS.push({k:'mt',min:5,name:'MATKA — Węzeł 17',c:()=>mtEnd()});
       zużywasz PA na kontratak, a turę kończysz sam. */
 
 /* ===================== 1. WĘDRÓWKI ===================== */
-const NPC_EXIT={zachod:{x:2,y:25},wschod:{x:96,y:23},tory:{x:98,y:53},laki:{x:60,y:96}};
+const NPC_EXIT=geo({zachod:{x:2,y:25},wschod:{x:96,y:23},tory:{x:98,y:53},laki:{x:60,y:96}});
 function npcSel(a){return a.dlg?{dlg:a.dlg}:{name:a.name}}
 function npcFind(s){return actors.find(a=>a!==player&&(s.dlg?a.dlg===s.dlg:a.name===s.name)&&!a.gone)}
 function npcWalk(a,to,end,key,msg){if(!a||!to)return;
@@ -22185,10 +22215,10 @@ setInterval(()=>{try{
   if(J.done){if(J.end==='vanish'){a.gone=true;a.alive=false}else{a.home={x:a.x,y:a.y}}}
   else npcWalk(a,{x:J.x,y:J.y},J.end,k)}}catch(e){console.warn('jr',e)}return r}}
 // Lalka: pojawia się daleko, poza wzrokiem, i idzie do bramy
-function npcSpawnFar(near){const C=[NPC_EXIT.zachod,{x:4,y:36},{x:3,y:14},{x:24,y:40}];for(const c of C){const s=freeNear(c.x,c.y,4);if(s&&!visible[idx(s.x,s.y)])return s}return freeNear(near.x,near.y,3)||near}
+function npcSpawnFar(near){const C=[NPC_EXIT.zachod,mp(4,38),{x:3,y:23},{x:26,y:52}];for(const c of C){const s=freeNear(c.x,c.y,4);if(s&&!visible[idx(s.x,s.y)])return s}return freeNear(near.x,near.y,3)||near}
 // Fredek z intrygi i Kruk po pojednaniu
 {const N=DLG.jozek&&DLG.jozek.nodes;if(N&&N.iqK2){const o=N.iqK2.o[0],_a=o.act;o.act=function(){const f=actors.find(a=>a.dlg==='fredek'&&a.alive&&!a.gone);const r=_a.apply(this,arguments);try{if(f){f.gone=false;f.alive=true;npcWalk(f,NPC_EXIT.tory,'vanish','fredek')}}catch(e){}return r}}}
-{const _z=iqWZgoda;iqWZgoda=function(){const r=_z.apply(this,arguments);try{const k=actors.find(a=>a.dlg==='kruk'&&a.alive&&!a.gone);if(k&&!k.follower)npcWalk(k,{x:17,y:26},'stay','kruk','Kruk staje przy bramie Zajezdni, obok ojca.')}catch(e){}return r}}
+{const _z=iqWZgoda;iqWZgoda=function(){const r=_z.apply(this,arguments);try{const k=actors.find(a=>a.dlg==='kruk'&&a.alive&&!a.gone);if(k&&!k.follower)npcWalk(k,mp(17,26),'stay','kruk','Kruk staje przy bramie Zajezdni, obok ojca.')}catch(e){}return r}}
 
 /* ===================== 2. NOWE BRONIE ===================== */
 Object.assign(ITEMS,{
@@ -22276,7 +22306,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
    • Po załataniu trzech pęknięć cel wskazuje wielki przełącznik w sterowni gazowni (terminal obok miejsca Gawła).
    • Jeśli Gawła zabraknie (zginął), wątki z nim działają dalej: jego zeszyt ze stukami leży przy sterowni,
      a w „Sprawie numer jeden” zamiast jego zeznań liczy się wpis w zeszycie przy manometrze. */
-const GAZ_T={x:84,y:43};
+const GAZ_T=geo({x:84,y:43});
 const gawelGone=()=>!actors.some(a=>a.dlg==='gawel'&&a.alive&&!a.gone);
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{
   const g=L.find(q=>q.id==='gas');if(g){const _s=g.step;g.step=function(){if(Q.gas===2)return['Rurociąg szczelny. Przekręć wielki przełącznik w sterowni gazowni (terminal obok stanowiska Gawła).',at(GAZ_T.x,GAZ_T.y)];
@@ -22919,7 +22949,7 @@ setInterval(()=>{try{
      (wskaźnik WYROPIENIE). Rośnie szybciej w walce, w upale, gdy go zostawisz albo w skażeniu; ratują go płyn
      Lugola, zimny okład ze szmat i spokojna rozmowa. U Bronki — zabieg: naciskaj w zielonym polu, by spuścić ropę.
      Płyn Lugola jest potrzebny do startu i do zabiegu. Pęknięcie = porażka (można powtórzyć po godzinie gry). */
-const ROP_SURF={x:33,y:16},ROP_SKL={x:26+SKO[0],y:51+SKO[1]},ROP_HOUSE={x0:20,y0:46,x1:32,y1:56};
+const ROP_SURF=geo({x:33,y:16}),ROP_SKL=geo({x:26+SKO[0],y:51+SKO[1]}),ROP_HOUSE={x0:20,y0:46,x1:32,y1:56};
 const ropQ=()=>Q.rop||(Q.rop={st:0,unl:0,esc:0,p:0,done:0,fails:0,clockLock:0,retry:0,ans:null,hint:null});
 Object.assign(LOOK,{ropien:{skin:'#c99a7c',shirt:'#6a7244',coat:'#4e5a36',long:1,pants:'#3a4230',hair:'#5a4a3a',beard:'#8a7a66',hat:'cap',hatc:'#3a4a2a',scarf:'#d6d0bc'}});
 Object.assign(RIG_PRESET,{ropien:{belly:1,top:'shirt',outer:'field',pants:'cargo',boots:'work',belt:'belt',hair:'short',face:'beard',gear:'cap',ex:['scarf']}});
@@ -23080,7 +23110,7 @@ function ropUI(){
 /* ---------- plan zadań ---------- */
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{const R=ropQ();
   L.splice(5,0,{id:'ropien',name:'Kapitan Ropień: Wyropienie',prio:5,lvl:3,st:()=>R.done?'done':(R.st>=1||R.unl||R.esc)?'active':'avail',
-    step:()=>{if(R.esc){const B=actors.find(x=>x.dlg==='elder');return['WYROPIENIE: doprowadź kapitana do Babki Bronki w Zajezdni, zanim ropień pęknie.',B?{x:B.x,y:B.y}:{x:7,y:19}]}
+    step:()=>{if(R.esc){const B=actors.find(x=>x.dlg==='elder');return['WYROPIENIE: doprowadź kapitana do Babki Bronki w Zajezdni, zanim ropień pęknie.',B?{x:B.x,y:B.y}:mp(7,19)]}
       if(R.st===0)return['Na skażonym placu ze skrzynią obrony cywilnej (na wschód od Zajezdni) kręci się jakiś kapitan.',ROP_SURF];
       if(SKL.z)return[R.unl?'Misja specjalna WYROPIENIE: z płynem Lugola porozmawiaj z Kapitanem Ropniem.':'Porozmawiaj z Kapitanem Ropniem w opuszczonym budynku za skateparkiem.',ROP_SKL];
       return[R.unl?'Misja specjalna WYROPIENIE: weź płyn Lugola i idź do Kapitana Ropnia (skłot, opuszczony budynek za skateparkiem).':'Kapitan Ropień uciekł do skłotu pod wiaduktem — opuszczony budynek za skateparkiem, po lewej.',R.st>=2?ROP_SKL:SK_SIGN]},
@@ -23332,7 +23362,7 @@ function bmWire(){
 /* ================= v85: DJ ZWROTNICA w Zajezdni — Beat Loop Maszyna i Synth w trakcie gry =================
    DJ stoi w zajezdni autobusowej (osada). Po rozmowie otwiera Beat Loop Maszynę z Synthem w okienku.
    Bit zaczęty w menu głównym gra dalej w grze (muzyka główna wtedy milknie); u DJ-a można go zatrzymać. */
-const DJ_POS={x:15,y:26};
+const DJ_POS=geo({x:15,y:26});
 Object.assign(LOOK,{dj:{skin:'#c89474',shirt:'#2a2a34',coat:'#7a2a8a',pants:'#2a2a30',hair:'#1a1410',hat:'cap',hatc:'#e0d040',scarf:'#40c0b0'}});
 Object.assign(RIG_PRESET,{dj:{top:'hoodie',outer:'none',pants:'jeans',boots:'sneaker',belt:'none',hair:'short',face:'stubble',gear:'cap',ex:['scarf']}});
 const djA=()=>actors.find(a=>a.djz&&a.alive&&!a.gone);
@@ -23737,7 +23767,7 @@ const ST_SIGN={x:1,y:52},ST_OUT={x:2,y:52};
 // plan stawów w ich własnych współrzędnych (STP) i te same miejsca na wspólnej mapie
 const STP={C:{x:38,y:40},ISL:{x:38,y:38},EXIT:{x:79,y:40},BUOYS:[[57,29],[50,40],[57,51]],NETS:[[14,30],[12,42],[16,53],[22,19],[23,62]],DIVES:[[28,53],[48,24],[30,27]]};
 const stW=p=>({x:p.x+STO[0],y:p.y+STO[1]}),stWL=L=>L.map(([x,y])=>[x+STO[0],y+STO[1]]);
-const ST_C=stW(STP.C),ST_ISL=stW(STP.ISL),ST_BUOYS=stWL(STP.BUOYS),ST_NETS=stWL(STP.NETS),ST_DIVES=stWL(STP.DIVES);
+const ST_C=stW(STP.C),ST_ISL=stW(STP.ISL),ST_BUOYS=stWL(STP.BUOYS),ST_NETS=stWL(STP.NETS),ST_DIVES=stWL(STP.DIVES);geo(ST_C);geo(ST_ISL);geo(ST_BUOYS);geo(ST_NETS);geo(ST_DIVES);
 const RAJDY=[{id:'staw',n:'I',name:'Wielkie Pływanie',where:'Stawy za Bractwem Rzęsy',stages:['Próba wody','Sieci kłusowników','Na dno','Latarnia']}];
 Object.assign(PROPDEF,{drogaST:{block:1},stOut:{block:1},boja:{},siec:{},babel:{},latarnia:{block:1},lodka:{block:1},suszarka:{block:1}});
 Object.assign(ITEMS,{
@@ -24269,7 +24299,7 @@ try{bmRender()}catch(e){}
    Sterowanie: ←/→ (A/D) bieg · Spacja/W/↑ skok (przytrzymaj = wyżej) · X/J strzał · P pauza · Esc wyjście.
    Na telefonie przyciski na ekranie. Za przejście nagroda w świecie gry (śruby i PD). */
 Object.assign(PROPDEF,{automat:{block:1}});
-const ARC_POS={x:54,y:22};
+const ARC_POS=geo({x:54,y:22});
 {const _bw=buildWorld;buildWorld=function(){const r=_bw.apply(this,arguments);try{const i=idx(ARC_POS.x,ARC_POS.y);if(!walls[i])props[i]=Object.assign({type:'automat',seed:77},PROPDEF.automat)}catch(e){}return r}}
 /* ---------- automat w świecie: grafika ---------- */
 {const _dp=drawProp;drawProp=function(p,sx,sy,x,y,dim){if(p&&p.type==='automat'){const c=PCTX||ctx;c.save();if(dim)c.globalAlpha=.45;try{

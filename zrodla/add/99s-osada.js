@@ -55,9 +55,9 @@ for(const k of OZK)LORE_BY['oz_'+k].b3=OZD[k].b3;
 LORE_BY.oztab.b3=()=>{const g=new THREE.Group();for(const x of[-.4,.4])m3b(g,.07,1.6,.07,'#8a6238',x,.8,0);m3b(g,.92,.75,.05,'#c8a468',0,1.2,0);m3b(g,.46,.4,.06,'#f0e8d0',-.15,1.25,0);m3b(g,.26,.24,.06,'#e8d8a8',.27,1.36,0);return g};
 
 /* ---------- stawianie na mapie ---------- */
-const OZ_FIX=[[19,24],[19,25],[18,24],[18,25],[17,24],[17,25],[8,21],[8,22]];
+const OZ_FIX=geo([[19,24],[19,25],[18,24],[18,25],[17,24],[17,25],[8,21],[8,22]]);for(const k in OZ)geo(OZ[k].at);
 function ozSpot(k){const O=OZ[k];if(O.zam)return{x:O.at[0],y:O.at[1]};const F=[[0,0],...(O.fp||[])],res=new Set(OZ_FIX.map(q=>idx(q[0],q[1])));for(const a of actors)if(a!==player&&a.alive&&!a.gone&&!a.osad&&a.home&&!a.wander)res.add(idx(a.home.x,a.home.y));
-  const free=(x,y)=>{if(x<4||x>18||y<22||y>32)return false;const i=idx(x,y);if(walls[i]||props[i]||containers[i]||res.has(i)||cheb({x,y},PURI)<=1)return false;const a=actorAt(x,y);return!a||!(a.kind==='turret'||a.kind==='struct')};
+  const free=(x,y)=>{if(x<4||x>18||y<34||y>44)return false;const i=idx(x,y);if(walls[i]||props[i]||containers[i]||res.has(i)||cheb({x,y},PURI)<=1)return false;const a=actorAt(x,y);return!a||!(a.kind==='turret'||a.kind==='struct')};
   const ok=(x,y)=>{for(const[a,b]of F)if(!free(x+a,y+b))return false;const f=new Set(F.map(q=>q+'')),ring=[];for(const[a,b]of F)for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++){const s=(a+p)+','+(b+q);if(!f.has(s)&&!ring.includes(s)&&!solid(x+a+p,y+b+q))ring.push(s)}if(ring.length<3)return false;const seen=new Set([ring[0]]),st=[ring[0]];while(st.length){const[a,b]=st.pop().split(',').map(Number);for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]]){const s=(a+p)+','+(b+q);if(ring.includes(s)&&!seen.has(s)){seen.add(s);st.push(s)}}}return seen.size===ring.length};
   for(let r=0;r<=8;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)if(Math.max(Math.abs(a),Math.abs(b))===r&&ok(O.at[0]+a,O.at[1]+b))return{x:O.at[0]+a,y:O.at[1]+b};return null}
 function ozPlace(k){const v=Q.roz[k],L=LORE_BY['oz_'+k],F=[[0,0],...(L.fp||[])],near=F.slice().sort((p,q)=>(q[0]+q[1])-(p[0]+p[1]))[0];L.at={x:v[1],y:v[2]};L.nx=v[1]+near[0];L.ny=v[2]+near[1];const p0=props[idx(L.nx,L.ny)];const s=iso(v[1]+(L.cx||0),v[2]+(L.cy||0));L.px=s.x;L.py=s.y;if(!LORE_AT.includes(L))LORE_AT.push(L);if(p0&&p0.lore===L.id)return false;
@@ -70,7 +70,7 @@ setInterval(()=>{try{if(player&&state.mode!=='title'&&state.mode!=='over'){ozSyn
 Object.defineProperty(OZ,'err',{value:0,writable:true,enumerable:false});
 
 /* ---------- korzyści ---------- */
-SH_EX.add('rozD');SH_EX.add('rozO');SH_EX.add('rozA');const ozToday=()=>Math.floor(Q.time/1440),ozCrop=()=>ozHas('ogrod')&&(Q.rozO==null||Q.rozO<ozToday()),ozIn=()=>g2Surf()&&player.x>=3&&player.x<=19&&player.y>=15&&player.y<=33;
+SH_EX.add('rozD');SH_EX.add('rozO');SH_EX.add('rozA');const ozToday=()=>Math.floor(Q.time/1440),ozCrop=()=>ozHas('ogrod')&&(Q.rozO==null||Q.rozO<ozToday()),ozIn=()=>g2Surf()&&wPl(player,3,15,19,33);
 function ozDay(){if(!Q.roz||!ozIn()||state.mode!=='explore'||modalKind)return;const d=ozToday();if(Q.rozD==null){Q.rozD=d;return}const n=Math.min(3,d-Q.rozD);if(n<=0)return;Q.rozD=d;const g=[],h=rozDom()*10*n;if(h){player.sruby+=h;g.push(`${h} śrub`)}if(ozHas('sklad')){addItem(player.inv,'czesci',2*n);addItem(player.inv,'a9',10*n);g.push(`${2*n} części`,`${10*n} naboi 9 mm`)}if(g.length){sfx('pick');log(`Zajezdnia odłożyła dla ciebie: ${g.join(', ')}.`,'l-good');updateHUD()}}
 {const _dr=drOf;drOf=function(a){return _dr.apply(this,arguments)+(a===player&&player.zupa>TIME?2:0)}}
 {const _gx=gainXp;gainXp=function(n){return _gx.call(this,ozHas('szkola')&&n>0?Math.max(1,Math.round(n*1.1)):n)}}
