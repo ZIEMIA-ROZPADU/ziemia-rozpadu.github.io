@@ -28,3 +28,4 @@
 - W rozmowach akcje zapisuj jako `act:()=>funkcja()`, a nie `act:funkcja`, bo późniejsze pliki podmieniają funkcje.
 - Plecak ma dno (`PL.cols`×`PL.rows`). Rzecz podnoszona, kupowana albo zdejmowana: najpierw `plWolne(e)`. Nagroda z rozmowy: zwykłe `addItem`, nadmiar pokaże się pod kratką. Pętla z `takeLoot` musi kończyć się także wtedy, gdy rzecz zostaje.
 - Okna z kratką mają stały rozmiar: opis przedmiotu przewija się w `.plside`, nie może zmieniać wysokości okna.
+- Ruch i zachowania w widoku z góry (od v116): `99zl-ruch-i-zachowania.js`, opis pól na górze pliku. Zajęcie postaci: `daj16(a,'siedzi',sekundy)`, wygląd zajęcia w `switch(id)` w `p2Human` albo w `p2Quad`. Sposób chodzenia: `P2B[wygląd].chod`. Zajęcie znika samo, gdy postać kogoś zauważy albo ruszy.

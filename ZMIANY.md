@@ -1,6 +1,6 @@
 # Zmiany w grze
 
-## 116 · Szersza mapa
+## 116 · Szersza mapa i żywsi mieszkańcy
 
 **Mapa**
 
@@ -12,11 +12,32 @@
 - Sadzawki mają zatoczki i miękki, nierówny brzeg zamiast prostych boków.
 - W trybie 3D drzewa w wąwozie nie wiszą już w powietrzu.
 - Przy włazie do Kolektora leży torba z amunicją i opatrunkami.
+- Gdy zginiesz w walce z Matką Ryjów, cel zadania nadal pokazuje drogę do niej. Wcześniej strzałka znikała.
 
 **Bossowie**
 
 - **Smolarz nie przychodzi już pod bramę.** W grze we dwoje jeden gracz mógł go obudzić, a boss szedł potem do drugiego. Teraz wraca na wysypisko, gdy nikogo nie ma w pobliżu. Tak samo Nafciarz i Alfa.
 - Boss zostawiony w spokoju powoli odzyskuje zdrowie.
+
+**Nowe ruchy w widoku z góry**
+
+- **Skaterzy jeżdżą na deskach:** odpychają się nogą i robią kickflipy.
+- Żołnierze Kolumny maszerują w nogę, dopóki nic ich nie zaniepokoi. Procesja kryszna podskakuje i klaszcze, Ludki chodzą w podskokach, starsi kuleją, a bezdomni się zataczają.
+- Szabrownicy chodzą kołyszącym krokiem. Pod ciężkimi postaciami kurzy się ziemia.
+- Ciężko ranny Siwy czołga się po ziemi.
+- **Kretoszczur ryje pod ziemią** jako sunący kopiec i wyskakuje tuż przy tobie. Pod ziemią trudniej go trafić.
+- **Chrząszcz w pościgu zwija się w kulę** i toczy się po drodze.
+- Drony bez celu lądują, składają się i gasną. Fikoł robi salta w marszu.
+
+**Nowe zachowania**
+
+- **Psy śpią w dzień i wyją w nocy.** Kopią też doły i otrzepują się z deszczu.
+- **Wrogowie, którzy cię nie widzą, zajmują się sobą:** siadają przy ognisku, grają w kości i na gitarze, rozmawiają, a w nocy drzemią. Strażnicy Kolumny patrzą przez lornetkę.
+- Do śpiących łatwiej się podkraść, ale strzał budzi wszystkich w okolicy.
+- **Szabrownicy, więźniowie i żołnierze Kolumny uskakują przewrotem,** gdy do nich strzelasz.
+- **Ostatni ranny szabrownik może się poddać.** Klęka z rękami w górze. Jeśli go oszczędzisz, zostawi worek z łupem i ucieknie, a doświadczenie dostaniesz takie samo. Działa w grze dla jednej osoby.
+- Mieszkańcy zamiatają, noszą skrzynki, siadają przy ogniu i rozmawiają ze sobą.
+- Gdy postoisz chwilę przy ognisku, twoja postać też usiądzie.
 
 **Zapisy i gra online**
 

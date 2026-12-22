@@ -12184,7 +12184,7 @@ function lootAll(c){
     else if(plZbierz(e,c)){addItem(player.inv,e.id,e.qty,e.mag,e.up,e);got.push(`${dispName(e)}${e.qty>1?' ×'+e.qty:''}`);if(e.id==='ogon'&&Q.tails===1&&countItem(player.inv,'ogon')===3)log('Masz trzy ogony dla Mietka.','l-good');c.items.splice(i,1)}}
   if(sr)got.unshift(`${sr} śrub`);
   if(!got.length)return;
-  sfx('pick');log(`Zbierasz z ${c.kind==='wreck'?'szczątków':c.kind==='beast'?'truchła':'ciała'} (${c.name}): ${got.join(', ')}.`,'l-good');
+  sfx('pick');log(`Zbierasz z ${c.kind==='wreck'?'szczątków':c.kind==='beast'?'truchła':c.torba?'worka':'ciała'} (${c.name}): ${got.join(', ')}.`,'l-good');
   const s=iso(c.x,c.y);floatAt(s.x,s.y-26,sr?`+${sr} śrub`:`+${got.length} ${got.length===1?'łup':'łupy'}`,'#88b46b',.9);
   if(F3.active&&F3.dmgTxt)F3.dmgTxt.push({p:new THREE.Vector3(c.x,.9,c.y),t:0,txt:sr?`+${sr} śrub`:'+łup',head:false});
   updateHUD();
@@ -12304,7 +12304,7 @@ function seen(a){return visible[idx(a.x,a.y)]||(isStruct(a)&&explored[idx(a.x,a.
 function pickActor(w){
   let best=null,bd=-1e9;
   for(const a of actors){
-    if(!a.alive||a.gone||a===player||!seen(a))continue;
+    if(!a.alive||a.gone||a.ucieka||a===player||!seen(a))continue;
     const s=iso(a.px,a.py),sc=a.scale||1;let h=48*sc,wd=12*sc,yb=6;
     switch(a.beast){case'rat':h=18;wd=15;break;case'dog':h=28;wd=16;break;case'beetle':h=22;wd=18;break;case'drone':h=44;wd=16;yb=-14;break}
     if(isStruct(a)){h=a.type==='iskra'?52:34;wd=18}
@@ -12429,7 +12429,7 @@ function updateHover(force){
   }else if(hover.tile){
     const k=idx(t.x,t.y),p=props[k],cs=corpses.find(c=>c.x===t.x&&c.y===t.y);
     if(p&&p.cont&&containers[k]){const ct=containers[k];html=`<b>${esc(ct.name)}</b>${ct.lock&&!ct.unlocked?' · zamknięta':ct.items.length?'':' · pusto'}`}
-    else if(cs)html=`<b>${cs.kind==='wreck'?'Szczątki':'Zwłoki'}: ${esc(cs.name)}</b>${cs.items.length?'':' · pusto'}`;
+    else if(cs)html=`<b>${cs.kind==='wreck'?'Szczątki':cs.torba?'Worek':'Zwłoki'}: ${esc(cs.name)}</b>${cs.items.length?'':' · pusto'}`;
     else if(p&&p.type==='purifier')html=`<b>Oczyszczacz wody</b>${Q.main>=2?` · ${PURI.hp}/${PURI.maxHp} PŻ`:''}`;
     else if(p&&p.type==='workbench')html='<b>Warsztat Kaśki</b><br><span class="dim">ulepszanie broni i wytwarzanie</span>';
     else if(p&&p.type==='bell')html='<b>Dzwon alarmowy</b>'+(Q.main>=3?'<br><span class="dim">rozpoczyna falę</span>':'');
@@ -12754,7 +12754,7 @@ function openContainer(k){
   if(c.lock&&!c.unlocked){if(has(c.lock)){c.unlocked=true;sfx('reload');log('Klucz Rdzawego pasuje. Szafka otwiera się ze zgrzytem.','l-good')}else{bark(player,'Zamknięte na solidny zamek.');log('Szafka jest zamknięta. Potrzebny klucz.','l-sys');return}}
   showLoot(c.name,c.items);
 }
-function openCorpse(cs){const c=cs.find(c=>c.items.length)||cs[0];showLoot(`${c.kind==='wreck'?'Szczątki':'Zwłoki'}: ${c.name}`,c.items)}
+function openCorpse(cs){const c=cs.find(c=>c.items.length)||cs[0];showLoot(`${c.kind==='wreck'?'Szczątki':c.torba?'Worek':'Zwłoki'}: ${c.name}`,c.items)}
 function takeLoot(items,i){
   const e=items[i];if(!e)return;
   const it=ITEMS[e.id];if(!plWolne(e)){plPelny(e);return}
@@ -22619,7 +22619,7 @@ function immDraws(draws,lights,Lx,Rx,Ty,By){
     if(b.st==='g'&&(!inb(tx,ty)||!visible[idx(tx,ty)]))continue;if(b.st!=='g'&&inb(tx,ty)&&!explored[idx(tx,ty)]&&b.z<60)continue;
     draws.push({d:b.st==='g'?b.x+b.y+.03:1e6,k:9,fn:()=>immCrow(ctx,s.x,s.y-b.z,b.f,b.st,b.ph,b.peck,.95)})}
   // muchy nad ciałami
-  for(const c of corpses){if(c.kind==='wreck'||!inb(c.x,c.y)||!visible[idx(c.x,c.y)])continue;if(c.born&&Date.now()-c.born<9000)continue;const s=iso(c.x,c.y);if(s.x<Lx||s.x>Rx||s.y<Ty||s.y>By)continue;
+  for(const c of corpses){if(c.torba||c.kind==='wreck'||!inb(c.x,c.y)||!visible[idx(c.x,c.y)])continue;if(c.born&&Date.now()-c.born<9000)continue;const s=iso(c.x,c.y);if(s.x<Lx||s.x>Rx||s.y<Ty||s.y>By)continue;
     draws.push({d:c.x+c.y+.45,k:9,fn:()=>{ctx.fillStyle='#0c0a0a';const sd=(c.x*13+c.y*7)%10;for(let j=0;j<5;j++){const t=TIME*(2.1+j*.37)+sd+j*1.9,fx=s.x+Math.sin(t)*9+Math.sin(t*2.7)*3,fy=s.y-7+Math.cos(t*1.3)*4-Math.abs(Math.sin(t*3.1))*5;ctx.fillRect(fx,fy,1.3,1.1)}}})}
   for(const f of IMM.ff){const s=iso(f.x,f.y);if(s.x<Lx||s.x>Rx||s.y<Ty||s.y>By)continue;const k=clamp(Math.min(f.t/.8,(f.life-f.t)/1.2),0,1),p=Math.max(0,Math.sin(f.t*2.6+f.ph))**2*k;if(p<.03)continue;
     lights.push({x:s.x,y:s.y-f.z,r:38,c:'190,255,110',i:p});draws.push({d:1e6,k:9,fn:()=>{ctx.fillStyle=`rgba(232,255,170,${p.toFixed(3)})`;ctx.fillRect(s.x-1.2,s.y-f.z-1.2,2.4,2.4)}})}
@@ -22841,7 +22841,7 @@ function ambScan(px,py){
     if(p){if((p.type==='fire'||p.type==='tirefire'||p.type==='swieca'||p.type==='kociol'||(p.type==='car'&&p.burn))&&(!S.fire||d<S.fire))S.fire=Math.max(1,d);
       if((p.type==='purifier'||(p.type==='wentylator'&&p.on)||p.type==='terminal')&&(!S.hum||d<S.hum))S.hum=Math.max(1,d)}
     const g=ground[i];if(g==='water'&&d<=5&&(!S.water||d<S.water))S.water=Math.max(1,d);if(g==='grass'&&d<=3)S.grass++}
-  for(const c of corpses){if(c.kind==='wreck')continue;const d=Math.hypot(c.x-px,c.y-py);if(d<3&&(!S.fly||d<S.fly))S.fly=Math.max(.5,d)}
+  for(const c of corpses){if(c.torba||c.kind==='wreck')continue;const d=Math.hypot(c.x-px,c.y-py);if(d<3&&(!S.fly||d<S.fly))S.fly=Math.max(.5,d)}
   AMB.s=S;
 }
 function ambTick(dt){
