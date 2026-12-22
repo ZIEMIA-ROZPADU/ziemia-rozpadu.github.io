@@ -1,5 +1,13 @@
 # Zmiany w grze
 
+## 111 · Autorskie modele ludzi
+
+- **Nowy ocalały:** wszyscy mieszkańcy, handlarze i szabrownicy w 3D dostali autorski model. Zamiast fraka z muszką noszą połataną kurtkę, bojówki i ciężkie buty.
+- **Nowy pancerny:** strażnicy, Kolumna i ciężcy przeciwnicy mają własny pancerz z maską i wizjerem. U robotów i Zenka wizjer świeci.
+- Każdy ma swoje kolory ubrań, skórę, fryzurę i zarost.
+- **Nakrycia głowy szyte na miarę:** czapki z daszkiem, kaski, hełmy, kapelusze, kaptury, bandany, maski, gogle i okulary zrobione od nowa według kształtu głowy. Nic już nie wisi nad głową ani jej nie przebija.
+- W grze nie ma już gotowych postaci z cudzych serwisów.
+
 ## 110 · Nowa Kaśka Iskra
 
 - **Kaśka ma własny, autorski model:** rude włosy w kucyk, gogle na czole, spalony skórzany fartuch i pas z narzędziami.
