@@ -2,7 +2,7 @@
 
 Gra jest darmowa i niekomercyjna. Części innych autorów mają własne licencje:
 
-- **Model Kaśki Iskry:** „Scifi Girl v.01”, autor patrix (Sketchfab), licencja CC BY-NC-SA 4.0. Model został zmieniony na potrzeby gry. Ta licencja nie pozwala na użycie komercyjne.
+- **Kaśka Iskra:** model autorski, zrobiony specjalnie do tej gry (koncept, bryła i szkielet wygenerowane w Higgsfield, dopracowane do gry).
 - **Modele ludzi:** żołnierz (Mixamo) i postać Ready Player Me, na warunkach tych serwisów.
 - **three.js** (MIT, `vendor/three-LICENSE.txt`) i **fflate** (MIT).
 

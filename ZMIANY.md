@@ -1,5 +1,10 @@
 # Zmiany w grze
 
+## 110 · Nowa Kaśka Iskra
+
+- **Kaśka ma własny, autorski model:** rude włosy w kucyk, gogle na czole, spalony skórzany fartuch i pas z narzędziami.
+- W widoku z góry ma te same kolory co w 3D.
+
 ## 109 · Ikonka portfela
 
 - **Donate** to teraz ikonka portfela na dole menu, w tym samym stylu i rozmiarze co ikonka Beat Loop Maszyny.
