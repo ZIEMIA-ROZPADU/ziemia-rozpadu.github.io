@@ -1,0 +1,87 @@
+name: Nowa wersja gry
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strona
+  cancel-in-progress: false
+
+jobs:
+  zloz:
+    name: Złóż i sprawdź
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sprawdź, czy forum i komentarze są włączone
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 narzedzia/forum.py >> "$GITHUB_ENV"
+      - name: Złóż grę i stronę
+        run: python3 build.py
+      - name: Sprawdź składnię
+        run: node --check _wydanie/gra.js
+      - name: Uruchom grę w przeglądarce
+        run: |
+          pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
+          python3 narzedzia/test.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wydanie
+          path: _wydanie
+
+  strona:
+    name: Opublikuj stronę
+    needs: zloz
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
+
+  wydanie:
+    name: Plik do pobrania i wątek na forum
+    needs: strona
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      discussions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wydanie
+          path: _wydanie
+      - name: Wydaj, jeśli to nowy numer wersji
+        run: |
+          V=$(cat WERSJA); F="_wydanie/ziemia-rozpadu-v$V.html"
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" "$F" --clobber
+            # forum włączone dopiero po wydaniu: dołóż brakujący wątek
+            R=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$V" --jq 'select(.discussion_url==null)|.id')
+            if [ -n "$R" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_discussions)" = true ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$R" -f discussion_category_name=Announcements --jq .discussion_url
+            fi
+            exit 0
+          fi
+          T="$(grep -m1 '^## ' ZMIANY.md | sed 's/^## *//')"
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_discussions)" = true ] &&
+             gh release create "v$V" "$F" --title "Wersja $T" --notes-file _wydanie/opis.md --target "$GITHUB_SHA" --discussion-category Announcements; then exit 0; fi
+          gh release view "v$V" >/dev/null 2>&1 ||
+            gh release create "v$V" "$F" --title "Wersja $T" --notes-file _wydanie/opis.md --target "$GITHUB_SHA"

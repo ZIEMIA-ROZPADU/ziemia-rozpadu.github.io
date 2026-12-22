@@ -1,0 +1,23 @@
+name: Błąd w grze
+description: Coś nie działa albo wygląda źle
+labels: [bug]
+body:
+  - type: textarea
+    id: co
+    attributes:
+      label: Co się stało?
+      placeholder: Gdzie byłeś w grze i co zrobiłeś tuż przed błędem
+    validations:
+      required: true
+  - type: input
+    id: wersja
+    attributes:
+      label: Wersja gry
+      description: Numer jest na ekranie startowym
+  - type: dropdown
+    id: sprzet
+    attributes:
+      label: Na czym grasz?
+      options: [Komputer, Telefon z Androidem, iPhone lub iPad]
+    validations:
+      required: true

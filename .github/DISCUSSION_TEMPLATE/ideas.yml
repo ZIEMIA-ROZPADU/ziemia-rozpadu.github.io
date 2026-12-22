@@ -1,0 +1,12 @@
+body:
+  - type: textarea
+    id: pomysl
+    attributes:
+      label: Co dodać albo zmienić?
+      placeholder: Na przykład nowa postać, lokacja, broń albo zadanie
+    validations:
+      required: true
+  - type: textarea
+    id: dlaczego
+    attributes:
+      label: Dlaczego gra będzie przez to lepsza?
