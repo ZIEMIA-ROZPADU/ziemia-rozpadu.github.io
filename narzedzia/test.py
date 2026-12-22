@@ -11,11 +11,11 @@ U = f'http://127.0.0.1:{srv.server_port}/'; err = []
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     for vp in ({'width': 1280, 'height': 800}, {'width': 844, 'height': 390}):
-        g = b.new_context(viewport=vp).new_page(); g.route('**/three.min.js', lambda r: r.fulfill(path=T, content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'})); g.on('pageerror', lambda e: err.append(str(e)[:400]))
+        g = b.new_context(viewport=vp).new_page(); g.route('**/three.min.js', lambda r: r.fulfill(path=T, content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'})); g.on('pageerror', lambda e: err.append(str(e)[:400])); g.on('console', lambda m: err.append('ochrona strony: ' + m.text[:300]) if 'Content Security Policy' in m.text and 'wss://' not in m.text else None)
         g.goto(U + 'gra/'); g.wait_for_selector('#tStart'); g.wait_for_timeout(5000)
         g.click('#tDon'); a = g.eval_on_selector_all('.don5 textarea', 'e=>e.map(t=>t.value)'); g.click('#modal [data-close]')
         if a != PORTFELE: err.append('zmienione adresy do wpłat')
-        g.fill('#nameIn', 'Test'); g.click('#tStart'); g.wait_for_timeout(6000)
+        g.fill('#nameIn', 'Test'); g.click('#tStart'); g.click('#ask12 [data-i="1"]'); g.wait_for_timeout(6000)
         if not g.evaluate("document.querySelector('#title').hidden"): err.append(f'gra nie wystartowała {vp}')
         g.context.close()
     g = b.new_page(); g.on('pageerror', lambda e: err.append('strona: ' + str(e)[:400])); g.goto(U)

@@ -1,5 +1,16 @@
 # Zmiany w grze
 
+## 112 · Bezpieczna gra online i trzy zapisy
+
+- **Gra online jest teraz chroniona.** Gra sprawdza wszystko, co przychodzi od innych graczy, i odrzuca to, co nie ma prawa się zdarzyć. Nikt nie może się podszyć pod kogoś innego.
+- **Twój świat jest Twój.** Gdy grasz u kogoś, Twoje zadania i osada zostają nietknięte w zapisie, a doświadczenie i ekwipunek zachowujesz. W oknie „Gra przez internet” wrócisz do siebie albo przyjmiesz tamten świat na stałe.
+- **Trzy miejsca na zapis.** Nowa gra sama wybiera wolne miejsce i pyta, zanim coś nadpisze. Przed wspólną grą powstaje kopia, którą przywrócisz w menu.
+- **Wycisz, zablokuj, wyłącz czat.** Lista graczy jest w oknie „Gra przez internet”.
+- **Gra pyta, czy grać online,** i pamięta odpowiedź.
+- **Pokoje prywatne są szyfrowane,** a kod ma teraz 8 znaków.
+- Gra nie pobiera już niczego z cudzych stron: czcionki i silnik 3D są na miejscu.
+- Starsze wersje nie połączą się online z tą. Pobierz nową.
+
 ## 111 · Autorskie modele ludzi
 
 - **Nowy ocalały:** wszyscy mieszkańcy, handlarze i szabrownicy w 3D dostali autorski model. Zamiast fraka z muszką noszą połataną kurtkę, bojówki i ciężkie buty.
