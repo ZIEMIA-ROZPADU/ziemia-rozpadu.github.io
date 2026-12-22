@@ -150,7 +150,7 @@ const ACH=[
  ['online','We dwoje raźniej','Zagraj z kimś online.',()=>netOn_()]];
 const achN=()=>ACH.filter(a=>ACS.a[a[0]]).length;
 function achSave(){const s=JSON.stringify(ACS);if(s!==acSig){acSig=s;LS4.s('zr-ach',ACS)}}
-const AT4=[];setInterval(()=>{if(!AT4.length||modalKind||state.mode==='title'||$('.ach4'))return;sfx('level');toast4(...AT4.shift())},400);
+const AT4=[];setInterval(()=>{if(!AT4.length||modalKind||state.mode==='title'||$('.ach4')||T3.tipT)return;sfx('level');toast4(...AT4.shift())},400);
 const achToast=(t,s)=>AT4.push([t,s]);
 function toast4(t,s){const b=document.createElement('div');b.className='ach4';b.setAttribute('role','status');b.innerHTML=`<i>★</i><span><b>${t}</b>${s}</span>`;$('#view').appendChild(b);setTimeout(()=>b.classList.add('out'),4300);setTimeout(()=>b.remove(),4900)}
 setInterval(()=>{try{if(!player||!Q||state.mode==='title'||Q.standalone)return;const nw=[];for(const a of ACH){if(ACS.a[a[0]])continue;let ok=0;try{ok=a[3]()}catch(e){}if(ok){ACS.a[a[0]]=Date.now();nw.push(a)}}

@@ -90,7 +90,7 @@ const TRV={x:0,y:0,t:-99};
 function trArrive(a,b){if(!player.alive||state.mode!=='explore')return;const go=()=>{const L=LORE_BY[TRS[b].id],A=L.at||{x:L.x,y:L.y},s=freeNear(A.x,A.y+1,3)||freeNear(A.x,A.y,6);if(!s)return;const fol=followers();player.path=[];player.stepping=false;player.x=player.px=s.x;player.y=player.py=s.y;player.target=null;
     fol.forEach(f=>{const q=freeNear(s.x,s.y,4);if(q){f.x=f.px=q.x;f.y=f.py=q.y;f.path=[];f.stepping=false}});if(FP.on){FP.x=player.x+.5;FP.y=player.y+.5;FP.lastTile=-1;F3.vx=F3.vy=0}
     advanceTime(trMin(a,b));TRV.x=A.x+1;TRV.go=0;TRV.y=A.y+2;for(const dy of[2,-1,3,-2]){let f=1;for(let q=-1;q<=7&&f;q++){const X=A.x+1+q,Y=A.y+dy;if(!inb(X,Y)||walls[idx(X,Y)]||(props[idx(X,Y)]&&props[idx(X,Y)].block))f=0}if(f){TRV.y=A.y+dy;TRV.go=1;break}}TRV.t=TRV.go?TIME:-99;lastPen=-1;computeFOV();snapCam();updateHUD();try{syncPresence(true)}catch(e){}log(`Siedemnastka hamuje z piskiem: ${TRS[b].n}.`,'l-good');Q.tramR=(Q.tramR|0)+1;saveGame(true)};
-  if((Q.tramR|0)>1&&Math.random()<.2)trEvent(go);else go()}
+  if((Q.tramR|0)>1&&Math.random()<.2)whenFree(()=>trEvent(go));else go()}
 // odjeżdżający wagon w widoku z góry
 {const _id=immDraws;immDraws=function(draws,lights,Lx,Rx,Ty,By){const r=_id.apply(this,arguments);try{const t=TIME-TRV.t;if(t>=0&&t<4.2&&g2Surf()){const x=TRV.x+Math.max(0,t-.9)*Math.max(0,t-.9)*1.7,y=TRV.y,s=iso(x,y);draws.push({d:x+y+1.2,k:9,fn:()=>{ctx.save();ctx.globalAlpha=t>3.2?4.2-t:1;ctx.translate(s.x,s.y);trCar(ctx,true);ctx.restore()}});lights.push({x:s.x+50,y:s.y+10,r:170,c:'255,226,160',i:.8})}}catch(e){}return r}}
 /* ---------- zdarzenia w wagonie ---------- */

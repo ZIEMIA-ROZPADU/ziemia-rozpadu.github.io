@@ -13,7 +13,7 @@ try{T3.tips=new Set(JSON.parse(localStorage.getItem('zr-tips')||'[]'))}catch(e){
 function tip3(id,html){if(T3.tips.has(id)||!player||state.mode==='title')return;T3.tips.add(id);try{localStorage.setItem('zr-tips',JSON.stringify([...T3.tips]))}catch(e){}T3.tipQ.push(html)}
 setInterval(()=>{try{let el=$('#tip3');if(!el){el=document.createElement('div');el.id='tip3';el.setAttribute('role','status');$('#view').appendChild(el)}const n=performance.now();
   if(T3.tipT&&(n>T3.tipT||state.mode==='title')){T3.tipT=0;el.classList.remove('on');return}
-  if(!T3.tipT&&T3.tipQ.length&&!modalKind&&state.mode!=='title'){const t=T3.tipQ.shift();el.innerHTML=t;el.classList.add('on');T3.tipT=n+Math.max(6500,t.length*55)}}catch(e){}},300);
+  if(!T3.tipT&&T3.tipQ.length&&!modalKind&&!$('.ach4')&&state.mode!=='title'){const t=T3.tipQ.shift();el.innerHTML=t;el.classList.add('on');T3.tipT=n+Math.max(6500,t.length*55)}}catch(e){}},300);
 
 /* ================= A. SPOKOJNY START ================= */
 SH_EX.add('deaths');
