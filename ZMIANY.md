@@ -11,6 +11,7 @@
 - **Znaczniki zadań prowadzą prosto do celu,** a nie do drogowskazu.
 - **Minimapa pokazuje okolicę gracza.** Wcześniej po wyjściu z Zajezdni gracz z niej znikał.
 - **Nowa postać nie dostaje już 5 wolnych punktów cech.** Zaczynasz z piątką w każdej cesze. Możesz obniżyć jedną, żeby podnieść inną, a kolejne punkty zdobywasz awansami. Zapisane postacie zostają bez zmian.
+- Wiadomość o nowej wersji nie zasłania już przycisków w menu.
 - **Stare zapisy działają.** Przy pierwszym wczytaniu gra robi kopię i przenosi postęp na nową mapę.
 - Do gry online wszyscy potrzebują wersji 114. Starsze wersje jej nie widzą, bo mają inną mapę.
 
