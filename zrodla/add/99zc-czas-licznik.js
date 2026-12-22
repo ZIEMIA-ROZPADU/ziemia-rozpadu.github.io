@@ -1,4 +1,4 @@
-/* ================= v115: CZAS GRY I LICZNIK WEJŚĆ =================
+/* ================= v114: CZAS GRY I LICZNIK WEJŚĆ =================
    Czas gry: osobno dla każdej postaci (jedzie w zapisie jako `cz`, w sekundach) i łącznie dla tej przeglądarki (`zr-czas`).
    Liczy się tylko prawdziwa gra: nie w menu startowym, nie w ukrytej karcie i nie po 5 minutach bez ruchu.
    Licznik: dwie liczby w darmowej usłudze Abacus. Gra wysyła samo „plus jeden”, bez imienia i bez identyfikatora.
@@ -16,7 +16,7 @@ setInterval(()=>{try{czTick(Date.now())}catch(e){}},1000);
 {const _s=serialize;serialize=function(){const d=_s.apply(this,arguments);d.cz=Math.round(CZ.s);if(CZ.od)d.czo=1;return d}}
 {const _a=applySave;applySave=function(D){const c=D&&D.cz,o=D&&D.czo,r=_a.apply(this,arguments);if(!SH.applying){CZ.s=num(+c,0,1e9,0);CZ.od=c===undefined||o?1:0;CZ.in=Date.now();gracz15()}return r}}
 {const _n=newGame;newGame=function(){CZ.s=0;CZ.od=0;CZ.in=Date.now();const r=_n.apply(this,arguments);gracz15();return r}}
-{const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const m=modal.querySelector('.menu');if(m&&!modal.querySelector('#czMenu'))m.insertAdjacentHTML('afterbegin',`<p class="cz15">Czas gry: <b id="czMenu">${czas15(CZ.s)}</b>${CZ.od?' <span>(liczony od wersji 115)</span>':''}<br>Łącznie w tej przeglądarce: <b id="czAll">${czas15(CZ.all)}</b></p>`)}catch(e){}return r}}
+{const _om=openMenu;openMenu=function(){const r=_om.apply(this,arguments);try{const m=modal.querySelector('.menu');if(m&&!modal.querySelector('#czMenu'))m.insertAdjacentHTML('afterbegin',`<p class="cz15">Czas gry: <b id="czMenu">${czas15(CZ.s)}</b>${CZ.od?' <span>(liczony od wersji 114)</span>':''}<br>Łącznie w tej przeglądarce: <b id="czAll">${czas15(CZ.all)}</b></p>`)}catch(e){}return r}}
 
 /* ---------- licznik ---------- */
 const LI={u:'https://abacus.jasoncameron.dev/',ns:'ziemia-rozpadu',v:{},on:false};

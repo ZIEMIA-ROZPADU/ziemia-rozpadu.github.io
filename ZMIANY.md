@@ -1,11 +1,5 @@
 # Zmiany w grze
 
-## 115 · Czas gry i licznik graczy
-
-- **Czas gry.** W menu podczas gry widzisz, ile grasz tą postacią i ile łącznie w tej przeglądarce. Ukryta karta i dłuższa przerwa się nie liczą.
-- **Czas przy każdym z trzech zapisów** w menu startowym, pod imieniem postaci. W zapisach z wcześniejszych wersji czas liczy się od teraz.
-- **Licznik wejść i graczy** w menu startowym. Jest anonimowy: gra dodaje „jeden” w zewnętrznej usłudze i nie wysyła imienia ani zapisu.
-
 ## 114 · Jedna wspólna mapa
 
 - **Skłot, Psia Dziura i stawy są na tej samej mapie co Zajezdnia.** Koniec z przenoszeniem przez drogowskaz: idziesz drogą pod wiadukt na zachód albo ścieżką za Bractwem Rzęsy na południe.
@@ -17,6 +11,9 @@
 - **Znaczniki zadań prowadzą prosto do celu,** a nie do drogowskazu.
 - **Minimapa pokazuje okolicę gracza.** Wcześniej po wyjściu z Zajezdni gracz z niej znikał.
 - **Nowa postać nie dostaje już 5 wolnych punktów cech.** Zaczynasz z piątką w każdej cesze. Możesz obniżyć jedną, żeby podnieść inną, a kolejne punkty zdobywasz awansami. Zapisane postacie zostają bez zmian.
+- **Czas gry.** W menu podczas gry widzisz, ile grasz tą postacią i ile łącznie w tej przeglądarce. Ukryta karta i dłuższa przerwa się nie liczą.
+- **Czas przy każdym z trzech zapisów** w menu startowym, pod imieniem postaci. W zapisach z wcześniejszych wersji czas liczy się od teraz.
+- **Licznik wejść i graczy** w menu startowym. Jest anonimowy: gra dodaje „jeden” w zewnętrznej usłudze i nie wysyła imienia ani zapisu.
 - Wiadomość o nowej wersji nie zasłania już przycisków w menu.
 - **Stare zapisy działają.** Przy pierwszym wczytaniu gra robi kopię i przenosi postęp na nową mapę.
 - Do gry online wszyscy potrzebują wersji 114. Starsze wersje jej nie widzą, bo mają inną mapę.
