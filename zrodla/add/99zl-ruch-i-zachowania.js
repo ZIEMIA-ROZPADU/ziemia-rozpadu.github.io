@@ -8,7 +8,7 @@ const cb0=a=>!!(a&&a.aware);
 const godz=()=>Q?(Q.time%1440)/60:12,noc16=()=>{const h=godz();return h>=21.5||h<5},los16=(a,b)=>a+Math.random()*(b-a);
 function ziemia16(a,o,S){if(FP.on||!visible[idx(a.x,a.y)])return;puff(o.x+(Math.random()-.5)*6,o.y,2,'140,118,90');if(a.faction==='hostile'&&a.aware&&(a.scale||1)>1.15&&cheb(a,player)<=7&&shake<1.6)shake=1.6}
 function nuta16(o,S){floatAt(o.x+(Math.random()-.5)*16,o.y-52*S,pick(['♪','♫','♩']),'#ffd98a',.9,1.5)}
-function zaj4(K,a){const L=K===P2Q.rat?['wacha','je','staje','drapie','je']:K===P2Q.dog&&a&&!a.dingo&&!a.armored&&!a.hell?['wacha','staje','drapie','kopie','otrzep',IMM.wet>.3?'otrzep':'wacha',noc16()?'wyje':'wacha']:K===P2Q.mole?['wacha','kopie','drapie']:['wacha','staje','drapie','wacha'];return L[(Math.random()*L.length)|0]}
+function zaj4(K,a){const L=K===P2Q.rat?['wacha','je','staje','drapie','je','hopsa']:K===P2Q.dog&&a&&!a.dingo&&!a.armored&&!a.hell?['wacha','staje','drapie','kopie','otrzep','ogon','turla','siusia',IMM.wet>.3?'otrzep':'wacha',noc16()?'wyje':'wacha']:K===P2Q.mole?['wacha','kopie','drapie']:K===P2Q.cow?['wacha','drapie','muczy']:['wacha','staje','drapie','wacha'];return L[(Math.random()*L.length)|0]}
 
 /* ================= KRETOSZCZUR POD ZIEMIĄ, CHRZĄSZCZ KULA ================= */
 const MIEKKO=new Set(['dirt','sand','grass','mud','gravel','rubble']);

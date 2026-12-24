@@ -45,7 +45,7 @@ function a1Ptn(g){PT.t=Math.max(PT.t,g||45)}
 
 /* ================= POLA ZAGROŻENIA: znak na ziemi, potem uderzenie (2D i 3D) ================= */
 function mk15(T,sek,dmg,own,o={}){T=T.filter(([x,y])=>inb(x,y)&&!walls[idx(x,y)]);if(!T.length)return null;const m={T,S:new Set(T.map(([x,y])=>idx(x,y))),born:TIME,t:TIME+sek,d:sek,dmg,own,col:o.col||'#ff5a2a',all:o.all,fx:o.fx,stun:o.stun,pow:o.pow||(o.fx==='iskra'?'Prąd':o.fx==='woda'?'Fala':'Wybuch'),tb:!isRt()&&combat?combat.round+1:0,gen:WORLD_GEN};
-  try{if(F3.active&&F3.scene){const g=new THREE.Group(),M=new THREE.MeshBasicMaterial({color:new THREE.Color(m.col),transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide});for(const[x,y]of T){const q=new THREE.Mesh(new THREE.PlaneGeometry(.94,.94),M);q.rotation.x=-Math.PI/2;q.position.set(x,.06+(ELEV[idx(x,y)]||0),y);g.add(q)}F3.scene.add(g);m.g3=g;m.M3=M}}catch(e){}
+  try{if(F3.active&&F3.scene){const g=new THREE.Group(),M=new THREE.MeshBasicMaterial({color:new THREE.Color(m.col),transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide});for(const[x,y]of T){const q=new THREE.Mesh(new THREE.PlaneGeometry(.94,.94),M);q.rotation.x=-Math.PI/2;q.position.set(x,.06+hTile(x,y),y);g.add(q)}F3.scene.add(g);m.g3=g;m.M3=M}}catch(e){}
   A1.mk.push(m);return m}
 const a1Kolo=(x,y,r,r0=0)=>{const L=[];for(let j=-Math.ceil(r);j<=Math.ceil(r);j++)for(let i=-Math.ceil(r);i<=Math.ceil(r);i++){const d=Math.hypot(i,j);if(d<=r&&d>=r0)L.push([x+i,y+j])}return L};
 function mkBoom(m){if(m.g3&&m.g3.parent)m.g3.parent.remove(m.g3);const own=m.own&&m.own.alive!==false?m.own:null;for(const[x,y]of m.T.slice(0,24)){const s=iso(x,y);if(m.fx==='woda')puff(s.x,s.y-6,3,'150,200,220');else if(m.fx==='iskra')sparks(s.x,s.y-6,4,'#bff0ff');else puff(s.x,s.y-6,3,'190,170,140')}
@@ -103,7 +103,7 @@ function a1ZaworUse(k){const W=A1.wz,V=W&&W.V[k];if(!V){const L=LORE_BY['a1v'+k]
 {const _dd=dealDamage;dealDamage=function(t,dmg,att,o){if(t&&t.isV){if(!t.open)return;t.hp-=Math.max(1,dmg);sfx('hit');const s=iso(t.x,t.y);sparks(s.x,s.y-20,5,'#ffd27a');if(t.hp<=0){t.hp=0;t.open=false;log('Zawór zakręcony! Zbiornik napełnia się wolniej.','l-dmg');floatAt(s.x,s.y-46,'ZAKRĘCONY','#ff6a4d',1.1,1.4);sfx('alert')}return}
   if(t&&t.a1b&&t.alive&&!t.net){const r=_dd.apply(this,arguments);try{a1BossProg(t)}catch(e){}return r}return _dd.apply(this,arguments)}}
 /* 3D: tafla wody wokół wieży */
-function a1Woda3(){if(!A1.wz||A1.w3||!F3.scene||!F3.active)return;const g=new THREE.Group(),M=new THREE.MeshStandardMaterial({color:0x3a6a7a,transparent:true,opacity:.55,roughness:.12,metalness:.3,depthWrite:false});for(const[x,y]of A1.wz.wet){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.02,1.02),M);q.rotation.x=-Math.PI/2;q.position.set(x,.035+(ELEV[idx(x,y)]||0),y);g.add(q)}g._M=M;F3.scene.add(g);A1.w3=g}
+function a1Woda3(){if(!A1.wz||A1.w3||!F3.scene||!F3.active)return;const g=new THREE.Group(),M=new THREE.MeshStandardMaterial({color:0x3a6a7a,transparent:true,opacity:.55,roughness:.12,metalness:.3,depthWrite:false});for(const[x,y]of A1.wz.wet){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.02,1.02),M);q.rotation.x=-Math.PI/2;q.position.set(x,.035+hTile(x,y),y);g.add(q)}g._M=M;F3.scene.add(g);A1.w3=g}
 
 /* ================= BOSSOWIE AKTU I ================= */
 function a1BossProg(b){const f=b.hp/b.maxHp;b.a1p=b.a1p||0;const pr=b.a1b==='matka'?[.66,.33]:b.a1b==='rdzawy'?[.7,.35]:b.a1b==='sum'?[.7,.4]:[];if(b.a1p<pr.length&&f<=pr[b.a1p]&&b.alive){b.a1p++;

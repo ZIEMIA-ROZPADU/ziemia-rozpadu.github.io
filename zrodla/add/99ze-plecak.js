@@ -122,8 +122,8 @@ showLoot=function(title,items,uwaga){
 
 /* ---------- handel: dwie kratki, dwuklik albo przycisk ---------- */
 {const _tr=openTrade;openTrade=function(which){which=which||'mietek';
-  try{if(repV(which==='rzesa'?'rzesa':'zajezdnia')<=-40)return _tr.apply(this,arguments)}catch(e){}
-  const STOCK=which==='rzesa'?TRADER2:TRADER,title=which==='rzesa'?'Matka Rzęsa — wymiana':mietekGone()?'Hela — lada po Mietku':'Mietek Złomiarz — handel';
+  try{if(repV(which==='rzesa'?'rzesa':'zajezdnia')<=-40&&(which==='rzesa'||!skTu()))return _tr.apply(this,arguments)}catch(e){}
+  const STOCK=which==='rzesa'?TRADER2:TRADER,title=which==='rzesa'?'Matka Rzęsa — wymiana':skTu()?skTu().name+' — handel':mietekGone()?'Hela — lada po Mietku':'Mietek Złomiarz — handel';
   const pack=id=>ITEMS[id].type==='ammo'?6:1,num1=e=>Math.min(pack(e.id),e.qty||1),bP=e=>Math.ceil(buyPrice(e.id,which)*num1(e)*rarMult(e)),sP=e=>sellPrice(e.id)*num1(e)*(1+(e.up||0)*.5)*rarMult(e)*repSellMult(which)|0;
   const cols=innerWidth<520?8:9,mk=(gr,price)=>{const pos=new Map(),L=shopSort(gr,price).map(g=>g.e),{rows}=plUloz(L,cols,e=>pos.get(e),(e,g)=>pos.set(e,g),8);return{gr,pos,L,rows}};
   const A=mk(shopGroup(STOCK.filter(e=>ITEMS[e.id])),g=>bP(g.e)/num1(g.e)),B=mk(shopGroup(player.inv.filter(e=>ITEMS[e.id]&&ITEMS[e.id].price),plWorn),g=>sP(g.e)/num1(g.e));

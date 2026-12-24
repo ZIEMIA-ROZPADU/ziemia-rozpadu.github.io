@@ -45,6 +45,11 @@ AKT1 = r'''(()=>{const o=[],bez=Object.keys(ITEMS).filter(k=>!ITEMS[k].noLoot&&!
   Q.a1.w=[0,2,2];Q.a1.g=['','n','n'];Q.a1.dz=2;Q.a1.rc=[3,1,2,2,1,3,0,2,2,0];const D=JSON.parse(JSON.stringify(serialize()));applySave(D);if(KOL.on)o.push('zapis: gracz utknął w kolektorze');if(!Q.a1||Q.a1.dz!==2||!Q.a1k)o.push('zapis: akt I przepadł');if(cheb(player,P)>3)o.push('zapis: zła pozycja po kolektorze');
   if(quest12('a1k',{r:[['<img>',1,'start',1,1,1]],c:1,n:1,b:[]})||!quest12('a1k',Q.a1k)||!quest12('a1',Q.a1))o.push('kontrola planu z sieci');
   // akt I dochodzi do końca i zmienia akt II
+  // pomoc przed nocnym rabunkiem: stary zapis z racjami wody i nowy sposób
+  if(rcWarta()!==2||!rcPrad())o.push('stare racje wody nie dają pomocy w nocy');Q.a1.rc=null;delete Q.a1.rc;if(rcWarta()||rcPrad())o.push('pomoc w nocy bez powodu');
+  const wrak=a1At('a1aku');if(!wrak||!findPath(12,37,wrak.x,wrak.y,{adj:true,max:9000}))o.push('nie ma dojścia do wraku z akumulatorem');
+  Q.a1.s=2;a1Use('a1aku');if(!rcPo(4))o.push('akumulatora nie da się zabrać');Q.a1.po=7;if(rcWarta()!==2||!rcPrad()||!a1Dobre('a1',Q.a1))o.push('pomoc w nocy nie działa');
+  for(const k in P2B)for(const n of P2B[k].pop||[])if(!POP17[n])o.push('nieznany popis '+n);
   Q.a1.kw=1;Q.a1.op=1;Q.a1.s=3;Q.a1.be=3;Q.a1.fi=90;addItem(player.inv,'filtr',1);dlg={npc:actors.find(a=>a.dlg==='elder'),D:DLG.elder};showNode('filtr');chooseOpt(0);if(Q.main!==2||Q.a1.s!==9||PURI.maxHp!==182)o.push('koniec aktu I: '+[Q.main,Q.a1.s,PURI.maxHp]);closeModal();
   return o})()'''
 PLECAK = r'''(()=>{const o=[],kaf=()=>modal.querySelector('.sheet').getBoundingClientRect(),ile=PL.cols*PL.rows;closeModal();state.mode='explore';
@@ -57,6 +62,36 @@ PLECAK = r'''(()=>{const o=[],kaf=()=>modal.querySelector('.sheet').getBoundingC
   for(const w of[()=>openInv(),()=>{player.sruby=9999;openTrade('mietek')},()=>showLoot('t',[genItem('kbk',4),{id:'bandaz',qty:1}])]){PL.sel=null;w();const a=kaf();for(const k of modal.querySelectorAll('.plit')){k.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));const q=kaf();if(Math.abs(q.top-a.top)>.5||Math.abs(q.height-a.height)>.5){o.push('okno skacze: '+modalKind);break}}}
   openTrade('mietek');for(const s of['b','s']){const L=[...modal.querySelectorAll(`[data-${s}]`)];if(!L.length||L.some(b=>!(+b.querySelector('.plc').lastChild.textContent>0)))o.push('sklep: brak ceny '+s)}
   closeModal();return o})()'''
+WERS117 = r'''(()=>{const o=[];closeModal();state.mode='explore';
+  // zdjęcia powierzchni doszły do gry
+  for(const k in SR17)if(!(window.__TEX&&window.__TEX[k])&&!(IM17[k]&&IM17[k].c))o.push('brak zdjęcia '+k);
+  // walka 3D: strzał w tułów trafia, nad głową nie, a siła spada dopiero za zasięgiem
+  const e=enemy('szabrownik',player.x,player.y,'test'),a=actors[actors.length-1];const z=hWalk(a.px,a.py),w=(h,dx)=>trafCel17(a,a.px-5,a.py+(dx||0),z+h,1,0,0);
+  if(!w(.6)||w(.6).head||!w(1.09)||!w(1.09).head||w(1.6)||w(.6,.6))o.push('pola trafień człowieka');a.gone=true;a.alive=false;
+  if(spad17(5,ITEMS.kbk)!==1||spad17(30,ITEMS.kbk)>.5)o.push('siła strzału z daleka');
+  for(const id in ITEMS){const q=ITEMS[id];if(q.type==='weapon'&&q.vis&&!q.ranged&&!BIAL17[q.vis])o.push('broń biała bez opisu ciosu: '+id)}
+  for(const k in BIAL17)for(const r of['kon','moc'])if(!POZ17[BIAL17[k][r]])o.push('brak ruchu ciosu '+k);
+  // start na wolnym polu, a każde wyjście z podziemi obok swojego wejścia
+  {const p=makePlayer('Test',{sila:5,zrecznosc:5,hart:5});if(!passable(p.x,p.y,player))o.push('start w zajętym polu '+[p.x,p.y])}
+  {const wl=t=>{const i=props.findIndex(p=>p&&p.type===t);return{x:xOf(i),y:yOf(i)}},gdzie=(n,t,wej,wyj)=>{const w=wl(t);closeModal();state.mode='explore';wej();const srodek=player.x+','+player.y;state.mode='explore';wyj();if(cheb(player,w)>4||!passable(player.x,player.y,player))o.push('wyjście '+n+': '+[player.x,player.y]+' zamiast obok '+[w.x,w.y])};
+    gdzie('z piwnic Nory','wlaz',()=>dunEnter(),()=>dunExit());gdzie('z ośrodka Promień','drogaRK',()=>rkEnter(),()=>rkExit());gdzie('z bunkra','wlazBC',()=>bxEnter(),()=>bxExit('out'))}
+  // następca sklepikarza ma ceny o 15% wyższe
+  const c=buyPrice('kbk','mietek');Q.sk={n:1,d:0,q:0,r:0};const c2=buyPrice('kbk','sklep');if(!(c2>c*1.1&&c2<c*1.2))o.push('ceny następcy: '+[c,c2]);delete Q.sk;if(!DLG.sklep||!ITEMS.obroza)o.push('brak następcy albo obroży');
+  // prawo pięciu: z białą opaską ludzie nie atakują i nie da się ich bić, zwierzęta tak; po pięciu opaska spada
+  {const op=Q.op,px=[player.x,player.y,player.px,player.py],xp=[player.xp,player.level,player.points,player.maxHp,player.hp,player.kills,player.perkPts],qn=JSON.stringify(Q),D=[],nowy=(t,g)=>{const s=freeNear(player.x+2,player.y,3),e=enemy(t,s.x,s.y,g,{dyn:true,wander:false});D.push(e);return e},koniec=()=>{if(state.mode==='combat')endCombat();state.mode='explore'};
+    const inni=actors.filter(a=>a.kind==='enemy'&&a.alive&&!a.gone&&a.faction==='hostile');for(const a of inni)a.gone=true;const s0=freeNear(30,37,3);player.x=player.px=s0.x;player.y=player.py=s0.y;computeFOV();OP19.do=0;Q.op=0;const dr0=detectRange;detectRange=()=>9; // po wczytaniu zapisu gra przez chwilę nikogo nie wykrywa
+    const cz=nowy('szabrownik','t19a');checkDetection();if(state.mode==='combat'||cz.aware)o.push('opaska: człowiek atakuje świeżaka');dealDamage(cz,3,player,{});if(cz.hp!==cz.maxHp)o.push('opaska: gracz bije człowieka');alertGroup('t19a',cz);startCombat({sneakT:null});if(state.mode==='combat')o.push('opaska: walka bez wroga');koniec();
+    const zw=nowy('pies','t19b');checkDetection();if(state.mode!=='combat'||!zw.aware)o.push('opaska: zwierzę nie atakuje');dealDamage(zw,1,player,{});if(zw.hp>=zw.maxHp)o.push('opaska: nie można bić zwierząt');
+    for(let i=0;i<5;i++){const e=i?nowy('ryjowa','t19c'+i):zw;kill(e,player);if(i===3&&Q.op!==4)o.push('opaska: zły licznik '+Q.op)}if(Q.op!==5)o.push('opaska: nie spadła po pięciu '+Q.op);cz.aware=false;koniec();OP19.do=0;checkDetection();if(state.mode!=='combat'||!cz.aware)o.push('opaska: po pięciu człowiek dalej nie walczy');koniec();
+    Q.op=2;const c2=nowy('kolumnowiec','t19d');c2.aware=true;startCombat();if(Q.op!==5||state.mode!=='combat')o.push('opaska: zasadzka fabularna nie działa');koniec();
+    for(const e of D){e.alive=false;e.gone=true}actors=actors.filter(a=>!D.includes(a));for(const a of inni)a.gone=false;corpses.length=0;Object.assign(Q,JSON.parse(qn));Q.op=op;[player.x,player.y,player.px,player.py]=px;[player.xp,player.level,player.points,player.maxHp,player.hp,player.kills,player.perkPts]=xp;OP19.do=OP19.t=0;detectRange=dr0;closeModal();computeFOV();if(!DLG.guard.nodes.opaska19||!NOTES.n_prawo||!Q.notes.includes('n_prawo'))o.push('opaska: brak wyjaśnienia w grze')}
+  // teren 3D: kanion naprawdę w dole, bez uskoków na chodzonych polach, tory drożne, łagodne i połączone
+  {T18.k=null;const T=ter18();let dno=9,gora=-9,us='',um=0;for(let y=1;y<GY1-1;y++)for(let x=GX0+1;x<GX1-1;x++){const i=idx(x,y);if(isCliff(x,y)||walls[i])continue;dno=Math.min(dno,T[i]);gora=Math.max(gora,T[i]);for(const j of[idx(x+1,y),idx(x,y+1)]){if(walls[j])continue;const d=Math.abs(T[j]-T[i]);if(d>um&&Math.hypot(x-LYS.x,y-LYS.y)>LYS.R+3){um=d;us=x+','+y}}}
+    if(dno>-10)o.push('kanion za płytki: '+dno);if(gora<4)o.push('za niskie wzgórza: '+gora);if(!(um<1.35))o.push('uskok terenu '+um.toFixed(2)+' przy '+us);
+    for(const l of linie18()){if(l.stare)continue;const S=probki18(l.P,.5);let po=null;for(const q of S){const x=Math.round(q[0]),y=Math.round(q[1]),i=idx(x,y);if(walls[i]||(props[i]&&solid(x,y)))o.push('tor zablokowany '+x+','+y);const h=hWalk(q[0],q[1]);if(po!=null&&Math.abs(h-po)>.22)o.push('tor za stromy '+x+','+y+' '+(h-po).toFixed(2));po=h}}
+    for(let a=0;a<TRS.length;a++)for(let b=0;b<TRS.length;b++){if(a===b)continue;const L=trasa18(a,b),p=TOR18.P[b];if(!L){o.push('brak torów '+a+'-'+b);continue}const l=L[L.length-1],k=pkt18(l,l.d+5);if(Math.hypot(k[0]-p[1],k[1]-p[2])>.3)o.push('tramwaj staje obok przystanku '+a+'-'+b)}
+    for(let k=0;k<TRS.length;k++){const L=LORE_BY[TRS[k].id],A=L.at||L,p=TOR18.P[k];if(cheb({x:A.x,y:A.y},{x:p[1],y:p[2]})>9)o.push('przystanek daleko od torów '+TRS[k].id)}}
+  return o})()'''
 def mapa(b):
     tst = os.path.join(D, 'gra', '_test.html'); html = open(os.path.join(D, 'gra', 'index.html'), encoding='utf8').read()
     open(tst, 'w', encoding='utf8').write(html.replace('function boot(data){', 'window.__E=s=>eval(s);function boot(data){', 1))
@@ -65,7 +100,7 @@ def mapa(b):
         g.route('**/three.min.js', lambda r: r.fulfill(path=T, content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'}))
         g.route('**/wersja.json*', lambda r: r.abort()); g.route('**://abacus.jasoncameron.dev/**', licznik); g.set_default_timeout(120000); g.goto(U + 'gra/_test.html', wait_until='domcontentloaded', timeout=120000); g.wait_for_function('typeof window.__E==="function"'); g.wait_for_timeout(4000)
         g.fill('#nameIn', 'Test'); g.click('#tStart'); g.wait_for_function('document.querySelector("#title").hidden'); g.wait_for_timeout(2500)
-        err.extend('mapa: ' + q for q in g.evaluate('s=>__E(s)', MAPA)); err.extend('akt I: ' + q for q in g.evaluate('s=>__E(s)', AKT1)); err.extend(g.evaluate('s=>__E(s)', PLECAK)); c.close()
+        err.extend('mapa: ' + q for q in g.evaluate('s=>__E(s)', MAPA)); err.extend('akt I: ' + q for q in g.evaluate('s=>__E(s)', AKT1)); err.extend(g.evaluate('s=>__E(s)', PLECAK)); err.extend('117: ' + q for q in g.evaluate('s=>__E(s)', WERS117)); c.close()
     finally: os.remove(tst)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])

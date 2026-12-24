@@ -77,8 +77,11 @@ A = lambda n: os.path.join(D, 'zasoby', n)
 tag = re.search(r'<script src="https://cdnjs\.cloudflare\.com/ajax/libs/three\.js/r128/three\.min\.js"[^>]*></script>', s).group(0)
 o = s.replace(tag, '<script>' + rd('vendor', 'three.min.js').replace('</script', '<\\/script') + '</script>')
 G = ['soldier', 'rpm', 'c_elder', 'c_mech', 'c_onlyballs']; S = ['onlyballs_hum', 'piwnice', 'zrmain']
+T = ['ziemia', 'trawa', 'asfalt', 'skala', 'cegla', 'deski', 'rdza', 'kora', 'beton']
 emb = 'window.__GLB={' + ','.join(f'"{k}":' + json.dumps(open(A(k + '.glb.txt')).read()) for k in G) + '};window.__SND={};'
-emb += '(function(){const S={' + ','.join(f'"{k}":"' + base64.b64encode(open(A('s_' + k + '.mp3'), 'rb').read()).decode() + '"' for k in S) + '};for(const k in S){const b=atob(S[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);window.__SND[k]=u.buffer}})();window.__ASSET_P=Promise.resolve();window.__ASSET_OK=1;'
+b64 = lambda n: base64.b64encode(open(A(n), 'rb').read()).decode()
+emb += ('window.__TEX={};(function(){const D=(S,O)=>{for(const k in S){const b=atob(S[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);O[k]=u.buffer}};'
+        'D(' + json.dumps({k: b64(f's_{k}.mp3') for k in S}) + ',window.__SND);D(' + json.dumps({k: b64(f't_{k}.jpg') for k in T}) + ',window.__TEX)})();window.__TEX_P=window.__ASSET_P=Promise.resolve();window.__ASSET_OK=1;')
 m = re.search(r'<script>\(function\(\)\{window\.__GLB=\{\};window\.__SND=\{\};.*?\}\)\(\);</script>', o, re.S)
 o = o[:m.start()] + '<script>' + emb + '</script>' + o[m.end():]
 wr(csp(o, (400, 500, 600), NET), '_wydanie', f'ziemia-rozpadu-v{VER}.html')

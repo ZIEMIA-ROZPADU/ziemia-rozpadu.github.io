@@ -1,5 +1,80 @@
 # Zmiany w grze
 
+## 117 · Nowy świat 3D, walka i popisy
+
+**Spokojniejszy początek: prawo pięciu**
+
+- **Na początku atakują tylko zwierzęta.** Nosisz białą opaskę, a człowiek nie podnosi ręki na białą opaskę. Ty na człowieka też nie.
+- **Po pięciu zabitych zwierzętach opaska spada.** Od tej chwili ludzie mogą cię zaatakować, a ty ich.
+- Skąd wzięło się to prawo, opowie Wacek przy bramie. Jest też notatka „Prawo pięciu”, a szabrownicy mają o twojej opasce swoje zdanie.
+- Jeśli wcześniej staniesz do obrony Zajezdni albo wpadniesz w zasadzkę, opaska spada od razu. W podziemiach prawo nie działa.
+- Stare zapisy grają się bez zmian, już bez opaski.
+
+**Prawdziwy teren i kanion w 3D**
+
+- **Koniec z płaską mapą.** Są wzgórza, doliny, skarpy i wcięte w nie drogi. Łysica jest dwa razy wyższa.
+- **Czarci Jar to teraz prawdziwy kanion.** Ścieżka schodzi kilkanaście metrów pod ziemię, a nad głową zostaje tylko pasek nieba.
+- Psia Dziura leży w wielkim wykopie, do którego zjeżdża się w dół między skałami.
+- Lampy, wraki i dostawczak z akumulatorem mają prawdziwe rozmiary, dobrane do tramwaju i człowieka.
+
+**Tramwaj, do którego się wchodzi**
+
+- **Tory są w ruinie, w obu widokach.** Podkłady są przegniłe, popękane i połamane, a części brakuje. Szyny są zardzewiałe, krzywe, miejscami zerwane i wbite w ziemię, którą porosła trawa. Siedemnastka jakoś się po nich toczy.
+- **Siedemnastka jeździ po prawdziwych torach.** Kaśka ułożyła je między wszystkimi przystankami, razem z siecią i słupami. Widać je też w widoku z góry.
+- **W 3D wchodzisz do środka przez otwarte drzwi.** Są siedzenia, poręcze, kasowniki i kabina motorniczego.
+- W wagonie naciśnij E (na telefonie „Użyj”), wybierz przystanek i jedź. Można chodzić po wagonie i patrzeć przez okna. Drugie E pomija jazdę.
+- Do wraków wagonów i autobusów na mapie też da się wejść i schować się w nich przed kulami. Kule przelatują tylko przez okna i drzwi.
+- Naprawa przystanków, bezpieczniki i zadanie Kaśki działają jak dawniej.
+
+**Świat w 3D**
+
+- Prawdziwe powierzchnie: żwir z kamieniami, popękany asfalt, skały, cegła, deski, beton, kora i łuszcząca się farba z rdzą.
+- Drogi i trawa mają poszarpane brzegi, drzewa mają liście, trawa jest wyższa i zielona u dołu.
+- Tablice w Zajezdni są z desek i wiszą na nich kartki.
+- Brama lunaparku „SŁONECZKO” stoi na balach, a słońce się uśmiecha.
+- Ruiny bloków w tle mają wybite okna i wykruszone dachy. Niebo jest bardziej niebieskie, a noc mniej prześwietlona.
+
+**Walka w 3D**
+
+- Pocisk leci dokładnie w środek ekranu. Wcześniej przy szybkim strzelaniu i na wzniesieniach celownik kłamał.
+- Celownik pokazuje prawdziwy rozrzut. Stój spokojnie, skradaj się albo przybliż widok, a trafisz celniej.
+- Pocisk nie znika już na końcu zasięgu broni. Leci dalej, tylko słabiej rani.
+- Głowa jest osobnym celem, a psy i szczury mają pola trafień dopasowane do ciała.
+- Broń ma odrzut, z pistoletów i karabinów wypadają łuski, a trafiony metal, drewno, cegła i ziemia reagują inaczej.
+- Mocne trafienie może zachwiać wrogiem i przerwać jego atak.
+- Nóż i inna broń biała: seria trzech ciosów, trzeci najmocniejszy. Prawy przycisk (na telefonie „Mocno”) to mocny cios.
+- Cios w plecy boli bardziej, a postać sama robi krótki doskok do wroga.
+
+**Sklepikarze**
+
+- Gdy sklepikarz w Zajezdni zginie, po chwili przybiega następny. Każdy kolejny ma ceny wyższe o 15%.
+- Następcy mają zadanie: przynieś obrożę Alfy, bossa z Psiej Dziury. Nagrodą są śruby, doświadczenie, maczeta „Kieł Alfy” i ceny jak u Mietka.
+
+**Poprawki**
+
+- Postać nie zaczyna już gry na automacie z quizem w Zajezdni, przez co w 3D nie dało się ruszyć.
+- Z piwnic pod Norą wychodzisz obok włazu, a nie w miejscu sprzed powiększenia mapy.
+- W 3D gra nie zwalnia już po każdym wejściu do piwnicy albo bunkra i nie zajmuje coraz więcej pamięci.
+- Po przejściach w 3D postać staje na środku pola. Gdyby gdzieś utknęła, gra sama odsunie ją na wolne miejsce, także w starych zapisach.
+
+**Akt I**
+
+- **Nie ma już okna z rozdzielaniem wody.** Bronka dzieli ją sama. Po pierwszym węźle przesypiasz noc w Zajezdni i dostajesz +5 PŻ na stałe oraz apteczkę.
+- Nocna obrona beczek zostaje. Pomoc zdobywasz teraz w grze, zanim zapadnie noc:
+  - **Wacek** stanie z drugim wartownikiem przy beczkach, jeśli go o to poprosisz.
+  - **Kaśka** podłączy bramę pod prąd, jeśli przyniesiesz jej akumulator z wraku dostawczaka za bramą.
+- Dziennik ma nowe zadanie „Zanim przyjdą po beczki”, które prowadzi po kolei do Wacka, wraku i Kaśki.
+
+**Popisy w widoku z góry**
+
+- **Postacie co jakiś czas robią coś swojego.** Jest ponad dwadzieścia nowych sztuczek, a każdy ma własny zestaw i nie powtarza dwa razy tego samego pod rząd.
+- Fikoł i skaterzy stają na rękach, kuglarka kręci piruety, a Ludki puszczają papierowe samoloty i bańki.
+- Szabrownicy podrzucają nóż, robią pompki, kopią zośkę i jedzą z puszki. Taran bije się w pierś.
+- Mieszkańcy czytają gazetę, czeszą się, grają na harmonijce, wysypują kamyki z buta, gonią muchę i kichają. W nocy rozgrzewają się z zimna.
+- Siwym opada głowa i muszą ją sobie nastawić. Robotom obraca się dookoła.
+- Psy gonią własny ogon i tarzają się po ziemi, szczury skaczą, a krowa muczy.
+- Kto stoi obok popisu, czasem bije brawo. Twoja postać też się nudzi, gdy długo stoi.
+
 ## 116 · Szersza mapa i żywsi mieszkańcy
 
 **Mapa**

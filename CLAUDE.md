@@ -22,10 +22,23 @@
 - Zmiana układu pól w zapisie = nowy numer `map` w `serialize` i przeróbka starego zapisu w `applySave`, z kopią.
 - Nowy przedmiot potrzebuje ikony w `99zd-ikony.js` (`IK[id]=[szer,wys,svg]`, pola po 32). Test zatrzyma publikację, jeśli jej brakuje. Rozmiar ikony to też rozmiar w plecaku (`99ze-plecak.js`, pozycja w `e.g`).
 - Trudność aktów, elity, patrole i tabela doświadczenia: `99zf-akty.js` (`AKT`, `AKB`, `ELI`). Wróg bez kłów (`dmg`) musi mieć broń albo wpis w `BR0`.
-- Akt I: stan w `Q.a1` (opis na górze `99zg-akt1.js`), racje i rabunek w `99zi-racje.js`, podziemia w `99zh-kolektor.js` (`Q.a1k`). Nowe pole w tych stanach: dopisz je do `a1Dobre`, inaczej gra online i wczytywanie je odrzucą.
+- Akt I: stan w `Q.a1` (opis na górze `99zg-akt1.js`), noce, pomoc w obronie (`Q.a1.po`) i rabunek w `99zi-racje.js`, podziemia w `99zh-kolektor.js` (`Q.a1k`). Nowe pole w tych stanach: dopisz je do `a1Dobre`, inaczej gra online i wczytywanie je odrzucą.
 - Atak obszarowy z zapowiedzią na podłodze: `mk15(pola, sekundy, [min,max], kto, {col,fx,all,stun,pow})`. Działa w 2D, 3D i w turach.
 - `STW.on` oznacza teraz „gracz jest w kolektorze” (`KOL.on`): dawne warunki „we wnętrzu” pytają właśnie o to.
 - W rozmowach akcje zapisuj jako `act:()=>funkcja()`, a nie `act:funkcja`, bo późniejsze pliki podmieniają funkcje.
 - Plecak ma dno (`PL.cols`×`PL.rows`). Rzecz podnoszona, kupowana albo zdejmowana: najpierw `plWolne(e)`. Nagroda z rozmowy: zwykłe `addItem`, nadmiar pokaże się pod kratką. Pętla z `takeLoot` musi kończyć się także wtedy, gdy rzecz zostaje.
 - Okna z kratką mają stały rozmiar: opis przedmiotu przewija się w `.plside`, nie może zmieniać wysokości okna.
 - Ruch i zachowania w widoku z góry (od v116): `99zl-ruch-i-zachowania.js`, opis pól na górze pliku. Zajęcie postaci: `daj16(a,'siedzi',sekundy)`, wygląd zajęcia w `switch(id)` w `p2Human` albo w `p2Quad`. Sposób chodzenia: `P2B[wygląd].chod`. Zajęcie znika samo, gdy postać kogoś zauważy albo ruszy.
+- Losowe sztuczki postaci (od v117): `99zm-popisy.js`, tabela `POP17`, opis pól na górze pliku. Kto co robi: `P2B[wygląd].pop`.
+- Następcy sklepikarza (od v117): `99zn-sklepikarze.js`, stan w `Q.sk`, lista `SKL17`, narzut `skMar(which)`. Zwykły sklep pyta o żyjącego sklepikarza przez `skTu()`.
+- Wygląd świata 3D (od v117): `99zo-swiat3d.js`. Zdjęcia powierzchni to `zasoby/t_*.jpg` (tylko CC0, wpis w `LICENCJE.md`), lista w `build.py` i w skrypcie wczytywania w `baza.html`. W grze: `foto17('ziemia')`. Zanim zdjęcie się wczyta, tekstura ma jednolity kolor z `SR17`.
+- Materiały w kawałkach świata same dostają brud, rdzę i słoje drewna (`zw17`). Żeby materiał je ominął: `userData.zw=1`. Materiały z `matC` są wspólne z postaciami i bronią, więc `zw17` zmienia kopię.
+- W shaderach nie nazywaj zmiennych `r0`, `r1`, `m0`, `v0`…: three.js r128 ma takie makra. Po zmianie shadera sprawdź konsolę, bo błąd nie zatrzymuje gry.
+- Walka 3D (od v117): `99zp-walka3d.js`. Celownik i pocisk liczą rozrzut tą samą funkcją `rozrzut17()`, pola trafień daje `trafCel17()`, broń białą opisuje `BIAL17`. Kamera nie może mieć odchylenia, którego nie zna pocisk.
+- Miejsce postaci (od v117): `99zq-miejsca.js`. W 3D środek pola to liczba całkowita (`FP.x=player.x`, bez `+.5`). Nowe wejście do podziemi: dopisz funkcje do `po(...)`, a stałą z miejscem wyjścia daj w `geo(...)`. Test sprawdza, czy wyjście jest obok wejścia.
+- Teren 3D (od v117): `99zr-teren.js`. Wysokość pola: `hTile(x,y)`, wysokość w punkcie: `hWalk(x,y)`; nigdy `ELEV[...]` w 3D. Etapy kawałka z `F18_PLASKO` budują „na zero”, a `lift18()` podnosi gotowe rzeczy. Kto sam dolicza wysokość, ustawia `userData.t18=1`. Rzeczy dodane w etapie rozpoznawaj zbiorem starych dzieci, nie numerem, bo etap może coś usunąć.
+- Tory i tramwaj 3D (od v117): `99zs-tramwaj3d.js`, opis na górze pliku. Trasa w `TOR18`. Nowy przystanek: wpis w `TRS`, peron w `TOR18.P` i odcinek w `TOR18.E`. Na torach nie może stać nic, co blokuje przejście (pilnuje tego test).
+- Stan torów (połamane podkłady, zerwane i zasypane szyny) liczy `stan18(linia)`, wspólnie dla 2D (`tor2d18`) i 3D. Zmieniaj go tam, wtedy oba widoki pokazują to samo zniszczenie w tym samym miejscu. Kolor zdjęcia `t_rdza` jest maską, nie barwą.
+- Nic, co dodajesz do `F3.cam` albo `F3.vmScene`, nie znika po `f3Build`. Usuń stare, zanim dodasz nowe, inaczej światła się mnożą i gra zwalnia. Stary świat sprząta `sprz18`.
+- Wrak wagonu to ciąg ścian `bus`; model i kolizje robi `wagon18` i `wagBlok18`. Podłoga wagonu: `stopy18(x,y)` zamiast `hWalk`.
+- Prawo pięciu (od v117): `99zt-biala-opaska.js`, licznik w `Q.op` (0–4 opaska, 5 bez). Nowe miejsce, w którym wróg zauważa gracza: dopisz `!cis19(e)`. Nowy sposób zadawania ciosów przez gracza: najpierw `nie19(cel)`. Zasadzka z ludźmi ustawia `aware=true` i woła `startCombat()`, a opaska spada sama.
