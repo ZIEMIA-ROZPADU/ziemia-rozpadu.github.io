@@ -1,5 +1,37 @@
 # Zmiany w grze
 
+## 118 · Większy plecak, nowy wygląd rzeczy i prostsze menu
+
+**Prostsze menu i większa gra na telefonie**
+
+- **Menu główne jest krótkie:** „Kontynuuj”, „Nowa gra”, „Gra przez internet” i „Więcej”. Resztę znajdziesz w „Więcej”.
+- **Nowa gra ma osobny ekran.** Wpisujesz imię, wybierasz walkę i trudność, i ruszasz. Cechy rozwiniesz, jeśli chcesz je zmienić.
+- **Na telefonie w pionie gra zajmuje cały ekran.** Na wierzchu zostały plecak i przycisk „więcej”. Leczenie, ładowanie, celowanie i granat pokazują się, gdy są potrzebne.
+- Pozostałe przyciski i mapa są w „więcej”. Dotknij celu na górze ekranu, żeby przeczytać go w całości.
+- Menu w trakcie gry też jest krótsze: ustawienia, zapisy i sterowanie są w zwijanych działach.
+- Naprawione: Enter w polu imienia nie uruchamia już gry przed odpowiedzią na pytanie o grę z innymi, a historię zdarzeń na telefonie zamyka dotknięcie.
+
+**Nowy wygląd przedmiotów**
+
+- **Wszystkie przedmioty mają nowe, dużo dokładniejsze obrazki.** Broń, ubrania, leki, materiały, rzeczy z zadań i każda z 44 notatek zostały narysowane od nowa.
+- **Widać, że to rzeczy z pustkowia.** Stal jest porysowana i zardzewiała, farba odpryskuje, skóra jest przetarta, drewno pęka, a papier jest pognieciony i przypalony.
+- Notatki różnią się od siebie: są wśród nich bilet, kaseta, nieśmiertelnik, tabliczka znamionowa, księga i butelka z mapą.
+- Te same obrazki zobaczysz w plecaku, u handlarzy, w skrzyniach, w warsztacie, w dzienniku i na ziemi. Podgląd wybranej rzeczy jest większy.
+
+**Plecak**
+
+- **Plecak można powiększyć za śruby.** Kaśka doszywa do niego kieszenie w warsztacie. Są cztery ulepszenia, od 80 do 140 pól.
+- **Rzeczy, których nie zabierzesz, zostają na miejscu.** Dotyczy to też nagród: gdy brakuje miejsca, leżą na ziemi obok ciebie i czekają. Drzewo i żyła rudy też czekają, aż zrobisz miejsce.
+- **Wyrzucone rzeczy nie wracają już same do plecaka.** Leżą na ziemi, dopóki w nie nie klikniesz.
+- To, co masz na sobie i w ręku, znika z plecaka i nie zajmuje miejsca. Nie widać tego też na liście sprzedaży, więc nie sprzedasz przez pomyłkę broni z ręki.
+- Plecak zostawiony po śmierci oddaje tyle, ile się zmieści. Reszta czeka na miejscu.
+
+**Rozbieranie**
+
+- **Niepotrzebne rzeczy rozbierzesz w plecaku.** Broń daje części i żelazo, kusza drewno, ubrania szmaty, a broń energetyczna ogniwa. Do tego dochodzi trochę śrub.
+- Zanim klikniesz, widzisz, co z rzeczy zostanie. Naboje z magazynka wracają do ciebie.
+- Lepsza i ulepszona broń daje więcej. Przy cennych rzeczach gra pyta dwa razy.
+
 ## 117 · Nowy świat 3D, walka i popisy
 
 **Spokojniejszy początek: prawo pięciu**

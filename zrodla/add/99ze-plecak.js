@@ -1,10 +1,10 @@
 /* ================= v115: PLECAK W KRATKĘ, ŁUP I HANDEL Z IKONAMI =================
    Rzeczy leżą na siatce i zajmują tyle pól, ile mają w rysunku (IK). Miejsce zapisuje się przy przedmiocie (e.g=[x,y]).
    Założone rzeczy znikają z siatki i wiszą w gniazdach wokół postaci. Rzeczy z zadań leżą osobno i nie zajmują miejsca.
-   Plecak ma dno: 10×8 pól. Co się nie mieści, tego nie podniesiesz ani nie kupisz (plWolne). Nagrody i stare zapisy nigdy nie przepadają:
+   Plecak ma dno: 10 kolumn, liczba rzędów (PL.rows) zależy od ulepszeń z 99zu-plecak2.js. Co się nie mieści, tego nie podniesiesz ani nie kupisz (plWolne). Nagrody i stare zapisy nigdy nie przepadają:
    nadmiar (e.g=null) leży pod kratką, dopóki nie zrobisz miejsca.
    Mysz: najedź = opis i porównanie, przeciągnij, dwuklik albo prawy przycisk = załóż / użyj. Dotyk: stuknij, potem przycisk. */
-const PL={pom:new WeakMap(),sel:null,cols:10,rows:8,drag:null,hov:null,box:{}};
+const PL={pom:new WeakMap(),sel:null,cols:10,drag:null,hov:null,box:{}};
 const plWorn=e=>e===player.weapon||isWorn(e)||(ITEMS[e.id].type==='gadget'&&pdCur('gadget')===e);
 const plQty=e=>{const it=ITEMS[e.id];return it.ranged?`${e.mag||0}/${wstat(e).magSize}`:e.qty>1?String(e.qty):''};
 const PL_ORD={weapon:0,armor:1,throw:2,use:3,ammo:4,gadget:5,quest:6,mat:7,junk:8,note:9};
@@ -26,7 +26,7 @@ function plWolne(e,proba){const it=ITEMS[e.id];if(!it||it.type==='money'||e.id==
   const M=new Map(L.map(q=>[q,q.g])),n={id:e.id},{nad}=plUloz([...L,n],PL.cols,q=>M.get(q),(q,g)=>M.set(q,g),PL.rows,PL.rows);
   if(!nad.includes(n)&&M.get(n)){if(!proba)for(const q of L)plSet(q,M.get(q));return true}
   const Z=plNaNowo([...L,n]);if(Z.nad.length)return false;if(!proba){for(const q of L)plSet(q,Z.M.get(q));log('Przekładasz rzeczy w plecaku, żeby zrobić miejsce.','l-sys')}return true}
-function plPelny(e){if((PL.pt||0)>performance.now())return;PL.pt=performance.now()+1500;sfx('click');floatText(player,'PLECAK PEŁNY','#ff9a6a',1);log(`Plecak pełny. Zostaje: ${dispName(e)}. Zrób miejsce: wyrzuć, użyj albo sprzedaj.`,'l-dmg')}
+function plPelny(e){if((PL.pt||0)>performance.now())return;PL.pt=performance.now()+1500;sfx('click');floatText(player,'PLECAK PEŁNY','#ff9a6a',1);log(`Plecak pełny. Zostaje: ${dispName(e)}. Zrób miejsce: wyrzuć, rozbierz, użyj albo sprzedaj.`,'l-dmg')}
 /* zbieranie w biegu: zwykła broń i pancerz, które już masz, zostają na ziemi (klik w ciało pokaże je w oknie łupu) */
 function plZbierz(e,c){const it=ITEMS[e.id];if((it.type==='weapon'||it.type==='armor')&&!e.r&&!e.m&&!e.nm&&!e.up&&player.inv.some(q=>q.id===e.id)){if(!c.zostN){c.zostN=1;log(`Zostawiasz: ${dispName(e)}. Taki sam już masz. Kliknij ciało, jeśli chcesz go wziąć.`,'l-sys')}return false}
   if((PL.pom.get(e)||0)>TIME)return false;if(plWolne(e))return true;PL.pom.set(e,TIME+4);if(!c.plN){c.plN=1;PL.pt=0;plPelny(e)}return false}
@@ -40,14 +40,14 @@ function plDiff(e){const it=ITEMS[e.id],o=[];let c=null;const add=(n,a,b,f,rev)=
   else return'';
   return`<div class="plcmp"><h3>W porównaniu z: ${c?rarName(c):it.type==='weapon'?'pięści':'nic'}</h3>${o.length?`<div class="kv">${o.join('')}</div>`:'<p class="dim">Bez różnicy w liczbach.</p>'}</div>`}
 function plDet(e,acts,extra){if(!e)return'<p class="dim plpust">Najedź na przedmiot albo go stuknij, żeby zobaczyć opis.</p>';const it=ITEMS[e.id],[w,h]=ikSize(e.id);
-  return`<div class="pldh"><span class="plimg" style="${e.r?`--rc:${RARITY[e.r].c}`:''}"><img src="${ikUrl(e.id)}" alt="" style="${w>=h*1.5?'width:100%':'height:100%'}"></span><div class="nm">${rarName(e)}</div></div>${acts?`<div class="acts">${acts}</div>`:''}${extra||''}${plDiff(e)}${itemInfo(e.id,e)}${e.qty>1?`<div class="kv"><div><span>Masz</span><span>${e.qty} szt.</span></div></div>`:''}`}
+  return`<div class="pldh"><span class="plimg" style="${e.r?`--rc:${RARITY[e.r].c}`:''}"><img src="${ikUrl(e.id)}" alt="" style="${w>=h*1.5?'width:100%':'height:100%'}"></span><div class="nm">${rarName(e)}</div></div>${acts?`<div class="acts">${acts}</div>`:''}${extra||''}${modalKind==='inv'||acts&&acts.includes('data-act')?rozBox(e):''}${plDiff(e)}${itemInfo(e.id,e)}${e.qty>1?`<div class="kv"><div><span>Masz</span><span>${e.qty} szt.</span></div></div>`:''}`}
 function plActs(e){const it=ITEMS[e.id],c=state.mode==='combat';let a='';
   if(it.type==='weapon')a=`<button class="btn primary" data-act="eq">${player.weapon===e?'Schowaj':'Weź do ręki'}${c?' · 1 PA':''}</button>`;
   if(it.type==='armor')a=`<button class="btn primary" data-act="eq">${isWorn(e)?'Zdejmij':'Załóż'}</button>`;
   if(it.type==='use')a=`<button class="btn primary" data-act="use">Użyj${c&&!it.stim?' · 2 PA':''}</button>`;
   if(it.type==='gadget')a='<button class="btn primary" data-act="psy">Użyj · klawisz T</button>';
   if(it.type==='throw')a=`<button class="btn primary" data-act="throw">Rzuć${c?` · ${grenadeAp()} PA`:''}</button>`;
-  if(it.type!=='quest'&&it.type!=='gadget')a+='<button class="btn" data-act="drop">Wyrzuć</button>';return a}
+  const q=!c&&rozMozna(e);if(q)a+=`<button class="btn" data-act="roz" ${q.brak?'disabled':''}>Rozbierz${q.R.szt>1?` ${q.R.szt} szt.`:''}</button>`;if(it.type!=='quest'&&it.type!=='gadget')a+='<button class="btn" data-act="drop">Wyrzuć</button>';return a}
 function plDrop(e){if(!e||!player.inv.includes(e))return;if(state.mode!=='explore'){log('W walce nie czas na porządki.','l-sys');return}
   const n=e.qty||1,q=Object.assign({},e);delete q.g;let c=corpses.find(c=>c.rzut&&c.x===player.x&&c.y===player.y);if(!c){c={x:player.x,y:player.y,name:'Odłożone rzeczy',kind:'wreck',rzut:1,items:[],facing:1,born:Date.now()};corpses.push(c)}
   c.items.push(q);removeEntry(player.inv,e,n);if(PL.sel===e)PL.sel=null;sfx('land');log(`Odkładasz na ziemię: ${dispName(q)}${n>1&&ITEMS[q.id].type!=='weapon'?' ×'+n:''}. Rzeczy zostają tutaj.`,'l-sys');updateHUD()}
@@ -70,12 +70,12 @@ openInv=function(){
         <div class="pdfig"><canvas id="pdCv" width="200" height="300"></canvas></div>
         <div class="pdcol">${['plaszcz','rekawice','gadget'].map(k=>pdSlot(k)).join('')}</div></div>${pdSlot('weapon')}${stats}</div>
     <div class="plbag"><div class="plhd"><h3>Plecak <span class="plile${zaj>=PL.cols*PL.rows-6?' pelno':''}">${zaj}/${PL.cols*PL.rows}</span></h3><button class="btn sm" data-sort>Ułóż</button></div><div class="plscr"><div class="plgrid" style="--r:${PL.rows}">${krat.map(e=>kaf(e,e.g)).join('')}</div></div>
-      ${nad.length?`<div class="plrz nad"><h3>Nie mieści się (${nad.length}). Wyrzuć albo sprzedaj</h3><div class="plrow">${nad.map(e=>kaf(e,null)).join('')}</div></div>`:''}<div class="plrz"><h3>Rzeczy z zadań${zad.length?` (${zad.length})`:''}</h3><div class="plrow">${zad.map(e=>kaf(e,null)).join('')||'<span class="dim">Nie zajmują miejsca w plecaku.</span>'}</div></div></div>
+      ${nad.length?`<div class="plrz nad"><h3>Nie mieści się (${nad.length}). Wyrzuć albo sprzedaj</h3><div class="plrow">${nad.map(e=>kaf(e,null)).join('')}</div></div>`:''}<div class="plrz"><h3>Rzeczy z zadań${zad.length?` (${zad.length})`:''}</h3><div class="plrow">${zad.map(e=>kaf(e,null)).join('')||'<span class="dim">Nie zajmują miejsca w plecaku.</span>'}</div></div>${plwHTML(0)}</div>
     <div class="plside"><div class="idet pddet">${plDet(PL.sel,PL.sel&&plActs(PL.sel))}</div></div></div>`,`<span class="hmeta">${ikImg('sruby',20)} <b>${player.sruby}</b></span>`));
   modal.querySelector('.sheet').classList.add('wide');const scr=modal.querySelector('.plscr'),grid=modal.querySelector('.plgrid'),det=modal.querySelector('.pddet');if(keep)scr.scrollTop=keep;
   try{pdFigure($('#pdCv'))}catch(err){}
   const cell=()=>grid.clientWidth/PL.cols,ofEl=el=>el.dataset.slot?pdCur(el.dataset.slot):bag[+el.dataset.i];
-  const bind=e=>{det.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const k=b.dataset.act;if(!e||!player.inv.includes(e))return;if(k==='drop'){plDrop(e);openInv()}else plUse(e)})};bind(PL.sel);
+  const bind=e=>{det.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const k=b.dataset.act;if(!e||!player.inv.includes(e))return;if(k==='drop'){plDrop(e);openInv()}else if(k==='roz'){if(rozCenne(e)&&!b._y){b._y=1;b.textContent='Na pewno rozebrać?';b.classList.add('primary');sfx('click');return}if(rozbierz18(e))openInv()}else plUse(e)})};bind(PL.sel);
   const show=e=>{if(!e&&!PL.sel)return;PL.hov=e;det.scrollTop=0;det.innerHTML=plDet(e||PL.sel,(e||PL.sel)&&plActs(e||PL.sel));bind(e||PL.sel)};
   modal.querySelector('[data-sort]').onclick=()=>{sfx('build');plSort();openInv()};
   const drop=(e,ev)=>{const R=grid.getBoundingClientRect(),c=cell(),[iw,ih]=ikSize(e.id),el=document.elementFromPoint(ev.clientX,ev.clientY),sl=el&&el.closest&&el.closest('.pdslot');
@@ -126,7 +126,7 @@ showLoot=function(title,items,uwaga){
   const STOCK=which==='rzesa'?TRADER2:TRADER,title=which==='rzesa'?'Matka Rzęsa — wymiana':skTu()?skTu().name+' — handel':mietekGone()?'Hela — lada po Mietku':'Mietek Złomiarz — handel';
   const pack=id=>ITEMS[id].type==='ammo'?6:1,num1=e=>Math.min(pack(e.id),e.qty||1),bP=e=>Math.ceil(buyPrice(e.id,which)*num1(e)*rarMult(e)),sP=e=>sellPrice(e.id)*num1(e)*(1+(e.up||0)*.5)*rarMult(e)*repSellMult(which)|0;
   const cols=innerWidth<520?8:9,mk=(gr,price)=>{const pos=new Map(),L=shopSort(gr,price).map(g=>g.e),{rows}=plUloz(L,cols,e=>pos.get(e),(e,g)=>pos.set(e,g),8);return{gr,pos,L,rows}};
-  const A=mk(shopGroup(STOCK.filter(e=>ITEMS[e.id])),g=>bP(g.e)/num1(g.e)),B=mk(shopGroup(player.inv.filter(e=>ITEMS[e.id]&&ITEMS[e.id].price),plWorn),g=>sP(g.e)/num1(g.e));
+  const A=mk(shopGroup(STOCK.filter(e=>ITEMS[e.id])),g=>bP(g.e)/num1(g.e)),B=mk(shopGroup(player.inv.filter(e=>ITEMS[e.id]&&ITEMS[e.id].price&&!plWorn(e)),plWorn),g=>sP(g.e)/num1(g.e));
   const n=(X,e)=>{const g=X.gr.find(g=>g.e===e);return g?g.n:1};
   const gridH=(X,s)=>`<div class="plscr"><div class="plgrid" style="--r:${X.rows};--c:${cols}">${X.L.map((e,i)=>plTile(e,X.pos.get(e),{q:n(X,e)>1?n(X,e):'',cena:(k=>(k>1?`<u>${k} za </u>`:'')+(s==='b'?bP(e):sP(e)))(num1(e)),cls:'zc '+(s==='b'&&player.sruby<bP(e)?'drogo':s==='b'?'kup':'spr')+(s==='s'&&plWorn(e)?' uzyw':''),data:`data-${s}="${i}"`})).join('')}</div></div>`;
   plUkladaj();const keep=modalKind==='trade'?[...modal.querySelectorAll('.plscr')].map(q=>q.scrollTop):[];

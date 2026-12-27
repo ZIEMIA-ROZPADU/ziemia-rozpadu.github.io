@@ -12429,7 +12429,7 @@ function updateHover(force){
   }else if(hover.tile){
     const k=idx(t.x,t.y),p=props[k],cs=corpses.find(c=>c.x===t.x&&c.y===t.y);
     if(p&&p.cont&&containers[k]){const ct=containers[k];html=`<b>${esc(ct.name)}</b>${ct.lock&&!ct.unlocked?' · zamknięta':ct.items.length?'':' · pusto'}`}
-    else if(cs)html=`<b>${cs.kind==='wreck'?'Szczątki':cs.torba?'Worek':'Zwłoki'}: ${esc(cs.name)}</b>${cs.items.length?'':' · pusto'}`;
+    else if(cs)html=`<b>${cs.rzut||cs.plecak?'':cs.kind==='wreck'?'Szczątki: ':cs.torba?'Worek: ':'Zwłoki: '}${esc(cs.name)}</b>${cs.items.length?'':' · pusto'}`;
     else if(p&&p.type==='purifier')html=`<b>Oczyszczacz wody</b>${Q.main>=2?` · ${PURI.hp}/${PURI.maxHp} PŻ`:''}`;
     else if(p&&p.type==='workbench')html='<b>Warsztat Kaśki</b><br><span class="dim">ulepszanie broni i wytwarzanie</span>';
     else if(p&&p.type==='bell')html='<b>Dzwon alarmowy</b>'+(Q.main>=3?'<br><span class="dim">rozpoczyna falę</span>':'');
@@ -12754,7 +12754,7 @@ function openContainer(k){
   if(c.lock&&!c.unlocked){if(has(c.lock)){c.unlocked=true;sfx('reload');log('Klucz Rdzawego pasuje. Szafka otwiera się ze zgrzytem.','l-good')}else{bark(player,'Zamknięte na solidny zamek.');log('Szafka jest zamknięta. Potrzebny klucz.','l-sys');return}}
   showLoot(c.name,c.items);
 }
-function openCorpse(cs){const c=cs.find(c=>c.items.length)||cs[0];showLoot(`${c.kind==='wreck'?'Szczątki':c.torba?'Worek':'Zwłoki'}: ${c.name}`,c.items)}
+function openCorpse(cs){const c=cs.find(c=>c.items.length)||cs[0];showLoot(`${c.rzut||c.plecak?'':c.kind==='wreck'?'Szczątki: ':c.torba?'Worek: ':'Zwłoki: '}${c.name}`,c.items)}
 function takeLoot(items,i){
   const e=items[i];if(!e)return;
   const it=ITEMS[e.id];if(!plWolne(e)){plPelny(e);return}

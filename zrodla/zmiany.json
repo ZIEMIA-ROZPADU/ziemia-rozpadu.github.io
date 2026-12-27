@@ -1,1 +1,30 @@
-[]
+[
+ [
+  "const MQ_L=matchMedia('(orientation:landscape) and (max-height:540px)'),MQ_T=",
+  "const MQ_P=matchMedia('(orientation:portrait) and (max-width:640px)'),MQ_L=matchMedia('(orientation:landscape) and (max-height:540px)'),MQ_T="
+ ],
+ [
+  "const c=MOB.lsc||(MOB.touch&&FP.on);",
+  "const c=MOB.lsc||MOB.prt||(MOB.touch&&FP.on);"
+ ],
+ [
+  "MOB.lsc=MQ_L.matches;MOB.touch=",
+  "MOB.lsc=MQ_L.matches;MOB.prt=MQ_P.matches;document.body.classList.toggle('prt',MOB.prt);MOB.touch="
+ ],
+ [
+  "if(!MOB.lsc&&MOB.more)mobMore(false);",
+  "if(!MOB.lsc&&!MOB.prt&&MOB.more)mobMore(false);"
+ ],
+ [
+  "for(const q of[MQ_L,MQ_T])",
+  "for(const q of[MQ_L,MQ_P,MQ_T])"
+ ],
+ [
+  "if(!MOB.lsc&&!MOB.touch)return;\n  const inC",
+  "if(!MOB.lsc&&!MOB.prt&&!MOB.touch)return;\n  const inC"
+ ],
+ [
+  "if(e.key==='Enter'&&e.target.id!=='nameIn'||e.key==='Enter'&&e.target.id==='nameIn'){e.preventDefault();audio();newGame()}return}",
+  "return}"
+ ]
+]

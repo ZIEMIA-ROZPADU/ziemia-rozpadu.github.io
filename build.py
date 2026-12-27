@@ -59,6 +59,8 @@ s = s.replace(K, ''.join(open(f, encoding='utf-8').read() + '\n' for f in sorted
 for a, b in json.loads(rd('zrodla', 'zmiany.json')):
     assert a in s, ('brak fragmentu do podmiany', a[:80]); s = s.replace(a, b)
 s = s.replace('@@VER@@', VER).replace('@@SITE@@', SITE)
+IKO = {os.path.basename(f)[:-5]: base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(os.path.join(D, 'zrodla/ikony/*.webp')))}
+assert s.count('@@IKONY@@') == 1; s = s.replace('@@IKONY@@', json.dumps(IKO, separators=(',', ':')))     # obrazki przedmiotów (99zv-obrazki.js)
 s = s.replace('@@QKEYS@@', json.dumps(sorted(set(re.findall(r'\bQ\.([A-Za-z_]\w*)', s)))))   # pola stanu zadań, które wolno przyjąć z sieci
 s = own_fonts(s, (400, 500, 600))
 CDN = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'; assert s.count(CDN) == 1

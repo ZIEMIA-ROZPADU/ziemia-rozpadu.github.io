@@ -33,6 +33,8 @@ MAPA = r'''(()=>{const o=[],at=d=>{const a=actors.find(a=>a.dlg===d);return a||{
   if(CZ.s!==0||!CZ.od)o.push('czas gry: stary zapis');CZ.s=3725;const Z=serialize();CZ.s=0;applySave(Z);if(CZ.s!==3725||czas15(CZ.s)!=='1 h 02 min')o.push('czas gry: zapis');
   return o})()'''
 AKT1 = r'''(()=>{const o=[],bez=Object.keys(ITEMS).filter(k=>!ITEMS[k].noLoot&&!IK[k]&&k!=='sruby');if(bez.length)o.push('brak ikon: '+bez.join(' '));
+  {const bo=Object.keys(ITEMS).filter(k=>!(ITEMS[k].noLoot&&ITEMS[k].type==='weapon')&&!obr18(k));if(bo.length)o.push('brak obrazków w zrodla/ikony: '+bo.join(' '));
+   for(const k in IKO){if(!ITEMS[k]){o.push('obrazek bez przedmiotu: '+k);continue}const b=atob(IKO[k].slice(0,64)),B=i=>b.charCodeAt(i),w=1+B(24)+(B(25)<<8)+(B(26)<<16),h=1+B(27)+(B(28)<<8)+(B(29)<<16),s=ikSize(k);if(b.slice(0,4)!=='RIFF'||b.slice(8,16)!=='WEBPVP8X')o.push('obrazek '+k+': to nie jest WebP z przezroczystością');else if(w*s[1]!==h*s[0])o.push('obrazek '+k+': '+w+'×'+h+' nie pasuje do '+s.join('×')+' kratek')}}
   const bron=Object.keys(ETYPE).filter(k=>!ETYPE[k].dmg&&!ETYPE[k].weaponId&&!BR0[k]);if(bron.length)o.push('wrogowie bez broni: '+bron.join(' '));
   closeModal();newGame&&0;Q.main=0;acceptMain();if(!Q.a1||Q.a1.s!==1)o.push('akt I nie rusza po rozmowie z Bronką');Q.a1.s=2;
   for(const id of['a1h0','a1h1','a1h2','a1wl','a1pA','a1v0','a1v1','a1v2','a1roz','a1kw','a1bec',...A1K.map((q,k)=>'a1k'+k)]){const p=a1At(id);if(!p)o.push('brak miejsca '+id);else if(!findPath(12,37,p.x,p.y,{adj:true,max:99999,occ:()=>false}))o.push('nie da się dojść: '+id)}
@@ -77,6 +79,16 @@ WERS117 = r'''(()=>{const o=[];closeModal();state.mode='explore';
     gdzie('z piwnic Nory','wlaz',()=>dunEnter(),()=>dunExit());gdzie('z ośrodka Promień','drogaRK',()=>rkEnter(),()=>rkExit());gdzie('z bunkra','wlazBC',()=>bxEnter(),()=>bxExit('out'))}
   // następca sklepikarza ma ceny o 15% wyższe
   const c=buyPrice('kbk','mietek');Q.sk={n:1,d:0,q:0,r:0};const c2=buyPrice('kbk','sklep');if(!(c2>c*1.1&&c2<c*1.2))o.push('ceny następcy: '+[c,c2]);delete Q.sk;if(!DLG.sklep||!ITEMS.obroza)o.push('brak następcy albo obroży');
+  // plecak 118: powiększanie, zapis, rozbieranie bez zarobku z niczego, nadmiar i wyrzucone rzeczy na ziemi
+  {const I=player.inv,W=[player.weapon,player.armor,player.gear,player.sruby,player.plv,player.x,player.y],C=corpses.slice(),md=state.mode;state.mode='explore';closeModal();player.weapon=player.armor=null;player.gear={};player.inv=[];ST18.n.clear();
+    player.plv=0;if(PL.rows!==8)o.push('plecak: zły start');player.sruby=5000;let k=0;while(powieksz18())k++;if(k!==4||PL.rows!==14||player.sruby!==5000-2200)o.push('plecak: ulepszenia '+k+' '+PL.rows+' '+player.sruby);if(serialize().P.plv!==4)o.push('plecak: poziom nie zapisuje się');
+    player.plv=0;for(const id in ITEMS){const R=roz18({id,qty:99,mag:0}),it=ITEMS[id];if(!R)continue;if(!R.mat.length)o.push('rozbieranie: nic z '+id);const w=R.mat.reduce((s,[k,n])=>s+ITEMS[k].price*n,0);if(R.mat.some(([k])=>!ITEMS[k]))o.push('rozbieranie: nieznany składnik '+id);for(const f of[.3,.6,1])if(w*f+R.sr>it.price*R.szt*f+.01)o.push('rozbieranie: '+id+' daje więcej, niż jest warte ('+Math.round(w*f+R.sr)+'/'+it.price*R.szt*f+')')}
+    for(const r of RECIPES){const R=roz18({id:r.id,qty:99});if(R&&ITEMS[r.id].type!=='mat'){const n=r.qty/R.szt,m=Object.fromEntries(R.mat);let mn=0;for(const k in r.need)if((m[k]||0)*n>r.need[k])o.push('rozbieranie: '+r.id+' oddaje za dużo '+k);if(R.mat.every(([k,q])=>q*n===r.need[k])&&R.mat.length===Object.keys(r.need).length)o.push('rozbieranie: darmowe wytwarzanie '+r.id)}}
+    addItem(player.inv,'kbk',1,5);const e=player.inv[0],sr=player.sruby;if(!rozbierz18(e)||has('kbk')||countItem(player.inv,'czesci')!==12||countItem(player.inv,'a762')!==5||player.sruby<=sr)o.push('rozbieranie: karabinek');player.inv=[];
+    addItem(player.inv,'maczeta',1);equip(player.inv[0]);openInv();if(modal.querySelectorAll('.plgrid .plit').length)o.push('plecak: założona broń dalej w kratce');if(rozMozna(player.weapon))o.push('rozbieranie: broń z ręki');closeModal();
+    for(let i=0;i<40;i++)addItem(player.inv,i<10?'kurtka':'noz',1,0,0,{r:1});ST18.n.clear();player.inv=player.inv.filter(e=>e===player.weapon||(plUkladaj(),e.g));const n0=player.inv.length;addItem(player.inv,'rkm',1,10);const t=nadmiar18(),st=corpses.find(c=>c.rzut&&c.x===player.x&&c.y===player.y);if(t!==1||has('rkm')||!st||st.items[0].id!=='rkm'||player.inv.length!==n0)o.push('plecak: nadmiar nie leży na ziemi '+t);
+    if(st){lootAll(st);if(st.items.length!==1)o.push('plecak: stos sam wraca')}addItem(player.inv,'filtr',1);if(nadmiar18()||!has('filtr'))o.push('plecak: rzecz z zadania wypadła');
+    player.inv=I;[player.weapon,player.armor,player.gear,player.sruby,player.plv,player.x,player.y]=W;corpses=C;ST18.n.clear();state.mode=md;closeModal();updateHUD()}
   // prawo pięciu: z białą opaską ludzie nie atakują i nie da się ich bić, zwierzęta tak; po pięciu opaska spada
   {const op=Q.op,px=[player.x,player.y,player.px,player.py],xp=[player.xp,player.level,player.points,player.maxHp,player.hp,player.kills,player.perkPts],qn=JSON.stringify(Q),D=[],nowy=(t,g)=>{const s=freeNear(player.x+2,player.y,3),e=enemy(t,s.x,s.y,g,{dyn:true,wander:false});D.push(e);return e},koniec=()=>{if(state.mode==='combat')endCombat();state.mode='explore'};
     const inni=actors.filter(a=>a.kind==='enemy'&&a.alive&&!a.gone&&a.faction==='hostile');for(const a of inni)a.gone=true;const s0=freeNear(30,37,3);player.x=player.px=s0.x;player.y=player.py=s0.y;computeFOV();OP19.do=0;Q.op=0;const dr0=detectRange;detectRange=()=>9; // po wczytaniu zapisu gra przez chwilę nikogo nie wykrywa
@@ -99,23 +111,26 @@ def mapa(b):
         c = b.new_context(bypass_csp=True, viewport={'width': 1000, 'height': 700}); c.add_init_script("localStorage.setItem('zr-net2','off')"); g = c.new_page()
         g.route('**/three.min.js', lambda r: r.fulfill(path=T, content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'}))
         g.route('**/wersja.json*', lambda r: r.abort()); g.route('**://abacus.jasoncameron.dev/**', licznik); g.set_default_timeout(120000); g.goto(U + 'gra/_test.html', wait_until='domcontentloaded', timeout=120000); g.wait_for_function('typeof window.__E==="function"'); g.wait_for_timeout(4000)
-        g.fill('#nameIn', 'Test'); g.click('#tStart'); g.wait_for_function('document.querySelector("#title").hidden'); g.wait_for_timeout(2500)
+        g.click('#tNowa'); g.fill('#nameIn', 'Test'); g.click('#tStart'); g.wait_for_function('document.querySelector("#title").hidden'); g.wait_for_timeout(2500)
         err.extend('mapa: ' + q for q in g.evaluate('s=>__E(s)', MAPA)); err.extend('akt I: ' + q for q in g.evaluate('s=>__E(s)', AKT1)); err.extend(g.evaluate('s=>__E(s)', PLECAK)); err.extend('117: ' + q for q in g.evaluate('s=>__E(s)', WERS117)); c.close()
     finally: os.remove(tst)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
-    for vp in ({'width': 1280, 'height': 800}, {'width': 844, 'height': 390}):
+    for vp in ({'width': 1280, 'height': 800}, {'width': 844, 'height': 390}, {'width': 390, 'height': 844}):
         g = b.new_context(viewport=vp).new_page(); g.route('**/three.min.js', lambda r: r.fulfill(path=T, content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'})); g.on('pageerror', lambda e: err.append(str(e)[:400])); g.on('console', lambda m: err.append('ochrona strony: ' + m.text[:300]) if 'Content Security Policy' in m.text and 'wss://' not in m.text else None)
         # udajemy, że wyszła nowsza wersja: karteczka o niej nie może zasłonić przycisków (a test nie zależy od żywej strony)
         g.route('**/wersja.json*', lambda r: r.fulfill(body=NOWSZA, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}))
         g.route('**://abacus.jasoncameron.dev/**', licznik)
-        g.goto(U + 'gra/'); g.wait_for_selector('#tStart'); g.wait_for_timeout(5000)
+        g.goto(U + 'gra/'); g.wait_for_selector('#tNowa'); g.wait_for_timeout(5000)
         g.click('#tDon'); a = g.eval_on_selector_all('.don5 textarea', 'e=>e.map(t=>t.value)'); g.click('#modal [data-close]')
         if a != PORTFELE: err.append('zmienione adresy do wpłat')
-        g.fill('#nameIn', 'Test'); g.click('#tStart'); g.click('#ask12 [data-i="1"]'); g.wait_for_timeout(6000)
+        g.click('#tNowa'); g.fill('#nameIn', 'Test'); g.click('#tStart'); g.click('#ask12 [data-i="1"]'); g.wait_for_timeout(6000)
         if '1234' not in g.evaluate("document.querySelector('#tLicz').textContent.replace(/\\s/g,'')"): err.append('brak licznika wejść')
         if not g.query_selector('#nowa4'): err.append('brak karteczki o nowej wersji')
         if not g.evaluate("document.querySelector('#title').hidden"): err.append(f'gra nie wystartowała {vp}')
+        if vp['width'] < 500:     # telefon w pionie: gra na całym ekranie, na wierzchu plecak i „więcej”
+            m = g.evaluate("(()=>{const r=document.querySelector('#view').getBoundingClientRect(),w=s=>{const e=document.querySelector(s);return !!e&&e.offsetParent!==null};return [Math.round(r.width),Math.round(r.height),w('#mInv'),w('#mMore'),w('#hud')]})()")
+            if m != [390, 844, True, True, False]: err.append(f'telefon w pionie: {m}')
         g.context.close()
     mapa(b)                                                     # dopiero po zamknięciu poprzednich gier: maszyna testowa jest wolna
     g = b.new_page(); g.on('pageerror', lambda e: err.append('strona: ' + str(e)[:400])); g.goto(U)
