@@ -31,14 +31,16 @@ function quest12(k,v){
   if(a==='a'||a==='object'||b==='a'||b==='object')return false;
   return b!=='string'||v.length<=24}
 /* ---------- limity: [na sekundę, zapas] ---------- */
-const LIM12={p:[18,40],chat:[.8,4],emote:[.5,3],en:[14,24],hit:[22,44],dead:[6,34],world:[.8,3],cont:[4,14],qs:[6,44],req:[.25,3],dlg:[3,12],open:[.12,2],stw:[22,40],bx:[30,70]};
+const LIM12={p:[18,40],chat:[.8,4],emote:[.5,3],en:[14,24],hit:[22,44],dead:[6,34],world:[.8,3],cont:[4,14],qs:[6,44],req:[.25,3],dlg:[3,12],open:[.12,2],stw:[22,40],bx:[30,70],stos:[4,24]};
 function rate12(id,ev){const L=LIM12[ev];if(!L)return false;const k=id+'|'+ev,t=performance.now()/1000,b=N12.bk.get(k)||[L[1],t];b[0]=Math.min(L[1],b[0]+(t-b[1])*L[0]);b[1]=t;N12.bk.set(k,b);if(b[0]<1)return false;b[0]--;
   if(N12.bk.size>600)for(const[q,z]of N12.bk)if(t-z[1]>30)N12.bk.delete(q);return true}
 /* ---------- obecność innego gracza ---------- */
 const beast12=(()=>{let S=null;return b=>{if(!b)return true;if(!S){S=new Set(['dog','pies','rat','drone','ghost','cow']);for(const k in ETYPE)if(ETYPE[k].beast)S.add(ETYPE[k].beast);for(const a of actors)if(a.beast)S.add(a.beast)}return S.has(b)}})();
 function pres12(p){if(!p||typeof p!=='object')return{g:0};let c;try{c=net12(p)}catch(e){return{g:0}}const o={};for(const k of['g','n','x','y','hp','mh','lv','c','d','w','f','dw','L','fx','fy','st','sw'])if(k in c&&typeof c[k]!=='object')o[k]=c[k];
+  if(typeof c.ub==='string'&&c.ub.length<90){const u=c.ub.split(',');if(u.length===5&&u.every((k,i)=>k===''||own12(ITEMS,k)&&ITEMS[k].type==='armor'&&armorSlot(k)===U20S[i]))o.ub=c.ub}
   if(o.st!=null){const n=Date.now();o.st=clamp(+o.st||n,n-864e5,n)}
   if(Array.isArray(c.fo))o.fo=c.fo.slice(0,4).filter(f=>Array.isArray(f)&&f.length>=5&&(f[0]===''||own12(LOOK,f[0]))&&beast12(f[1])&&(f[7]==null||/^\w{0,16}$/.test(f[7]))).map(f=>[String(f[0]),String(f[1]||''),+f[2],+f[3],f[4]<0?-1:1,cleanTxt(f[5],20),f[6]?1:0,String(f[7]||'')]);
+  if(Array.isArray(c.tr)&&c.tr.length===5&&c.tr.every(v=>Number.isFinite(v)))o.tr=[clamp(c.tr[0],WX0,WX1),clamp(c.tr[1],0,MH),clamp(c.tr[2],-10,10),clamp(c.tr[3],-3,12),clamp(c.tr[4],-1,1)];
   return o}
 /* ---------- zdarzenia: zwraca oczyszczone dane albo null ---------- */
 function ev12(ev,raw,from){
@@ -68,6 +70,10 @@ function ev12(ev,raw,from){
     if(d.op==='rps'&&(!['k','p','n'].includes(d.x)||!Number.isInteger(d.r)||d.r>200))return null;return d}
   if(ev==='bx'){if((d.op==='clr'||d.op==='shield')&&from!==String(BX.leadId))return null;return same?d:null}
   if(ev==='stw')return same?d:null;
+  if(ev==='stos'){if(!same||!Array.isArray(d.it)||!Number.isInteger(d.x)||!Number.isInteger(d.y)||!inb(d.x,d.y))return null;
+    // cudzy stos wolno zmienić albo zabrać tylko z bliska; nowych od innych graczy może leżeć najwyżej 60
+    const c=corpses.find(c=>c.rzut&&c.x===d.x&&c.y===d.y);if((c||!d.it.length)&&far(d.x,d.y,12))return null;if(!c&&corpses.filter(c=>c.rzut).length>=60)return null;
+    d.it=d.it.slice(0,40).map(item12).filter(Boolean);return d}
   return null}
 
 /* ---------- podpisy, szyfrowanie, transport ---------- */
@@ -125,7 +131,7 @@ function wrap12(room){if(!room||room===P2P.room||wrapped12.has(room))return room
 {const _ma=mpAttach;mpAttach=function(room){return _ma.call(this,wrap12(room))}}
 
 /* ---------- własny świat zostaje własny ---------- */
-const backup12=()=>{if(N12.saved)return;N12.saved=true;try{const s=JSON.stringify(ser12());localStorage.setItem(SKEY+'-online',s);localStorage.setItem(SKEY+'-online-t',String(Date.now()))}catch(e){}};
+const backup12=()=>{if(N12.saved)return;N12.saved=true;try{const s=JSON.stringify(dop119(ser12()));localStorage.setItem(SKEY+'-online',s);localStorage.setItem(SKEY+'-online-t',String(Date.now()))}catch(e){}};
 const ser12=serialize;
 serialize=function(){const c=ser12.apply(this,arguments);if(!N12.guest)return c;
   const o=JSON.parse(N12.guest),q=Object.assign({},o.Q);for(const k of SH_EX)if(k in c.Q)q[k]=c.Q[k];

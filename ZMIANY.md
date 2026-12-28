@@ -1,5 +1,51 @@
 # Zmiany w grze
 
+## 119 · Skrzynia, rozbudowa, nowe bronie i ubrania
+
+**Naprawione akty II i III**
+
+- **Serce Pleśni można podpalić także po śmierci Spikera.** Wcześniej nie dało się do niego podejść i akt III stawał w miejscu.
+- **Fale Żelaznej Kolumny i Siwy Pochód są groźniejsze.** Wróg liczy twoje wieżyczki i przysyła więcej ludzi, gdy masz ich dużo. Na trudności „Spokojnie” dochodzi ich mniej.
+- Po każdej przegranej obronie następna próba jest trochę łatwiejsza.
+- Kilka śmierci pod rząd zabiera coraz mniej śrub, a talerz po twojej śmierci odlatuje na trzy minuty. Krowa Matka wraca z ranami, które już dostała.
+- W ruinach wiatraka jest wreszcie przejście do skrzyni młynarza.
+
+**Zajezdnia**
+
+- **Stoi tu twoja skrzynia.** Szukaj zielonej skrzyni z napisem SCHOWEK przy ścianie domu Bronki. Mieści 200 pól, a rzeczy zostają w niej po śmierci. W grze z innymi każdy ma swoją zawartość.
+- **Możesz zbudować własną kwaterę i warsztat.** W łóżku prześpisz noc i obudzisz się zdrowy i wypoczęty. Warsztat obniża koszt ulepszania broni, a z rozebranych rzeczy zostaje więcej części.
+- **Ulepszenia przy tablicy rozbudowy:** większy SCHOWEK (do 400 pól), lepsze łóżko, druga wanna z warzywami, regały w składzie i lepszy karabin na wieży.
+- **Materiały ze SCHOWKA liczą się w warsztacie i przy rozbudowie.** Nie musisz ich nosić w plecaku.
+
+**Walka i ekwipunek**
+
+- **Dwanaście nowych broni.** Saperka, kij z gwoździami, tasak, widły, łańcuch z kłódką, szabla ułańska, klucz do rur, rewolwer „Szeryf”, dubeltówka, pepesza, karabin „Gajowy” i łuk z nart. Każda ma własny wygląd w plecaku, w ręku i w 3D.
+- **Szesnaście nowych ubrań.** Między innymi kask motocyklowy, maska spawacza, moherowy beret, kożuch, poncho, kamizelka kuloodporna, pancerz z opon, kalosze, walonki i stalowe rękawice.
+- Nowe rzeczy sprzedają Mietek i Matka Rzęsa. Znajdziesz je też przy pokonanych wrogach.
+- **Widać, co masz na sobie.** W widoku z góry i w plecaku postać nosi założony hełm, pancerz, płaszcz, rękawice i buty. Peleryna powiewa, nauszniki się kołyszą, a spawacz opuszcza maskę do walki. Przy zakładaniu postać sama sięga po rzecz. W grze przez internet widzisz też ubrania innych.
+- **Realistyczne buty i rękawice.** Buty wyglądają jak na zdjęciu: prawdziwa skóra, zamsz, kożuch, klamry i podeszwy z bieżnikiem. Nowe obrazki dostały też pistolety, uszatka i kurtki.
+- **Dziewięć zestawów ubrań.** Im więcej części jednego zestawu nosisz, tym większa premia. Skład i premie zobaczysz w opisie rzeczy.
+- **Pasek szybkiego użycia.** Cztery gniazda na leki i granaty: klawisze 1–4 z góry, 5–8 w 3D, a na telefonie dotknięcie. Rzeczy na pasek wybierasz w plecaku.
+
+**Wydarzenia na pustkowiu**
+
+- **Zrzut:** skrzynia na spadochronie, której pilnują wrogowie.
+- **Karawana:** kupcy proszą o obronę i dobrze płacą.
+- **Rysiek Walizka:** wędrowny kupiec z trzema rzadkimi rzeczami. Przynosi też brakujące części zestawu, który zbierasz.
+
+**Gra we dwóch**
+
+- Wróg zabity przez jednego gracza ginie też u drugiego, także w dużych falach.
+- Rzeczy odłożone na ziemię widzą i mogą zabrać wszyscy.
+- Widać tramwaj, którym jedzie kolega.
+
+**Wygoda**
+
+- **Spokojniejszy początek.** Podpowiedzi pokazują się pojedynczo, dopiero gdy są potrzebne, i znikają, gdy zrobisz, o co proszą.
+- **Jakość 3D w ustawieniach:** Auto, Niska, Średnia i Wysoka. Auto samo ją obniża, gdy gra zwalnia.
+- **Można grać na padzie**, w obu widokach i we wszystkich oknach. Układ przycisków jest w menu gry, w Ustawieniach.
+- Naprawione: kopia świata robiona przed grą u kogoś pamięta też powiększony plecak.
+
 ## 118 · Większy plecak, nowy wygląd rzeczy i prostsze menu
 
 **Prostsze menu i większa gra na telefonie**

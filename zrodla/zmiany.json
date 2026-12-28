@@ -26,5 +26,29 @@
  [
   "if(e.key==='Enter'&&e.target.id!=='nameIn'||e.key==='Enter'&&e.target.id==='nameIn'){e.preventDefault();audio();newGame()}return}",
   "return}"
+ ],
+ [
+  "Wl(x,y,'brick',R()<.4?24:WH);P(94,67,'crate')",
+  "{const h=R()<.4?24:WH;if(x!==94||y!==68)Wl(x,y,'brick',h)}P(94,67,'crate')"
+ ],
+ [
+  "if(pr.g)pr.sw=stSw();",
+  "if(pr.g){pr.sw=stSw();const t19=tramPr19();if(t19)pr.tr=t19;pr.ub=u20Pr()}"
+ ],
+ [
+  "R.sw=+pr.sw||0}}catch(e){}return r}}",
+  "R.sw=+pr.sw||0;R.ub=typeof pr.ub==='string'?pr.ub:'';R.tr=Array.isArray(pr.tr)&&pr.tr.length===5?pr.tr:null}}catch(e){}return r}}"
+ ],
+ [
+  "+(wearing('marcin')?3:0);",
+  "+(wearing('marcin')?3:0)+zes19('wr');"
+ ],
+ [
+  "const vis=player.weapon?ITEMS[player.weapon.id].vis:'fists',key=vis+(player.weapon?player.weapon.up:'');",
+  "const vis=player.weapon?wyg20(player.weapon.id):'fists',key=vis+(player.weapon?player.weapon.up:'');"
+ ],
+ [
+  "'sniper','pump','arc'].includes(pr.w)?pr.w:null",
+  "'sniper','pump','arc','crossbow','lmg','heavy','axe','pick'].includes(pr.w)||pr.w&&Object.prototype.hasOwnProperty.call(WYG20,pr.w)?pr.w:null"
  ]
 ]

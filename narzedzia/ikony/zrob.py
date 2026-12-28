@@ -10,10 +10,10 @@ import sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from multiprocessing import Pool
 from silnik import *
-from rysunki import I
+from rysunki2 import I      # rysunki2 dopisuje i poprawia to, co jest w rysunki.py
 PX = 80                     # piksele na kratkę w gotowym obrazku
 JAKOSC = 84
-RECZNE = set()              # id obrazków zrobionych ręcznie
+RECZNE = set('glany butyWoj butyKute trampki butyOC rnButy kalosze walonki trepy smarobiegi marcin_buty'.split())   # buty ze zdjęć: buty_foto.py
 CEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'zrodla', 'ikony')
 def jeden(i):
     w, h, L_, o = I[i]; return i, w, h, zmniejsz(licz(i, w, h, L_, o.get('exp', 1)), w * PX, h * PX)

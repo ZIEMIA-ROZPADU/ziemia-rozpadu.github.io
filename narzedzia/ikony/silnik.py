@@ -91,7 +91,7 @@ def material(n, w, h, d, o, rs):
         c = mix(c, hexc('#2a170b'), ss(.62, .85, du) * .5 * zuz); e = np.exp(-d * 1.6) * ss(.45, .75, sr); c = mix(c, hexc('#c0915c'), e * .5 * zuz); ry = N('rysy', kat); c = c * (1 - ry * .35)[..., None]; bp -= ry * .05
     elif n == 'skora':
         z = N('spek'); zm = N('zmarszczki'); c = kol(k or '#3d2213', o.get('k2') or '#6e4124', sr * .7 + du * .3); sz[:] = .56 + (dr - .5) * .15
-        bp += (z - .5) * .05 + (zm - .75) * .22 * o.get('fald', 1); c = c * (1 - ss(.86, .98, zm) * .4)[..., None]; e = np.exp(-d * 1.1) * ss(.35, .75, sr); c = mix(c, np.minimum(c * 2.1 + .03, 1), e * .55 * zuz)
+        bp += (z - .5) * .05 + (zm - .75) * .22 * o.get('fald', 1); c = c * (1 - ss(.86, .98, zm) * .4 * o.get('pek', 1))[..., None]; e = np.exp(-d * 1.1) * ss(.35, .75, sr); c = mix(c, np.minimum(c * 2.1 + .03, 1), e * .55 * zuz)
         q = ss(.6, .8, du); c = mix(c, np.minimum(c * 1.7 + .02, 1), q * .22 * zuz)
     elif n in ('plotno', 'brezent', 'wata'):
         yy, xx = np.mgrid[0:h, 0:w].astype(f32); s = (1.1 if n == 'brezent' else .8) * SS / 6 * 3.1; tk = .5 + .25 * (np.sin(xx * 2 * math.pi / s) * np.sign(np.sin(yy * math.pi / s)) + np.sin(yy * 2 * math.pi / s) * .8)
@@ -118,6 +118,13 @@ def material(n, w, h, d, o, rs):
         c = kol(k or '#a89a7c', o.get('k2') or '#d8ccae', sr); sz[:] = .5; bp += (dr - .5) * .06; c = mix(c, hexc('#5a4426'), ss(.55, .85, du) * .4)
     elif n == 'emalia':      # czysta powierzchnia bez brudu (ekrany, szkła optyczne)
         c = np.broadcast_to(hexc(k or '#fff'), (h, w, 3)) * (.96 + (sr - .5) * .1)[..., None]; sz[:] = o.get('sz', .25)
+    elif n == 'futro':       # sierść i kożuch: kosmyki w kierunku kat
+        f = N('szczot', kat); g_ = N('szczot', kat + 24); q = f * .6 + g_ * .4; kl = N('sredni'); c = kol(k or '#4a3420', o.get('k2') or '#a88a5c', np.clip(q * 1.5 - .3 + (kl - .5) * .5, 0, 1)); sz[:] = .9
+        bp += (q - .5) * 1.0 + (kl - .5) * 1.5; c = mix(c, BRUD * 1.4, ss(.6, .9, du) * .35 * zuz)
+    elif n == 'dzianina':    # oczka swetra: rzędy jodełki
+        yy, xx = np.mgrid[0:h, 0:w].astype(f32); a_ = math.radians(o.get('obr', 0)); X_ = xx * math.cos(a_) + yy * math.sin(a_); Y_ = yy * math.cos(a_) - xx * math.sin(a_); s = o.get('oczko', 1.9) * SS
+        fx = np.abs((X_ / s) % 1 - .5) * 2; v = np.abs(((Y_ / s * 1.25 + fx * .75) % 1) - .5) * 2; q = np.clip((1 - v) * 1.4, 0, 1) * np.clip(1.25 - np.abs(fx - .5) * 1.5, .2, 1) * np.clip(fx * 4, .25, 1)
+        c = kol(k or '#6a5a44', o.get('k2') or '#a8967a', np.clip(q * .8 + (sr - .5) * .5 + .05, 0, 1)); c = c * (.62 + .5 * q)[..., None]; sz[:] = .95; bp += (q - .5) * .42 + (du - .5) * 1.6 * o.get('fald', 1) + (dr - .5) * .08; c = mix(c, BRUD * 1.5, ss(.58, .85, du) * .4 * zuz)
     else: raise KeyError(n)
     if 'sz' in o: sz[:] = o['sz']
     return c.astype(f32), np.clip(met, 0, 1), np.clip(sz, .05, 1), bp * o.get('fakt', 1)
@@ -147,6 +154,9 @@ def licz(idn, kw, kh, L, ekspozycja=1.0):
         if m.max() < .02: continue
         ys, xs = np.where(m > .01); pad = 3 * SS; y0, y1, x0, x1 = max(0, ys.min() - pad), min(h, ys.max() + pad), max(0, xs.min() - pad), min(w, xs.max() + pad)
         s = np.s_[y0:y1, x0:x1]; m = m[s]; hh, ww = m.shape
+        if 'strzep' in o:    # poszarpany, włochaty brzeg
+            q_ = o['strzep']; n_ = szum(Sz.szczot, ww, hh, int(rs.integers(0, TN)), int(rs.integers(0, TN)), o.get('kat', 60)) * .7 + szum(Sz.drobny, ww, hh, 5, 9) * .3
+            m = np.clip((rozm(m, .55 * q_ * SS) + (n_ - .5) * .95 - .5) * 3 + .5, 0, 1) * (rozm(m, q_ * SS) > .02)
         if t == 'ksztalt':
             d = cv2.distanceTransform((m > .5).astype(np.uint8), cv2.DIST_L2, 5).astype(f32) / SS; mx = max(.2, float(d.max())); r = min(o.get('b', 2.0), mx)
             u = np.clip(d / r, 0, 1); pr = np.sqrt(np.clip(1 - (1 - u) ** 2, 0, 1)) * r * o.get('wyp', 1)
@@ -169,10 +179,11 @@ def licz(idn, kw, kh, L, ekspozycja=1.0):
             cien[s] = cien[s] * (1 - mm) + mm; A[s] = 1 - (1 - A[s]) * (1 - mm); SZK[s] *= 1 - m; E[s] *= 1 - mm3
             if 'sw' in o: E[s] += hexc(o['sw'])[None, None] * (mm * o.get('ile', 1))[..., None]
         elif t == 'row':     # rowek (g>0) albo wypukła linia (g<0)
-            g = o.get('g', .5); mb = rozm(m, .12 * SS) * A[s]; Z[s] -= mb * g; K[s] *= (1 - mb * min(.75, abs(g) * o.get('c', .8)) * (1 if g > 0 else 0))[..., None]
+            g = o.get('g', .5); mb = rozm(m, o.get('roz', .12) * SS) * A[s]; Z[s] -= mb * g; K[s] *= (1 - mb * min(.75, abs(g) * o.get('c', .8)) * (1 if g > 0 else 0))[..., None]
             if g > 0: S[s] = np.maximum(S[s], mb * .8)
         elif t == 'farba':   # napis, pasek, plama: sam kolor na powierzchni
             n1 = szum(Sz.sredni, ww, hh, int(rs.integers(0, TN)), int(rs.integers(0, TN))); n2 = szum(Sz.drobny, ww, hh, int(rs.integers(0, TN)), int(rs.integers(0, TN))); zu = o.get('zuz', 1)
+            if 'roz' in o: m = rozm(m, o['roz'] * SS) * (A[s] > .5)
             a = m * o.get('a', .92) * (1 - ss(.70 - .10 * zu, .80 - .08 * zu, n1 * .6 + n2 * .4) * min(1, zu)) * np.minimum(1, A[s] * 1.02); K[s] = mix(K[s], hexc(q['m']), a); M[s] *= 1 - a * .9; S[s] = S[s] + (o.get('sz', .6) - S[s]) * a * .8
             if 'sw' in o: E[s] += hexc(o['sw'])[None, None] * (a * o.get('ile', 1))[..., None]
         elif t == 'blask':
