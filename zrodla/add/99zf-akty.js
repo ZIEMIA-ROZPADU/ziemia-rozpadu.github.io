@@ -5,7 +5,7 @@
    D. patrole: co minutę–dwie poza osadą ktoś cię szuka */
 const AKN=['','Woda dla Zajezdni','Żelazna Kolumna','Siwy Pochód'];
 const AKB=[null,{hp:1,dm:1,el:.09},{hp:1.12,dm:1.06,el:.11},{hp:1.25,dm:1.12,el:.14}];
-const AKT={s:{n:'Spokojnie',hp:.7,dm:.55,el:.4,xp:1,lk:0,d:'Wrogowie mają o 30% mniej życia i biją słabiej. Dla tych, którzy przyszli po fabułę.'},n:{n:'Po ludzku',hp:1,dm:1,el:1,xp:1,lk:0,d:'Tak gra jest pomyślana. Elity się zdarzają, amunicji trzeba pilnować.'},b:{n:'Bez litości',hp:1.3,dm:1.22,el:2,xp:1.2,lk:1,d:'Wrogowie są twardsi i biją mocniej, elit jest dwa razy więcej. Za to +20% doświadczenia i lepszy łup.'}};
+const AKT={s:{n:'Easy',hp:.7,dm:.55,el:.4,xp:1,lk:0,d:'Wrogowie mają o 30% mniej życia i biją słabiej. Promieniowanie nie zabija. Dla tych, którzy przyszli po fabułę.'},n:{n:'Normal',hp:1,dm:1,el:1,xp:1,lk:0,d:'Tak gra jest pomyślana. Elity się zdarzają, amunicji i Lugola trzeba pilnować.'},b:{n:'Hard',hp:1.3,dm:1.22,el:2,xp:1.2,lk:1,d:'Wrogowie są twardsi i biją mocniej, elit jest dwa razy więcej. Na dworze potrzebujesz Lugola co 3–4 minuty. Za to +20% doświadczenia i lepszy łup.'}};
 const aktNr=()=>!Q?1:Q.a3>=1?3:Q.main>=3?2:1;
 let AKSEL='n';try{const s=localStorage.getItem('zr-akt');if(AKT[s])AKSEL=s}catch(e){}
 const aktT=(n=aktNr())=>AKT[Q&&Q.akT&&Q.akT[n]]||AKT.n;

@@ -9673,7 +9673,7 @@ function buildSouthActors(){
   enemy('pies',25,66,'jar_psy');enemy('pies',26,68,'jar_psy');enemy('pies',24,67,'jar_psy');
   enemy('ryjowa',19,74,'jar_szczury');enemy('ryjowa',21,72,'jar_szczury');enemy('ryjowa',20,75,'jar_szczury');
   enemy('szabrownik',36,75,'wawozowcy',{weaponId:'p64',name:'Wąwozowiec'});enemy('szabrownik',38,77,'wawozowcy',{weaponId:'rura',name:'Wąwozowiec'});enemy('szabrownik',35,77,'wawozowcy',{weaponId:'obrzyn',name:'Wąwozowiec'});
-  enemy('szabrownik',38,76,'wawozowcy',{weaponId:'kbk',name:'Ślepy Edek',look:'boss',maxHp:40,hp:40,xp:120});
+  enemy('szabrownik',38,76,'wawozowcy',{weaponId:'kbk',name:'Ślepy Dudek',look:'boss',maxHp:40,hp:40,xp:120});
   // góra
   enemy('chrzaszcz',85,73,'lys_szlak');enemy('chrzaszcz',70,75,'lys_szlak');
   enemy('chrzaszcz',76,74,'lys_szczyt');enemy('dron',78,70,'lys_szczyt',{wander:false});
@@ -9930,8 +9930,8 @@ function hitChance(att,tgt,aimed){
   c-=defense(tgt);if(aimed)c-=15;if(tgt===player&&typeof F3!=='undefined'&&F3.active){c-=Math.min(20,Math.hypot(F3.vx,F3.vy)*3)+(F3.ground?0:12)}return clamp(Math.round(c),5,95);
 }
 function critChance(aimed){const w=weaponOf(player);return 3+Math.round(player.st.oko*1.5)+(w.crit||0)+(aimed?15:0)}
-const buyPrice=(id,which)=>Math.max(1,Math.ceil(ITEMS[id].price*(1.3-statEff('gadka')*.04)*repBuyMult(which)*skMar(which)*(which!=='rzesa'&&Q.moleOut==='blackmail'?.7:1)*(which==='rzesa'&&Q.rzesa===2?.8:1)));
-const sellPrice=id=>Math.max(1,Math.floor(ITEMS[id].price*(.3+statEff('gadka')*.03)));
+const buyPrice=(id,which)=>Math.max(1,Math.ceil(ITEMS[id].price*cenaKup20(id)*(1.3-statEff('gadka')*.04)*repBuyMult(which)*skMar(which)*(which!=='rzesa'&&Q.moleOut==='blackmail'?.7:1)*(which==='rzesa'&&Q.rzesa===2?.8:1)));
+const sellPrice=id=>Math.max(1,Math.floor(ITEMS[id].price*GOSP20.sprz*(.3+statEff('gadka')*.03)));
 const healMult=()=>([1,1.5,2][perkLv('medyk')]||2)*((typeof DIFF!=='undefined'&&DIFF.heal)||1);
 function grenadeRadius(){return perk('granat')?2:1}
 function grenadeAp(){return 4-perkLv('granat')}
@@ -10639,7 +10639,7 @@ function updateHUD(){
   updateClock();$('#sneakChip').hidden=!player.sneak;
   $('#bSneak').setAttribute('aria-pressed',player.sneak?'true':'false');
   $('#bBuild').hidden=!(Q.main>=3&&Q.kaskaGift);$('#bBuild').setAttribute('aria-pressed',build.on?'true':'false');
-  $('#bGren').disabled=!has('granat');
+  $('#bGren').disabled=!has('granat')&&!has('molotow');
   $('#loc').textContent=region(player.x,player.y);$('#obj').textContent=objective();hintHUD();
   syncPresence(false);
 }
@@ -11400,7 +11400,7 @@ function equip(e){
 
 /* ---- granaty ---- */
 function beginThrow(e){
-  e=e||player.inv.find(x=>x.id==='granat');
+  e=e||player.inv.find(x=>x.id==='granat')||player.inv.find(x=>x.id==='molotow');
   if(!e){log('Nie masz granatów.','l-sys');return}
   if(state.mode==='combat'&&!combat.rt&&(combat.turn!=='player'||busy))return;
   if(state.mode==='combat'&&!combat.rt&&player.ap<grenadeAp()){log(`Za mało PA — rzut kosztuje ${grenadeAp()}.`,'l-sys');return}
@@ -12130,7 +12130,7 @@ function bumpInto(d){
 // kopniak / odepchnięcie
 function shoveTarget(){
   if(FP.on){const t=fpsTarget(1.9);if(t&&(t.faction==='hostile'||t.faction==='neutral'))return t;
-    const ca=Math.cos(FP.a),sa=Math.sin(FP.a);let best=null,bd=9;for(const a of actors){if(a===player||!a.alive||a.gone||a.down||(a.faction!=='hostile'))continue;const dx=a.px-FP.x,dy=a.py-FP.y,d=Math.hypot(dx,dy);if(d>1.7)continue;if((dx*ca+dy*sa)/(d||1)<.3)continue;if(d<bd){bd=d;best=a}}return best}
+    const ca=Math.cos(FP.a),sa=Math.sin(FP.a);let best=null,bd=9;for(const a of actors){if(a===player||!a.alive||a.gone||a.down&&!palny20(a)||(a.faction!=='hostile'))continue;const dx=a.px-FP.x,dy=a.py-FP.y,d=Math.hypot(dx,dy);if(d>1.7)continue;if((dx*ca+dy*sa)/(d||1)<.3)continue;if(d<bd){bd=d;best=a}}return best}
   let best=null,bd=9;const kd=keyDir();
   for(const a of actors){if(a===player||!a.alive||a.gone||a.down||a.faction!=='hostile')continue;const d=cheb(a,player);if(d>1)continue;let sc=d;if(kd&&Math.sign(a.x-player.x)===kd.dx&&Math.sign(a.y-player.y)===kd.dy)sc-=.5;if(player.target===a)sc-=.3;if(sc<bd){bd=sc;best=a}}
   return best;
@@ -12402,7 +12402,7 @@ function updateHover(force){
   let html='';
   const rp=!a?pickRemote(w):null;
   if(aimMode&&aimMode.type==='throw'){
-    const why=throwCheck(t);html=why?`<span class="t-dmg">${why}</span>`:`Rzut granatem · ${state.mode==='combat'?grenadeAp()+' PA':'rozpocznie walkę'}<br><span class="dim">prawy klik: anuluj</span>`;
+    const why=throwCheck(t);html=why?`<span class="t-dmg">${why}</span>`:`Rzut: ${esc(ITEMS[aimMode.e.id].name)} · ${state.mode==='combat'?grenadeAp()+' PA':'rozpocznie walkę'}<br><span class="dim">prawy klik: anuluj</span>`;
     hover.path=null;hover.key='';
   }else if(build.on){
     if(a&&isStruct(a))html=`<b>${esc(a.name)}</b> · poz. ${a.lvl}<br>PŻ ${a.hp}/${a.maxHp}<br><span class="dim">kliknij, by ulepszyć lub rozebrać</span>`;
@@ -13431,12 +13431,12 @@ function fpsUse(){
   if(state.mode!=='explore'||modalKind)return;
   const t=fpsTarget(2.6);if(t&&t.faction!=='hostile'&&(t.dlg||t.kind==='npc'||t.follower)){approachAnd(t,()=>talkTo(t));return}
   const r=fpsRayTile(2.6);
-  for(const c of[r.hit?{x:r.x,y:r.y}:null,{x:r.prev.x,y:r.prev.y}]){if(!c)continue;const p=props[idx(c.x,c.y)],cs=corpses.some(k=>k.x===c.x&&k.y===c.y&&k.items.length);
+  for(const c of[r.hit?{x:r.x,y:r.y}:null,{x:r.prev.x,y:r.prev.y}]){if(!c)continue;const p=props[idx(c.x,c.y)],cs=corpses.some(k=>k.x===c.x&&k.y===c.y&&(k.items.length||doZak20(k)));
     if((p&&(p.u3||(p.cont&&containers[idx(c.x,c.y)])||['workbench','bell','terminal','valve','purifier','door','still','tree','ore','pipe','board','piec','ammobox','megafon','drogaZ','drogaW','szpara','wlaz','schodyG','schodyD','schodyW','drabina','wentylator','drogaRK','rkUp','rkDown','rkOut','pret','iqSlad','drogaST','stOut','siec','latarnia','boja','lodka','automat','automatBC','wlazBC','bxOut'].includes(p.type)))||cs){interactTile(c,false);return}}
   interactNearest();
 }
-function fpsThrow(){
-  const e=player.inv.find(x=>x.id==='granat');if(!e){log('Nie masz granatów.','l-sys');return}
+function fpsThrow(e){
+  e=e||player.inv.find(x=>x.id==='granat')||player.inv.find(x=>x.id==='molotow');if(!e){log('Nie masz granatów.','l-sys');return}
   const t=fpsTarget(grenadeRange());let tile;
   if(t)tile={x:t.x,y:t.y};else{const r=fpsRayTile(grenadeRange());tile=r.hit?r.prev:{x:r.x,y:r.y}}
   aimMode={type:'throw',e};throwGrenade(tile);
@@ -15733,7 +15733,7 @@ Object.assign(DLG,{
     intro:{t:'Fredek, kupiec. Trzy dni temu moja karawana poszła skrótem przez Czarci Jar: wóz, woźnica Józek i skrzynia leków dla Zajezdni. Nie wrócili. Skrót, mówił Józek. Pięć minut, mówił Józek.',o:[
       {t:'Pójdę ich poszukać.',act:()=>{Q.waw=1;log('Nowe zadanie: Zaginiona karawana. Czarci Jar zaczyna się na południe od przejazdu kolejowego.','l-good')},go:'ok'},
       {t:'Co jest w tym wąwozie?',go:'jar'},{t:'Nie teraz.'}]},
-    jar:{t:'Skały, psy, szczury i Wąwozowcy — banda Ślepego Edka. Edek nie widzi, ale strzela na słuch, więc nie gwiżdż. Wejście jest na południe od przejazdu, przy starym ognisku posłańców.',o:[{t:'Pomogę.',act:()=>{Q.waw=1},go:'ok'},{t:'Może kiedyś.'}]},
+    jar:{t:'Skały, psy, szczury i Wąwozowcy — banda Ślepego Dudka. Dudek nie widzi, ale strzela na słuch, więc nie gwiżdż. Wejście jest na południe od przejazdu, przy starym ognisku posłańców.',o:[{t:'Pomogę.',act:()=>{Q.waw=1},go:'ok'},{t:'Może kiedyś.'}]},
     ok:{t:'Dzięki! Wóz stał gdzieś w połowie jaru. Jak znajdziesz leki — przynieś je tu. Jak znajdziesz Józka — przyprowadź. W tej kolejności, bo leki nie gadają.',o:[{t:'Ruszam.'}]},
     hub:{t:()=>has('leki')?'Masz skrzynię! Masz skrzynię!! Daj, niech ją przytulę.':Q.waw>=3?'Józek wrócił i opowiada, że uratował go ktoś bardzo przystojny. To ty? Leki dalej w wąwozie?':'I jak? Jar stoi tam, gdzie stał. Wóz powinien być w połowie drogi.',o:[
       {t:'Oto leki.',cond:()=>has('leki'),act:()=>{removeItem(player.inv,'leki',1);Q.waw=4;player.sruby+=150+(Q.jozek?50:0);addItem(player.inv,'apteczka',2);gainXp(160);sfx('level');log(`Fredek płaci 150 śrub${Q.jozek?' i 50 ekstra za Józka':''} oraz daje dwie apteczki.`,'l-good');updateHUD()},go:'done'},
@@ -15744,7 +15744,7 @@ Object.assign(DLG,{
     bye:{t:'Skrzynie z lekami są przy rozbitym wozie, w połowie jaru. Uważaj na szczury, żarły nasz ser. I zapasy. I trochę wozu.',o:[{t:'Uważaj na siebie.'}]},
     thanks:{t:'Mój wybawca! Piwo z pokrzyw na mój koszt. To znaczy na koszt Fredka.',o:[{t:'Na zdrowie.'}]}}},
   heniu:{start:()=>'hub',nodes:{
-    hub:{t:()=>Q.bar===2?'Szafa gra, ludzie tańczą, Ślepy Edek przychodzi posłuchać. Czego?':'Witam w „Pod Złamanym Kołem”. Mamy piwo z pokrzyw, bimber z pokrzyw i pokrzywy. Szafa grająca milczy od Rozpadu i to boli bardziej niż reszta.',o:[
+    hub:{t:()=>Q.bar===2?'Szafa gra, ludzie tańczą, Ślepy Dudek przychodzi posłuchać. Czego?':'Witam w „Pod Złamanym Kołem”. Mamy piwo z pokrzyw, bimber z pokrzyw i pokrzywy. Szafa grająca milczy od Rozpadu i to boli bardziej niż reszta.',o:[
       {t:'Co słychać na pustkowiu?',go:'plotki'},
       {t:'Naprawię ci tę szafę.',cond:()=>!Q.bar,act:()=>{Q.bar=1;log('Nowe zadanie: Szafa grająca. Potrzeba 3 części.','l-good')},go:'szafa'},
       {t:'Mam części do szafy (3×).',cond:()=>Q.bar===1&&countItem(player.inv,'czesci')>=3,act:()=>fixJukebox(),go:'fixed'},
@@ -15820,7 +15820,7 @@ const KR_SAY_PLAYER=['Hare Kryszna! Masz chwilkę dla duszy?','Bracie, czy słys
 const KR_SAY_NPC=['Hare Kryszna! Wiesz, że nie jesteś tym ciałem?','Darmowa broszurka? Dobra na rozpałkę i na duszę.','Czy przyjąłeś już halawę do serca?','Bóg jest w każdej śrubie, bracie.','Zapraszamy na ucztę w obozie na południu!'];
 const KR_SAY_HOSTILE=['Bracie szabrowniku, odłóż rurę, weź mantrę!','Hare Kryszna! Twój karabin też jest iluzją!','Przemoc to tylko zły nastrój ciała. Halawy?'];
 const KR_REPLY_TOWN=['Nie, dziękuję, mam już religię: złom.','Znowu wy? Dobra, daj tę broszurkę.','Ile ta halawa? Za darmo? Biorę dwie.','Ja nie jestem tym ciałem? To czyje mnie bolą plecy?','Śpiewajcie ciszej, Bronka śpi.','A Kryszna naprawi oczyszczacz?','Już mam waszą książkę. Trzy.'];
-const KR_REPLY_HOSTILE=['Spadaj, łysy!','Jeszcze słowo i… a dobra, śpiewaj.','Edek mówił, żeby was nie ruszać. Mówi, że to pech.','Halawa? …Daj.'];
+const KR_REPLY_HOSTILE=['Spadaj, łysy!','Jeszcze słowo i… a dobra, śpiewaj.','Dudek mówił, żeby was nie ruszać. Mówi, że to pech.','Halawa? …Daj.'];
 let krTalkT=6,krBeat=0,krBeatT=0;
 function krGroup(){return actors.filter(a=>a.kr!==undefined&&a.alive&&!a.gone)}
 function krTick(dt){
@@ -15938,7 +15938,7 @@ PROC_LOOKS.add('onlyballs');RIG_NAMES.onlyballs='Onlyballs';
 const OB_BALLS=[
   {k:'kreg',id:'kula_kreglarska',name:'Kula Kręglarska',desc:'Ciężka, czarna, z trzema dziurkami. Pachnie kręgielnią z 2054 roku.',hint:()=>`Odpowiedz dobrze 5 razy z rzędu w Quizomacie w Zajezdni (seria: ${Q.qzStreak||0}/5).`,at:()=>mp(11,24)},
   {k:'snieg',id:'kula_sniezna',name:'Kula Śnieżna',desc:'Szklana kula z miniaturową Zajezdnią. Gdy nią potrząsnąć, pada radioaktywny śnieg.',hint:()=>'Szczyt Łysicy — skrzynka meteorologa przy stacji.',at:()=>mp(77,73)},
-  {k:'armata',id:'kula_armatnia',name:'Kula Armatnia',desc:'Żeliwna, z czasów, gdy wojny miały jeszcze armaty. Ślepy Edek używał jej jako przycisku do papieru.',hint:()=>'Łup Wąwozowców w obozie Ślepego Edka, w Czarcim Jarze.',at:()=>mp(39,75)},
+  {k:'armata',id:'kula_armatnia',name:'Kula Armatnia',desc:'Żeliwna, z czasów, gdy wojny miały jeszcze armaty. Ślepy Dudek używał jej jako przycisku do papieru.',hint:()=>'Łup Wąwozowców w obozie Ślepego Dudka, w Czarcim Jarze.',at:()=>mp(39,75)},
   {k:'krysztal',id:'kula_krysztalowa',name:'Kula Kryształowa',desc:'Przepowiada przyszłość. Głównie deszcz. Czasem burzę piaskową.',hint:()=>`Krysznowcy: najpierw uczta (Prasadam), potem 3 datki do skarbonki (${Math.min(3,Q.kryKarma||0)}/3), na koniec poproś Mirosława.`,at:()=>{const a=actors.find(q=>q.dlg==='kryszna');return a?{x:a.x,y:a.y}:null}},
   {k:'osemka',id:'kula_osemka',name:'Kula Bilardowa „ósemka”',desc:'Czarna ósemka z sali rekreacyjnej Siódemki. Zenek twierdzi, że „wydana na stan”.',hint:()=>Q.spDone?'Zenek w Siódemce ją wyda — poproś go.':'Przetrwaj bunt w Siódemce (misja z Zenkiem), potem poproś go o ósemkę.',at:()=>mp(83,14)},
   {k:'disco',id:'kula_disco',name:'Kula Disco',desc:'Lustrzana kula z sufitu baru. Nawet na pustkowiu musi być impreza.',hint:()=>Q.bar===2?'Heniu w barze odda kulę z sufitu — poproś go.':'Napraw szafę grającą w barze „Pod Złamanym Kołem”, potem poproś Henia o kulę disco.',at:()=>mp(56,63)},
@@ -16388,8 +16388,8 @@ const FACTIONS=[
    fx:'Szacunek: śruby od Fredka. Sojusz: Heniu wyciąga spod lady coś wyjątkowego.'},
   {k:'wschod',name:'Ludzie Wschodu',start:0,d:'Kopalnia „Wujek Zdzisiek”, gazownia „Dolina” i Siódemka.',
    fx:'Szacunek: urobek z kopalni. Sojusz: broń z warsztatu gazowni.'},
-  {k:'wawozowcy',name:'Wąwozowcy',start:-30,d:'Banda Ślepego Edka z Czarciego Jaru.',
-   fx:'Od 0 przestają do ciebie strzelać. Szacunek: Edek daje słowo. Sojusz: stary karabin Edka.'},
+  {k:'wawozowcy',name:'Wąwozowcy',start:-30,d:'Banda Ślepego Dudka z Czarciego Jaru.',
+   fx:'Od 0 przestają do ciebie strzelać. Szacunek: Dudek daje słowo. Sojusz: stary karabin Dudka.'},
   {k:'kolumna',name:'Żelazna Kolumna',start:-40,d:'Konwój Komendanta. Zabiera wodę i ludzi.',
    fx:'Przy Wrogości, gdy trwa wojna (od aktu II), łowcy głów Kolumny polują na ciebie poza Zajezdnią.'}
 ];
@@ -16448,8 +16448,8 @@ const REP_GIFTS={
             ()=>giveGear(randomGearId(4),3,'Heniu wyciąga spod lady coś, co trzymał na specjalną okazję:')],
   wschod:[()=>{addItem(player.inv,'ruda',4);addItem(player.inv,'wegiel',3);addItem(player.inv,'zelazo',2);log('Sztygar Bolek przysyła wiadro urobku: ruda, węgiel i dwie sztaby żelaza.','l-good')},
           ()=>giveGear(randomGearId(4),3,'Gaweł i Zenek składają dla ciebie coś w warsztacie gazowni:')],
-  wawozowcy:[()=>{log('Ślepy Edek przysyła chłopaka z wiadomością: „Słyszałem cię. Jesteś w porządku. Moi nie będą do ciebie strzelać”.','l-good')},
-             ()=>giveGear(pick(['kbk','sokol','nagan']),3,'Ślepy Edek oddaje ci swoją broń „na słuch”:')]
+  wawozowcy:[()=>{log('Ślepy Dudek przysyła chłopaka z wiadomością: „Słyszałem cię. Jesteś w porządku. Moi nie będą do ciebie strzelać”.','l-good')},
+             ()=>giveGear(pick(['kbk','sokol','nagan']),3,'Ślepy Dudek oddaje ci swoją broń „na słuch”:')]
 };
 function repMilestones(k,quiet){
   const v=Q.rep[k],G=REP_GIFTS[k];if(!G||!player)return;
@@ -16474,7 +16474,7 @@ const REP_DEEDS=[
   ['kurier',()=>Q.kurier>=2,{kolumna:-10,rzesa:5},'list posłańca przechwycony'],
   ['waw',()=>Q.waw>=4,{poludnie:20,zajezdnia:5},'leki z karawany dotarły'],
   ['jozek',()=>!!Q.jozek,{poludnie:8},'Józek uratowany'],
-  ['bar',()=>Q.bar===2,{poludnie:12,wawozowcy:30},'szafa gra, a Ślepy Edek przychodzi posłuchać'],
+  ['bar',()=>Q.bar===2,{poludnie:12,wawozowcy:30},'szafa gra, a Ślepy Dudek przychodzi posłuchać'],
   ['kry',()=>Q.kry===2,{kryszna:25,poludnie:5,zajezdnia:3,wawozowcy:5},'uczta dla pustkowia'],
   ['gora',()=>Q.gora>=4,{poludnie:12},'stacja meteo nadaje'],
   ['sztygar',()=>!!Q.sztygar,{wschod:5},'kilof po dziadku'],
@@ -16500,7 +16500,7 @@ function repTick(dt){
 function repWorld(dt){
   // Wąwozowcy: od 0 odkładają broń
   if(repV('wawozowcy')>=0){let n=0;for(const a of actors)if(a.alive&&!a.gone&&a.group==='wawozowcy'&&a.faction==='hostile'&&!a.aware){a.faction='neutral';a.temper=2;a.anger=0;n++}
-    if(n&&!Q.wawPeace){Q.wawPeace=1;log('Wąwozowcy opuszczają broń. Ślepy Edek kazał cię przepuszczać.','l-good')}}
+    if(n&&!Q.wawPeace){Q.wawPeace=1;log('Wąwozowcy opuszczają broń. Ślepy Dudek kazał cię przepuszczać.','l-good')}}
   // Bractwo: przy Wrogości strażnicy biorą się za kusze
   if(repV('rzesa')<=-60&&Q.rzesa!==-1&&state.mode==='explore'&&actors.some(a=>a.alive&&!a.gone&&a.group==='rzesa'&&a.faction!=='hostile'&&cheb(a,player)<=9)){
     turnHostile('rzesa','Bractwo Rzęsy ma cię dość. Strażnicy naciągają kusze!')}
@@ -16584,7 +16584,7 @@ function repHTML(){
 /* ================= UNIWERSALNY EGZOSZKIELET M.A.R.C.I.N. — zadanie w pięciu częściach =================
    Mechaniczny Asystent Ruchu, Ciężarów i Natarcia. Prototyp Obrony Cywilnej, po Rozpadzie rozebrany
    i rozdany „do przechowania”. Pięć części, pięć misji:
-     CZAPA  — hełm z modułem mowy: nosi go Ślepy Edek (dlatego „strzela na słuch”).
+     CZAPA  — hełm z modułem mowy: nosi go Ślepy Dudek (dlatego „strzela na słuch”).
      ŁAPA   — ramię wspomagane: kretoszczury wciągnęły ją do nory w kopalni Sztygara.
      BUTY   — siłowniki nóg: pustelnik Zbyszek chodzi w nich na Łysicę od czterdziestu lat.
      KAPA   — płaszcz z ogniwami grzewczymi: Bhakta Mirosław nosi go jako szatę.
@@ -16592,7 +16592,7 @@ function repHTML(){
    Rama i kapsuła serwisowa stoją w schronie OC-17. Złożenie: pięć części + 6 ogniw. */
 const MC_PARTS=[
   {k:'czapa',name:'Czapa M.A.R.C.I.N.',desc:'Hełm z modułem mowy. Cały czas coś szepcze o kierunku, z którego dochodzi dźwięk.',
-   hint:()=>repV('wawozowcy')>=0?'Ślepy Edek w obozie Wąwozowców (Czarci Jar) nosi gadający hełm. Zdobądź Szacunek Wąwozowców (20), a sam ci go odda — albo zdejmij mu go siłą.':'Ślepy Edek w obozie Wąwozowców (Czarci Jar) nosi gadający hełm. Pokonaj go albo zdobądź Szacunek Wąwozowców — muzyka w barze ich łagodzi.',
+   hint:()=>repV('wawozowcy')>=0?'Ślepy Dudek w obozie Wąwozowców (Czarci Jar) nosi gadający hełm. Zdobądź Szacunek Wąwozowców (20), a sam ci go odda — albo zdejmij mu go siłą.':'Ślepy Dudek w obozie Wąwozowców (Czarci Jar) nosi gadający hełm. Pokonaj go albo zdobądź Szacunek Wąwozowców — muzyka w barze ich łagodzi.',
    at:()=>mp(38,76)},
   {k:'lapa',name:'Łapa M.A.R.C.I.N.',desc:'Ramię ze wspomaganiem. Palce zaciskają się z siłą imadła. Pachnie kretem.',
    hint:()=>mcKretyLeft()?`Kretoszczury wciągnęły łapę do nory w kopalni „Wujek Zdzisiek”. Wybij je (zostało: ${mcKretyLeft()}) i wróć do Sztygara Bolka.`:'Kopalnia czysta — odbierz łapę od Sztygara Bolka.',
@@ -16661,18 +16661,18 @@ function marcinPod(){
   addItem(player.inv,'marcin',1,0,0,{r:4});const e=player.inv[player.inv.length-1];player.armor=e;
   sfx('build');setTimeout(()=>sfx('level'),350);shake=4;gainXp(300);
   log('Czapa, łapa, buty, kapa i klata wskakują na ramę z kliknięciem. Ogniwa buczą. Egzoszkielet podnosi głowę i… sam się na ciebie zakłada.','l-good');
-  marcinSay(`Dzień dobry. Jestem M.A.R.C.I.N. — Mechaniczny Asystent Ruchu, Ciężarów i Natarcia. Wykryto nowego użytkownika: ${player.name}. Kalibruję rozmiar… uniwersalny. Pasuje. Dziękuję, że mnie poskładałeś. Edek mnie nie mył.`);
+  marcinSay(`Dzień dobry. Jestem M.A.R.C.I.N. — Mechaniczny Asystent Ruchu, Ciężarów i Natarcia. Wykryto nowego użytkownika: ${player.name}. Kalibruję rozmiar… uniwersalny. Pasuje. Dziękuję, że mnie poskładałeś. Dudek mnie nie mył.`);
   updateHUD();
 }
 
 /* skąd biorą się części */
 const _lootForM=lootFor;
 lootFor=function(t){const L=_lootForM(t);try{
-  if(t.name==='Ślepy Edek'&&!mcHas('czapa'))L.push({id:'marcin_czapa',qty:1});
+  if(t.name==='Ślepy Dudek'&&!mcHas('czapa'))L.push({id:'marcin_czapa',qty:1});
   if(t.type==='komendant'&&!mcHas('klata'))L.push({id:'marcin_klata',qty:1});
 }catch(e){}return L};
-// Edek przy Szacunku Wąwozowców oddaje czapę sam
-if(typeof REP_GIFTS!=='undefined'){const g0=REP_GIFTS.wawozowcy[0];REP_GIFTS.wawozowcy[0]=()=>{g0();mcGive('czapa','Chłopak Edka przynosi też gadający hełm: „Edek mówi, że już nie potrzebuje podpowiedzi, kogo nie strzelać”. Masz Czapę M.A.R.C.I.N.')}}
+// Dudek przy Szacunku Wąwozowców oddaje czapę sam
+if(typeof REP_GIFTS!=='undefined'){const g0=REP_GIFTS.wawozowcy[0];REP_GIFTS.wawozowcy[0]=()=>{g0();mcGive('czapa','Chłopak Dudka przynosi też gadający hełm: „Dudek mówi, że już nie potrzebuje podpowiedzi, kogo nie strzelać”. Masz Czapę M.A.R.C.I.N.')}}
 (function(){try{
   const ins=(nodes,key,opt)=>{const o=nodes[key].o;o.splice(Math.max(0,o.length-1),0,opt)};
   // ŁAPA — Sztygar Bolek
@@ -16698,7 +16698,7 @@ if(typeof REP_GIFTS!=='undefined'){const g0=REP_GIFTS.wawozowcy[0];REP_GIFTS.waw
 const MARCIN_IDLE=['Kalibracja zakończona. Pozycja bioder: optymalna. Pozycja życiowa: dyskusyjna.',
   'Przypominam: jestem uniwersalny. Pasuję na każdego. Nawet na Mietka, ale nie polecam.',
   'Wykryto kurz. Wykryto więcej kurzu. Wykryto pustkowie.',
-  'Edek trzymał mnie w hełmie przez trzydzieści lat. Gadałem mu, gdzie strzelać. Nie jestem z tego dumny.',
+  'Dudek trzymał mnie w hełmie przez trzydzieści lat. Gadałem mu, gdzie strzelać. Nie jestem z tego dumny.',
   'Ten krok był o 3% za ciężki. Wybaczam.',
   'M.A.R.C.I.N. to skrót. Imię wymyślił dział marketingu. Nie lubię działu marketingu.',
   'Bateria: w normie. Morale: w normie. Twoje skarpety: alarm.',
@@ -16710,9 +16710,9 @@ const MARCIN_LOW=['Poziom zdrowia krytyczny. Sugeruję apteczkę albo modlitwę.
 function marcinSay(t){try{const s=iso(player.px,player.py);const f=t.length>64?t.slice(0,(t.slice(0,64).lastIndexOf(' ')||60))+'…':t;floatAt(s.x,s.y-62,f,'#9fd0ff',1,3.2,true)}catch(e){}log('M.A.R.C.I.N.: „'+t+'”','l-talk')}
 const MC={regen:0,voice:60,low:false,mode:''};
 function mcFixups(){
-  // zapisy sprzed tej wersji: Edek już nie żyje, a czapy nie było w łupie — leży przy jego ciele
-  if(Q.mc&&!mcHas('czapa')&&!Q.mcCzapaDrop){const ed=actors.find(a=>a.name==='Ślepy Edek');if(ed&&!ed.alive){Q.mcCzapaDrop=1;
-    const c=corpses.find(c=>c.name==='Ślepy Edek');if(c)c.items.push({id:'marcin_czapa',qty:1});else corpses.push({x:ed.x,y:ed.y,name:'Ślepy Edek',kind:'human',look:ed.look,facing:1,items:[{id:'marcin_czapa',qty:1}],born:Date.now()})}}
+  // zapisy sprzed tej wersji: Dudek już nie żyje, a czapy nie było w łupie — leży przy jego ciele
+  if(Q.mc&&!mcHas('czapa')&&!Q.mcCzapaDrop){const ed=actors.find(a=>a.name==='Ślepy Dudek');if(ed&&!ed.alive){Q.mcCzapaDrop=1;
+    const c=corpses.find(c=>c.name==='Ślepy Dudek');if(c)c.items.push({id:'marcin_czapa',qty:1});else corpses.push({x:ed.x,y:ed.y,name:'Ślepy Dudek',kind:'human',look:ed.look,facing:1,items:[{id:'marcin_czapa',qty:1}],born:Date.now()})}}
 }
 let mcFixT=0;
 function marcinTick(dt){
@@ -18554,7 +18554,7 @@ DLG.zyga={start:()=>{const D=skQ();return!D.zyga?'intro':(D.boss&&D.zyga<2)?'win
 }};
 DLG.bezdomny={start:()=>'m',nodes:{m:{t:()=>{const n=dlg&&dlg.npc&&dlg.npc.name||'';const B=skQ().boss;
   const L=B?['Wreszcie ciepło w piecu! Ropa za darmo, jak za dawnych czasów.','Ty go załatwiłeś? Nafciarza? Postawiłbym ci piwo, ale nie mam piwa.','Teraz tylko jeszcze ktoś by szyby wstawił…']
-    :['Nafciarz? Nie podchodź do stacji bez broni. I bez butów na zmianę.','Widziałam, jak wylał ropę na Edka. Edek do dziś się klei.','Jak wyciąga zapalniczkę, to znaczy, że koniec rozmów. Uciekaj z kałuż.','Śpię na kanapie ze śmietnika. Wygodniejsza niż wygląda. Prawie.','Zyga to dobry człowiek. Siedzi w domu kultury, tam gdzie namioty.'];
+    :['Nafciarz? Nie podchodź do stacji bez broni. I bez butów na zmianę.','Widziałam, jak wylał ropę na Dudka. Dudek do dziś się klei.','Jak wyciąga zapalniczkę, to znaczy, że koniec rozmów. Uciekaj z kałuż.','Śpię na kanapie ze śmietnika. Wygodniejsza niż wygląda. Prawie.','Zyga to dobry człowiek. Siedzi w domu kultury, tam gdzie namioty.'];
   return`${n}: „${pick(L)}”`},o:[{t:'Trzymaj się.'},{t:'(Daj 10 śrub)',cond:()=>player.sruby>=10,act:()=>{player.sruby-=10;log('Dajesz 10 śrub. Uśmiech bez kilku zębów, ale szczery.','l-good');if(Math.random()<.35){addItem(player.inv,'ziola',1);log('W zamian dostajesz pęczek ziół z kieszeni płaszcza.','l-good')}updateHUD()}}]}}};
 DLG.skater={start:()=>'m',nodes:{m:{t:()=>wearing('smarobiegi')?pick(['Ej, to SMAROBIEGI?! Gościu, ty teraz jeździsz bez deski!','Smarobiegi… szacun. Nafciarz w nich sunął po ropie jak po rampie.','W tych butach to ty Onlyballsa dogonisz, a on podobno szuka kogoś szybkiego.'])
   :skQ().boss?'Stacja wolna! Teraz możemy smarować łożyska prawdziwym smarem, nie masłem.':pick(['Nafciarz ma buty nasączone smarem. Na ropie jest szybszy niż my na desce. Ale poza kałużą to zwykły gruby gość.','Ścigałem się z nim raz. Wylał ropę na rampę. Nie polecam.','Granat w kałużę i jest grill. Tylko samemu nie stój w czarnym.']),o:[{t:'Dzięki, jedź dalej.'}]}}};
@@ -18790,7 +18790,7 @@ RIG_PRESET.bezdomny.face='mutant';RIG_PRESET.bezdomna.face='mutant';
 // dwugłowe gadanie
 DLG.bezdomny.nodes.m.t=()=>{const n=dlg&&dlg.npc&&dlg.npc.name||'';const B=skQ().boss;
   const L=B?[['Ropa za darmo!','…jak za dawnych czasów, co nie?'],['Ty go załatwiłeś? Nafciarza?','Postawilibyśmy piwo. Obaj. Ale nie mamy piwa.'],['Ciepło w piecu.','I w obu głowach.']]
-    :[['Nafciarz? Nie podchodź do stacji bez broni.','I bez butów na zmianę.'],['Widziałem, jak wylał ropę na Edka.','Edek do dziś się klei. Ma trzy ręce przyklejone.'],['Jak wyciąga zapalniczkę—','—to uciekaj z kałuż. Mówię ja, nie on.'],['Śpimy na kanapie ze śmietnika.','Ja śpię. On chrapie.'],['Zyga to dobry człowiek.','Jednogłowy, ale dobry.'],['Pięć rąk to wygoda.','Cztery do jedzenia, jedna do drapania.']];
+    :[['Nafciarz? Nie podchodź do stacji bez broni.','I bez butów na zmianę.'],['Widziałem, jak wylał ropę na Dudka.','Dudek do dziś się klei. Ma trzy ręce przyklejone.'],['Jak wyciąga zapalniczkę—','—to uciekaj z kałuż. Mówię ja, nie on.'],['Śpimy na kanapie ze śmietnika.','Ja śpię. On chrapie.'],['Zyga to dobry człowiek.','Jednogłowy, ale dobry.'],['Pięć rąk to wygoda.','Cztery do jedzenia, jedna do drapania.']];
   const p=pick(L);return`${n} — lewa głowa: „${p[0]}” Prawa głowa: „${p[1]}”`};
 
 /* ---------- grafika: szpara i chusta Szczurka ---------- */
@@ -18929,7 +18929,7 @@ function tabBuild(){
 setInterval(()=>{try{if(!player||!ground||!ground.B||!Q||Q.tabQ!==1||state.mode==='title')return;if(!actors.some(a=>a.group==='tabor'&&a.alive&&!a.gone)){Q.tabQ=2;sfx('level');log('Tabor Rdzawych Kół rozbity. Wozy stoją puste. Wracaj do Onlyballsa.','l-good')}}catch(e){}},700);
 
 /* ---------- Cypis: handel ---------- */
-const CYP_STOCK=[['czolowka',260],['bandaz',12],['konserwa',10],['stym',60],['granat',45],['muchozol',40]];
+const CYP_STOCK=[['czolowka',390],['bandaz',18],['konserwa',15],['stym',90],['granat',68],['muchozol',60]];
 function cypShop(){
   const rows=CYP_STOCK.filter(([id])=>!(id==='czolowka'&&Q.czBought)).map(([id,pr])=>`<div class="trow"><span class="nm">${esc(ITEMS[id].name)}${id==='czolowka'?' <em>(okazja!)</em>':''}</span><span class="price">${pr} śr.</span><button class="btn sm" data-b="${id}" ${player.sruby<pr?'disabled':''}>Kup</button></div>`).join('');
   openModal('cyp',sheet('Cypis — towar z taboru',`<p class="dim">„Wszystko legalne, szefie. Znalezione. Uczciwie znalezione.”</p><div class="tlist">${rows}</div>`,`<span class="hmeta">Śruby <b>${player.sruby}</b></span>`));
@@ -19943,7 +19943,7 @@ function netOnState(from,d){
 function netOnHit(from,d){if(d.to!==MP.myPeer)return;const a=netFind(String(d.k));if(!a||!a.alive||a.net||!netFoe(a))return;
   const dmg=num(d.d,1,400,1),r=MP.peers.get(from),att={name:r?r.name:'Gracz',helper:true,netHit:true,kind:'net',x:r?r.x:a.x,y:r?r.y:a.y,px:r?r.px:a.x,py:r?r.py:a.y,facing:1,alive:true};
   if(!a.aware){a.aware=true;try{alertGroup(a.group,a)}catch(e){}}
-  dealDamage(a,dmg,att,{quiet:true,crit:d.c===1})}
+  dealDamage(a,dmg,att,{quiet:true,crit:d.c===1,ogien:d.f===1?1:0})}
 function netOnDead(from,d){const k=String(d.k);NET.dead.set(k,performance.now());const a=netFind(k);if(!a||!a.alive)return;
   const near=netD(a)<=28;a.netKill=1;delete a.net;a.stepping=false;a.px=a.x;a.py=a.y;a.hp=0;
   const r=MP.peers.get(from);kill(a,near?{name:r?r.name:'Gracz',helper:true,kind:'net'}:{kind:'net'});
@@ -19952,7 +19952,7 @@ function netOnDead(from,d){const k=String(d.k);NET.dead.set(k,performance.now())
 // trafienie w odbicie: pokaż je u siebie, ale PŻ i śmierć rozstrzyga prowadzący
 {const _dd=dealDamage;dealDamage=function(tgt,dmg,att,o){
   if(tgt&&tgt.net&&tgt.alive&&netOn_()&&dmg>0){
-    try{MP.room.emit('hit',{L:mpLayer(),k:netKey(tgt),d:Math.round(dmg),to:tgt.net.o,c:o&&o.crit?1:0}).catch(()=>{})}catch(e){}
+    try{MP.room.emit('hit',{L:mpLayer(),k:netKey(tgt),d:Math.round(dmg),to:tgt.net.o,c:o&&o.crit?1:0,f:o&&o.ogien?1:0}).catch(()=>{})}catch(e){}
     if(tgt.hp-dmg<=0)tgt.hp=dmg+1}
   return _dd.call(this,tgt,dmg,att,o)}}
 // śmierć wroga u mnie → wspólna
@@ -21610,12 +21610,12 @@ iqTopic('fredek',{t:'Leki, które pojechały do Zajezdni, okazały się kredą.'
 iqTopic('fredek',{t:'Mam kwit z taboru Rdzawych Kół. Z twoim podpisem.',cond:()=>IQ().k===1&&!!IQ().kEv,go:'iqK2'});
 iqNodes('fredek',{
   iqK1:{t:'Kredą?! Niemożliwe. Plomby były całe, sam widziałeś skrzynię! (Ściera pot z czoła, choć w barze chłodno.) To Józek ładował. Józek jechał. Józek zgubił wóz w jarze na trzy dni. Trzy dni to dużo czasu na podmianę ampułek.',o:[{t:'Zapytam Józka.'}]},
-  iqK2:{t:'(Fredek blednie i siada.) Ciszej. Proszę. Miałem dług u Ślepego Edka — taki, którego się nie spłaca, tylko odpracowuje albo odchorowuje. Tabor dał trzysta śrub od ręki. Myślałem, że wóz przepadnie w jarze i nikt nie policzy ampułek. Nie myślałem, że Józek tam prawie zdechnie. Nie myślałem o żadnym dziecku z gorączką.',o:[
+  iqK2:{t:'(Fredek blednie i siada.) Ciszej. Proszę. Miałem dług u Ślepego Dudka — taki, którego się nie spłaca, tylko odpracowuje albo odchorowuje. Tabor dał trzysta śrub od ręki. Myślałem, że wóz przepadnie w jarze i nikt nie policzy ampułek. Nie myślałem, że Józek tam prawie zdechnie. Nie myślałem o żadnym dziecku z gorączką.',o:[
     {t:'Powiesz to głośno, przy całym barze. I oddasz Zajezdni dwieście śrub.',act:()=>{IQ().k='jawnie';log('Fredek wstaje, stuka kuflem w ladę i łamiącym się głosem mówi całemu barowi, co zrobił. Odlicza 200 śrub dla Zajezdni. Zanieś wiadomość Heli.','l-good')},go:'iqK3'},
     {t:'Dwieście dwadzieścia śrub dla mnie i zapominam o kwicie.',act:()=>{IQ().k='szantaz';iqPay(220);repAdd('poludnie',-4,'szantaż',true);log('Fredek odlicza 220 śrub. Kwit zostaje u ciebie — na wszelki wypadek.','l-sys')},go:'iqK4'},
     {t:'Józek powinien to usłyszeć pierwszy. Od ciebie albo ode mnie.',cond:()=>!!iqNpc('jozek'),act:()=>{IQ().k=2;log('Kreda w ampułkach: powiedz Józkowi, dlaczego naprawdę jechał skrótem przez Czarci Jar.','l-sys')},go:'iqK5'}]},
   iqK3:{t:'(Po wszystkim Fredek wygląda o dziesięć lat starzej i o pięć kilo lżej.) Heniu dalej mi nalewa. Nie wiem, czy to łaska, czy kara. Powiedz w Zajezdni, że… że resztę odwiozę sam. Prawdziwą.',o:[{t:'Powiem.'}]},
-  iqK4:{t:'(Liczy śruby dwa razy.) Jesteś gorszy od Edka. Edek przynajmniej nie widzi, komu zabiera.',o:[{t:'Miłego wieczoru.'}]},
+  iqK4:{t:'(Liczy śruby dwa razy.) Jesteś gorszy od Dudka. Dudek przynajmniej nie widzi, komu zabiera.',o:[{t:'Miłego wieczoru.'}]},
   iqK5:{t:'Nie. Nie Józek. On mi ufa. On… (urywa) Idź. I tak mu powiesz.',o:[{t:'Idę.'}]}
 });
 iqTopic('jozek',{t:'Leki z twojego wozu okazały się kredą. Fredek mówi, że to ty ładowałeś.',cond:()=>IQ().k===1&&!((IQ().kH||0)&2),act:()=>{IQ().kH=(IQ().kH||0)|2},go:'iqK1'});

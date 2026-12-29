@@ -16,7 +16,7 @@ function padNav19(dx,dy){const L=padEl19();if(!L.length)return;const a=document.
   const R=a.getBoundingClientRect(),cx=(R.left+R.right)/2,cy=(R.top+R.bottom)/2;let b=null,bs=1e9;for(const e of L){if(e===a)continue;const r=e.getBoundingClientRect(),x=(r.left+r.right)/2-cx,y=(r.top+r.bottom)/2-cy,w=x*dx+y*dy,o=Math.abs(x*dy)+Math.abs(y*dx);if(w<4)continue;const s=w+o*2.2;if(s<bs){bs=s;b=e}}
   if(b){b.focus();b.scrollIntoView({block:'nearest'});sfx('ui')}}
 function padWrog19(){const L=hostilesAware().filter(a=>visible[idx(a.x,a.y)]).sort((a,b)=>cheb(a,player)-cheb(b,player));return L[0]||null}
-function padGranat19(){if(!player.inv.some(e=>e.id==='granat')){log('Nie masz granatów.','l-sys');return}if(FP.on){fpsThrow();return}const w=padWrog19();if(!w){beginThrow();return}aimMode={type:'throw',e:player.inv.find(e=>e.id==='granat')};throwGrenade({x:w.x,y:w.y})}
+function padGranat19(){if(!player.inv.some(e=>e.id==='granat'||e.id==='molotow')){log('Nie masz granatów.','l-sys');return}if(FP.on){fpsThrow();return}const w=padWrog19();if(!w){beginThrow();return}aimMode={type:'throw',e:player.inv.find(e=>e.id==='granat')};throwGrenade({x:w.x,y:w.y})}
 function padTik19(){const G=navigator.getGamepads?[...navigator.getGamepads()].filter(g=>g&&g.connected&&g.buttons.length>=12):[];
   let g=G.find(g=>g.index===PAD19.id)||G.find(g=>g.buttons.some(b=>b.pressed)||g.axes.some(a=>Math.abs(a)>.5));
   if(!g){if(PAD19.id!=null){PAD19.id=null;padPusc19();document.body.classList.remove('pad19')}return}

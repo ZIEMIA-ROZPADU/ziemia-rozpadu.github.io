@@ -33,7 +33,7 @@ setInterval(()=>{try{if(!player||state.mode==='title')return;for(const k in ZES1
 const PAS19={sig:'',el:null};
 const pasMoze19=id=>{const t=ITEMS[id];return!!t&&(t.type==='use'||t.type==='throw')};
 const pasek19=()=>{if(!player)return[null,null,null,null];if(!Array.isArray(player.pasek)||player.pasek.length!==4)player.pasek=[null,null,null,null];if(!Array.isArray(player.pasOff))player.pasOff=[];return player.pasek};
-const PAS_KOL19=['apteczka','bandaz','granat','stym','lugol','ziola','warzywa','termos','woda'];
+const PAS_KOL19=['apteczka','bandaz','granat','lugol','stym','molotow','ziola','warzywa','termos','woda'];
 function pasUzup19(){const P=pasek19();for(let i=0;i<4;i++){if(P[i]&&(countItem(player.inv,P[i])>0||!P.slice(0,4).includes(null)&&false))continue;if(P[i]&&PAS19.tr&&PAS19.tr[i]>TIME)continue;
   // skończyło się: gniazdo czeka chwilę na uzupełnienie, potem bierze coś innego
   if(P[i]){if(!PAS19.tr)PAS19.tr=[];if(!PAS19.tr[i]){PAS19.tr[i]=TIME+45;continue}PAS19.tr[i]=0;}
@@ -42,7 +42,7 @@ function pasUzup19(){const P=pasek19();for(let i=0;i<4;i++){if(P[i]&&(countItem(
 function pasDaj19(id){const P=pasek19(),i=P.indexOf(id);if(i>=0){P[i]=null;if(!player.pasOff.includes(id))player.pasOff.push(id);log(`${ITEMS[id].name}: zdjęte z paska.`,'l-sys')}
   else{player.pasOff=player.pasOff.filter(q=>q!==id);let k=P.indexOf(null);if(k<0)k=P.findIndex(q=>!player.inv.some(e=>e.id===q));if(k<0)k=3;P[k]=id;log(`${ITEMS[id].name} jest na pasku, gniazdo ${k+1}.`,'l-sys')}sfx('ui');PAS19.sig=''}
 function pasUzyj19(i){const id=pasek19()[i];if(!id||modalKind||!player.alive||state.mode==='over'||state.mode==='title')return;const e=player.inv.find(e=>e.id===id);if(!e){sfx('click');log(`Nie masz już: ${ITEMS[id].name}.`,'l-sys');return}
-  audio();if(ITEMS[id].type==='throw'){if(aimMode){aimMode=null;return}if(FP.on)fpsThrow();else beginThrow(e)}else useItem(e);PAS19.sig='';updateHUD()}
+  audio();if(ITEMS[id].type==='throw'){if(aimMode){aimMode=null;return}if(FP.on)fpsThrow(e);else beginThrow(e)}else useItem(e);PAS19.sig='';updateHUD()}
 function pasRys19(){let el=PAS19.el;if(!el){el=PAS19.el=document.createElement('div');el.id='pasek19';el.setAttribute('role','group');el.setAttribute('aria-label','Szybkie użycie');$('#view').appendChild(el);
     el.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-q]');e.stopPropagation();if(b){e.preventDefault();pasUzyj19(+b.dataset.q)}});el.addEventListener('keydown',e=>{const b=e.target.closest('[data-q]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();pasUzyj19(+b.dataset.q)}})}
   const tel=document.body.classList.contains('cmp')||matchMedia('(pointer:coarse)').matches,ok=player&&state.mode!=='title'&&state.mode!=='over'&&!modalKind&&!BX.on&&!build.on&&Q&&(Q.main>0||state.mode==='combat')&&(!tel||state.mode==='combat'||player.hp<player.maxHp*.65);

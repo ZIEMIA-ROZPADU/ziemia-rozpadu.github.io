@@ -10,7 +10,7 @@ const OP19={do:0,gr:new Set(),t:0};
 const bo19=()=>!!(Q&&Q.op!=null&&Q.op<5&&!Q.standalone);
 const czl19=a=>!!a&&(a.kind==='enemy'||a.kind==='npc')&&(!a.beast||a.beast==='drone'||a.type==='piesb');
 const spok19=a=>bo19()&&a.faction==='hostile'&&czl19(a)&&g2Surf();
-const cis19=a=>spok19(a)||TIME<OP19.do&&czl19(a)&&!a.aware&&g2Surf(); // chwila spokoju tuż po zdjęciu opaski
+let cis19=a=>spok19(a)||TIME<OP19.do&&czl19(a)&&!a.aware&&g2Surf(); // chwila spokoju tuż po zdjęciu opaski
 function nie19(t){if(!t||t===player||!bo19()||!czl19(t)||(t.faction!=='hostile'&&t.faction!=='neutral')||!g2Surf())return false;
   if(player)player.target=null;if(TIME>OP19.t){OP19.t=TIME+2.5;sfx('click');floatText(player,'Biała opaska!','#f0ece0',1.1);log(`Masz białą opaskę. Prawo pięciu działa w obie strony: nie podnosisz ręki na człowieka. Najpierw połóż pięć zwierząt (${Q.op|0}/5).`,'l-sys')}return true}
 function zdejmij19(k){if(!bo19())return;Q.op=5;OP19.do=k==='piec'?TIME+12:0;OP19.gr.clear();sfx(k==='piec'?'level':'alert');

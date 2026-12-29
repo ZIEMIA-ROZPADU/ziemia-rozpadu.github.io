@@ -1,5 +1,43 @@
 # Zmiany w grze
 
+## 120 · Promieniowanie i ciała, które wstają
+
+**Promieniowanie**
+
+- **Na dworze skażenie rośnie samo.** Najszybciej pod gołym niebem, słabiej w budynkach i pod ziemią. W Zajezdni jest czysto i skażenie powoli spada. Obok liczby skażenia widać strzałki: ▲▲▲ na dworze, ▲ w budynku, ▼ w Zajezdni.
+- Skażenie zbija płyn Lugola. Na Hard potrzebujesz go co 3–4 minuty, na Normal i Easy dużo rzadziej. Maska, kalosze i gumowy płaszcz spowalniają skażenie.
+- Handlarze codziennie mają świeży zapas Lugola, a na start dostajesz kilka buteleczek.
+- **Trudność nazywa się teraz Easy, Normal i Hard.**
+
+**Ciała, przeciwnicy i zagrożenia**
+
+- **Zwłoki gniją.** Najpierw muchy, potem zielona chmura rozpadu, która szkodzi, gdy w niej stoisz.
+- **Szczury ścierwojady** przychodzą do gnijących ciał i je zjadają. Po każdym posiłku są większe.
+- **Popromieńce.** Niezakopany człowiek po kilku minutach wstaje. Zaraża i rozsiewa chmury. Zwykła broń tylko go przewraca, zabija go wyłącznie ogień.
+- **Golem popromienny.** Gdy spotkają się trzy popromieńce, łączą się w jednego wielkiego. Każdy następny go powiększa.
+- **Ogień:** koktajl Mołotowa, pochodnia i miotacz ognia „Smok Wawelski”.
+- **Zakopywanie:** mając saperkę, zabierz rzeczy ze zwłok i kliknij je jeszcze raz.
+
+**Misja i postacie**
+
+- **Grabarz.** Nowa misja w trzech etapach u Grabarza Dołka, na małym cmentarzu za bramą Zajezdni. Potem płaci za każde zakopane ciało.
+- **Dudek w klatce.** Siedzi przy bramie na wieczność za to, że podawał się za autora nazwy gry.
+
+**Zajezdnia i warsztat**
+
+- **Szafka bohatera** obok SCHOWKA: osobne miejsce na broń i ubrania. Widać właściwości każdej rzeczy, zamieniasz jednym kliknięciem, a trzy komplety szafka pamięta.
+- **Półprodukty:** tkanina, blacha, mechanizm, lont, jodyna, filtr węglowy, mieszanka zapalająca, tłuszcz i rdzeń golema. Z nich zrobisz w warsztacie Lugola, Mołotowa, pochodnię, saperkę, maskę, kamizelkę kuloodporną i miotacz ognia.
+
+**Handel i łup**
+
+- Ceny u handlarzy są wyższe o połowę. Tylko płyn Lugola kosztuje tyle co dawniej.
+- Za sprzedane rzeczy dostajesz mniej śrub.
+- Z przeciwników wypada mniej rzeczy, naboi i śrub. Łup bossów i przedmioty z zadań zostają bez zmian.
+
+**Klimat**
+
+- **Napięcie.** Kroki i oddech za plecami, bicie serca, ciemniejące brzegi ekranu. Czasem to tylko wiatr, a czasem ktoś naprawdę idzie. Wyłączysz to w Ustawieniach.
+
 ## 119 · Skrzynia, rozbudowa, nowe bronie i ubrania
 
 **Naprawione akty II i III**

@@ -28,7 +28,7 @@ function wydStart19(k){const E={k,t0:TIME,A:[],S:[],st:0},P=k==='kupiec'?wydMiej
   sfx('alert');updateHUD();return true}
 function wydKoniec19(txt,cls){const E=WYD19.ev;if(!E)return;WYD19.ev=null;WYD19.t=rnd(300,480);if(E.c&&(!E.c.items.length||E.zab)){const i=corpses.indexOf(E.c);if(i>=0)corpses.splice(i,1)}if(E.npc){E.npc.gone=true;E.npc.alive=false}if(txt)log(txt,cls||'l-sys');updateHUD()}
 function wydTowar19(){const O=[],t=tier19();const b=brak19();if(b)O.push(genItem(b,rollRar(1.6,2)));let g=0;while(O.length<3&&g++<60){const e=genItem(randomGearId(Math.min(4,t+1)),rollRar(2,2));if(!O.some(o=>o.id===e.id)&&!(O.length===2&&O.every(o=>ITEMS[o.id].type===ITEMS[e.id].type)&&ITEMS[e.id].type===ITEMS[O[0].id].type))O.push(e)}for(const e of O)if(e.mag!=null&&ITEMS[e.id].magSize)e.mag=ITEMS[e.id].magSize;return O}
-const cena19=e=>Math.max(20,Math.round(ITEMS[e.id].price*rarMult(e)*1.1/5)*5);
+const cena19=e=>Math.max(20,Math.round(ITEMS[e.id].price*rarMult(e)*1.1*GOSP20.kup/5)*5);
 function wydTik19(){
   const E=WYD19.ev;if(!player||state.mode==='title'){if(E)WYD19.ev=null;return}
   if(!E){if(!wydMoze19()||ptZajezdnia(player.x,player.y)||netOn_()&&!shIsLead())return;if(--WYD19.t>0)return;const L=['zrzut','karawana','kupiec'].filter(k=>k!==WYD19.ost);if(!wydStart19(pick(L)))WYD19.t=15;return}

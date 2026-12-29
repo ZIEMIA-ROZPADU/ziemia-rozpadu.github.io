@@ -3,7 +3,7 @@
    DOD19[n]    — stali dodatkowi wrogowie w fali n (0–3) aktu II: [grupa, typ].
    nadw19()    — ilu wrogów dochodzi za wieżyczki powyżej darmowych pięciu (najwyżej 14).
    Q.obP       — ile razy z rzędu gracz przegrał tę obronę; wygrana zeruje.
-   Na trudności „Spokojnie” dochodzi tylko połowa. */
+   Na trudności „Easy” dochodzi tylko połowa. */
 const DOD19=[
   [[0,'piesb'],[1,'kolumnowiec']],
   [[0,'kolumnowiec'],[1,'strzelec'],[2,'piesb']],

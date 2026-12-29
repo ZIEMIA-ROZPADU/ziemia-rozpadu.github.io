@@ -27,7 +27,7 @@ function trafCel17(a,ox,oy,oz,dx,dy,dz){const b=actorBox(a),g=hWalk(a.px,a.py),d
   else{k=W(a.px,a.py,b.r,b.y0,b.y1);if(k&&b.head&&k.z-g>=b.head)k.head=true}
   if(h&&(!k||h.t<k.t+.22))return{t:h.t,z:h.z,head:true};return k}
 rayHit=function(ox,oy,oz,dx,dy,dz,maxD){const W=wallDist(ox,oy,oz,dx,dy,dz,maxD);let best=null,bt=W.t;
-  for(const a of actors){if(a===player||!a.alive||a.gone||a.down)continue;const fx=a.px-ox,fy=a.py-oy,al=fx*dx+fy*dy;if(al<-1||al>bt+1.6)continue;const l=Math.hypot(dx,dy)||1e-6;if(Math.abs(fx*dy-fy*dx)/l>1.3)continue;
+  for(const a of actors){if(a===player||!a.alive||a.gone||a.down&&!palny20(a))continue;const fx=a.px-ox,fy=a.py-oy,al=fx*dx+fy*dy;if(al<-1||al>bt+1.6)continue;const l=Math.hypot(dx,dy)||1e-6;if(Math.abs(fx*dy-fy*dx)/l>1.3)continue;
     const q=trafCel17(a,ox,oy,oz,dx,dy,dz);if(!q||q.t<=.05||q.t>=bt)continue;bt=q.t;best={a,head:!!q.head}}
   return{actor:best&&best.a,head:best&&best.head,t:bt,wall:!best?W:null}};
 {const _f=fpsTarget;fpsTarget=function(D){if(!F3.active)return _f.apply(this,arguments);const cp=Math.cos(F3.pitch),r=rayHit(FP.x,FP.y,okoY17(),Math.cos(FP.a)*cp,Math.sin(FP.a)*cp,Math.sin(F3.pitch),D||20);if(r.actor)return r.actor;return(D||20)>3?null:_f.apply(this,arguments)}}
@@ -114,11 +114,11 @@ function cios17(w,vis,fw,h,moc){const B=BIAL17[vis]||BIAL17.pipe,o=F3.mel||F3.me
   F3.mel={w,vis,B,n,moc:!!moc,rodz,t:0,T,uder:(moc?.46:.34)*T,zad:false,stop:0,kon:TIME+T,mult:fw[1]*(moc?1.9:n===2?1.35:1)};F3.swing=0;
   sfx('swing');if(moc&&!muted&&AC)noise(AC.currentTime+.05,.2,'bandpass',420,.22,1);
   // doskok: krótki krok do wroga, na którego patrzysz
-  const ca=Math.cos(FP.a),sa=Math.sin(FP.a);let best=null,bv=0;for(const a of actors){if(a===player||!a.alive||a.gone||a.down||a.faction!=='hostile')continue;const dx=a.px-FP.x,dy=a.py-FP.y,d=Math.hypot(dx,dy);if(d>B.r+1||d<.1)continue;const f=(dx*ca+dy*sa)/d;if(f<.72)continue;const v=f*2-d*.4;if(!best||v>bv){best=a;bv=v}}
+  const ca=Math.cos(FP.a),sa=Math.sin(FP.a);let best=null,bv=0;for(const a of actors){if(a===player||!a.alive||a.gone||a.down&&!palny20(a)||a.faction!=='hostile')continue;const dx=a.px-FP.x,dy=a.py-FP.y,d=Math.hypot(dx,dy);if(d>B.r+1||d<.1)continue;const f=(dx*ca+dy*sa)/d;if(f<.72)continue;const v=f*2-d*.4;if(!best||v>bv){best=a;bv=v}}
   if(best){const dx=best.px-FP.x,dy=best.py-FP.y,d=Math.hypot(dx,dy);F3.mel.cel=best;if(F3.ground&&d>1.05){const v=Math.min(moc?7:5,(d-.95)*(moc?8.5:7));F3.vx+=dx/d*v;F3.vy+=dy/d*v}}
   player.lunge=.18;if(typeof tip3==='function')tip3('nozem','<b>Broń biała w 3D:</b> trzeci cios z rzędu jest najmocniejszy. Mocny cios: <b>prawy przycisk</b> albo „Celuj” na telefonie. Przerywa atak wroga. Cios w plecy boli bardziej.')}
 function trafCios17(o){const B=o.B,w=o.w,ca=Math.cos(FP.a),sa=Math.sin(FP.a),r=B.r+(o.rodz==='pch'?.2:0),luk=o.rodz==='pch'?Math.max(.8,B.luk):o.rodz==='gora'?.74:B.luk,ile=o.rodz==='pch'||o.rodz==='gora'?1:B.ile,L=[];
-  for(const a of actors){if(a===player||!a.alive||a.gone||a.down||(a.faction!=='hostile'&&a.faction!=='neutral'))continue;const dx=a.px-FP.x,dy=a.py-FP.y,d=Math.hypot(dx,dy),gr=a.giant?.45:0;if(d>r+gr)continue;const f=d<.35?1:(dx*ca+dy*sa)/d;if(f<luk-gr*.5)continue;
+  for(const a of actors){if(a===player||!a.alive||a.gone||a.down&&!palny20(a)||(a.faction!=='hostile'&&a.faction!=='neutral'))continue;const dx=a.px-FP.x,dy=a.py-FP.y,d=Math.hypot(dx,dy),gr=a.giant?.45:0;if(d>r+gr)continue;const f=d<.35?1:(dx*ca+dy*sa)/d;if(f<luk-gr*.5)continue;
     if(a.faction==='neutral'&&f<.93)continue;const z=okoY17()-.25-hWalk(FP.x,FP.y);if(z>(actorBox(a).y1||1)+.9)continue;const W=wallDist(FP.x,FP.y,okoY17()-.2,dx/(d||1),dy/(d||1),0,Math.max(.1,d-.3));if(W.t<d-.45)continue;L.push({a,d,v:f*1.5-d*.5+(a===o.cel?.4:0)})}
   for(let i=L.length-1;i>=0;i--)if(nie19(L[i].a))L.splice(i,1); // biała opaska: ludzi nie bijemy
   L.sort((p,q)=>q.v-p.v);if(!L.length&&o.t<o.T*.6)return;o.zad=true;F3.shots=(F3.shots||0)+1;
