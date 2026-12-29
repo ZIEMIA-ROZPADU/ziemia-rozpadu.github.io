@@ -1,9 +1,10 @@
 # Zmiany w grze
 
-## 121 · Łopata od Grabarza
+## 121 · Łopata od Grabarza i nowe napisy
 
 - **Lepsza łopata po 30 zakopanych ciałach.** Grabarz Dołek naostrzy ci saperkę i kopiesz cztery razy szybciej.
 - **Jeszcze lepsza po kolejnych 50.** Ciało zakopuje się samo, gdy tylko do niego podejdziesz. Jeśli miało przy sobie rzeczy, zostają na ziemi.
+- **Duże napisy ostrzegawcze wyglądają jak reszta gry:** starta czerwona farba z szablonu na ciemnej tabliczce z pasami. Są mniejsze i nie zasłaniają pola walki.
 - Ile ciał już zakopałeś, powie ci Grabarz. Ciała zakopane w starszych zapisach też się liczą.
 
 ## 120 · Promieniowanie i ciała, które wstają

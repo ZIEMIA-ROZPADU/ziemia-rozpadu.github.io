@@ -65,3 +65,4 @@
 - Kolejność i trudność online (od v120): `99zz9b-razem-trudnosc.js`. Prowadzi pierwszy w pokoju (`SH.st` ustawiane kilka sekund po wejściu, przedtem `WE21.tym`). `Q.akT` zmienia tylko prowadzący: nowe miejsce, które ustawia trudność, ma pytać o `gosc21()`.
 - Ogień (od v120): `99zz9c-ogien.js`, opis na górze pliku. Płomień w 2D rysuj przez `plomien21`, w 3D przez `addFlame`, kłęby i iskry przez `klab21`, `iskry21`, `strumien21`, `wybuch21`. Światło w 2D dodawane spoza głównej funkcji rysującej: `OSW.l.push(...)`, bo nazwa `lights` istnieje tylko w niej.
 - Łopata (od v121): `99zz9d-lopata.js`, `player.lop` i `player.kopN`, progi `LOP21`. Ciało zakopuje zawsze `zak20(c)`.
+- Duże napisy na środku (od v121): wygląd `.doomBanner` w `99zz9e-napisy.js` (ma pierwszeństwo przed bazą dzięki `#view`). Kolor farby `--fa`, pasów `--pa`.
