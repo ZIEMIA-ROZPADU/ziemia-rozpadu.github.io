@@ -1,5 +1,11 @@
 # Zmiany w grze
 
+## 121 · Łopata od Grabarza
+
+- **Lepsza łopata po 30 zakopanych ciałach.** Grabarz Dołek naostrzy ci saperkę i kopiesz cztery razy szybciej.
+- **Jeszcze lepsza po kolejnych 50.** Ciało zakopuje się samo, gdy tylko do niego podejdziesz. Jeśli miało przy sobie rzeczy, zostają na ziemi.
+- Ile ciał już zakopałeś, powie ci Grabarz. Ciała zakopane w starszych zapisach też się liczą.
+
 ## 120 · Promieniowanie i ciała, które wstają
 
 **Promieniowanie**
