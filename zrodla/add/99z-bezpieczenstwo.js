@@ -38,7 +38,7 @@ function rate12(id,ev){const L=LIM12[ev];if(!L)return false;const k=id+'|'+ev,t=
 const beast12=(()=>{let S=null;return b=>{if(!b)return true;if(!S){S=new Set(['dog','pies','rat','drone','ghost','cow']);for(const k in ETYPE)if(ETYPE[k].beast)S.add(ETYPE[k].beast);for(const a of actors)if(a.beast)S.add(a.beast)}return S.has(b)}})();
 function pres12(p){if(!p||typeof p!=='object')return{g:0};let c;try{c=net12(p)}catch(e){return{g:0}}const o={};for(const k of['g','n','x','y','hp','mh','lv','c','d','w','f','dw','L','fx','fy','st','sw'])if(k in c&&typeof c[k]!=='object')o[k]=c[k];
   if(typeof c.ub==='string'&&c.ub.length<90){const u=c.ub.split(',');if(u.length===5&&u.every((k,i)=>k===''||own12(ITEMS,k)&&ITEMS[k].type==='armor'&&armorSlot(k)===U20S[i]))o.ub=c.ub}
-  if(o.st!=null){const n=Date.now();o.st=clamp(+o.st||n,n-864e5,n)}
+  if(o.st!=null){const n=Date.now();o.st=clamp(+o.st||n,n-864e5,n+1728e5)}
   if(Array.isArray(c.fo))o.fo=c.fo.slice(0,4).filter(f=>Array.isArray(f)&&f.length>=5&&(f[0]===''||own12(LOOK,f[0]))&&beast12(f[1])&&(f[7]==null||/^\w{0,16}$/.test(f[7]))).map(f=>[String(f[0]),String(f[1]||''),+f[2],+f[3],f[4]<0?-1:1,cleanTxt(f[5],20),f[6]?1:0,String(f[7]||'')]);
   if(Array.isArray(c.tr)&&c.tr.length===5&&c.tr.every(v=>Number.isFinite(v)))o.tr=[clamp(c.tr[0],WX0,WX1),clamp(c.tr[1],0,MH),clamp(c.tr[2],-10,10),clamp(c.tr[3],-3,12),clamp(c.tr[4],-1,1)];
   return o}

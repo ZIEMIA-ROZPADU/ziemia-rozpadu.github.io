@@ -9,7 +9,7 @@ const AKT={s:{n:'Easy',hp:.7,dm:.55,el:.4,xp:1,lk:0,d:'Wrogowie mają o 30% mnie
 const aktNr=()=>!Q?1:Q.a3>=1?3:Q.main>=3?2:1;
 let AKSEL='n';try{const s=localStorage.getItem('zr-akt');if(AKT[s])AKSEL=s}catch(e){}
 const aktT=(n=aktNr())=>AKT[Q&&Q.akT&&Q.akT[n]]||AKT.n;
-const aktSet=(n,k,cicho)=>{if(!AKT[k])return;Q.akT=Object.assign({},Q.akT,{[n]:k});AKSEL=k;try{localStorage.setItem('zr-akt',k)}catch(e){}if(!cicho)log(`Akt ${['','I','II','III'][n]}: trudność „${AKT[k].n}”. Działa na wrogów, których jeszcze nie spotkałeś.`,'l-sys')};
+let aktSet=(n,k,cicho)=>{if(!AKT[k])return;Q.akT=Object.assign({},Q.akT,{[n]:k});AKSEL=k;try{localStorage.setItem('zr-akt',k)}catch(e){}if(!cicho)log(`Akt ${['','I','II','III'][n]}: trudność „${AKT[k].n}”. Działa na wrogów, których jeszcze nie spotkałeś.`,'l-sys')};
 {const _n=newGame;newGame=function(){const r=_n.apply(this,arguments);try{Q.akT={1:AKSEL};Q.el=1+Math.floor(Math.random()*1e6);PT.t=45}catch(e){}return r}}
 
 /* ---------- A. doświadczenie ---------- */

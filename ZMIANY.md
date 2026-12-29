@@ -16,12 +16,20 @@
 - **Popromieńce.** Niezakopany człowiek po kilku minutach wstaje. Zaraża i rozsiewa chmury. Zwykła broń tylko go przewraca, zabija go wyłącznie ogień.
 - **Golem popromienny.** Gdy spotkają się trzy popromieńce, łączą się w jednego wielkiego. Każdy następny go powiększa.
 - **Ogień:** koktajl Mołotowa, pochodnia i miotacz ognia „Smok Wawelski”.
+- **Nowy wygląd ognia w widoku z góry i w 3D:** żywe płomienie, kłęby ognia przy wybuchach, iskry, żar i osmalona ziemia. Tak samo płoną ogniska, a kto się pali, ten płonie naprawdę.
 - **Zakopywanie:** mając saperkę, zabierz rzeczy ze zwłok i kliknij je jeszcze raz.
 
 **Misja i postacie**
 
 - **Grabarz.** Nowa misja w trzech etapach u Grabarza Dołka, na małym cmentarzu za bramą Zajezdni. Potem płaci za każde zakopane ciało.
 - **Dudek w klatce.** Siedzi przy bramie na wieczność za to, że podawał się za autora nazwy gry.
+
+**Gra we wspólnym świecie**
+
+- **We wspólnej grze wszyscy grają na trudności osoby, która była w niej pierwsza.** Dotyczy to siły wrogów, promieniowania i gnicia ciał. Gdy dołączasz, gra mówi, na jakiej trudności gracie i kto ją ustala.
+- Trudność w trakcie wspólnej gry zmienia tylko ta osoba. Kartę nowego aktu też widzi tylko ona.
+- Pierwszy jest ten, kto pierwszy wszedł z grą do pokoju, a nie ten, kto najdawniej włączył grę. Założyciel pokoju nie traci już swojego świata na rzecz kogoś, kto dołączył później.
+- Po powrocie do swojego świata masz znowu swoją trudność.
 
 **Zajezdnia i warsztat**
 

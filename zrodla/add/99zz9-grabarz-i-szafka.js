@@ -37,14 +37,14 @@ function sklep120(){const D=(T,L)=>{for(const[id,qty]of L)if(T&&!T.some(e=>e.id=
 
 /* ---------- B. wygląd broni ---------- */
 WYG20.pochodnia=WYG20.miotacz=1;RANGED_VIS.miotacz=P2R.miotacz=1;P2LG.miotacz=1;P2WM.pochodnia=18;OBR20.pochodnia=-.3;
-const plom20=(c,x,y,s)=>{for(const[k,w,h]of[['#c8381a',4.4,11],['#f0902a',3,8],['#ffe28a',1.6,4.6]]){const q=Math.sin(TIME*13+x)*1.4;c.fillStyle=k;c.beginPath();c.moveTo(x-w*s,y);c.quadraticCurveTo(x-w*s*1.1+q*.3,y-h*s*.5,x+q,y-h*s);c.quadraticCurveTo(x+w*s*1.1+q*.3,y-h*s*.5,x+w*s,y);c.quadraticCurveTo(x,y+w*s*.7,x-w*s,y);c.fill()}};
+const plom20=(c,x,y,s)=>plomien21(c,x,y+2*s,17*s,3,1);
 MEL20.pochodnia=(st,c)=>{st(-4,12,2.1,'#8a6238');p2Poly([[11,-2.4],[17,-3],[18,0],[17,3],[11,2.4]],'#3a2c1e');const m=c.getTransform(),f=m.a*m.d-m.b*m.c<0?-1:1,A=Math.atan2(m.b,m.a);c.save();c.translate(17,0);c.rotate(f>0?-A:A);if(f<0)c.scale(1,-1);plom20(c,0,1.5,1);c.restore()};
 P2W.miotacz={r:[[-8,-1,7,3.4,'#262a2c'],[-1.6,.4,2.4,3.6,'#6a4426'],[-2,-2.6,13,3.4,'#33383b'],[6.4,.6,2.2,3.2,'#6a4426'],[11,-3.2,6,4.6,'#6e5a48'],[17,-2.7,1.8,3.6,'#2a2624'],[18.8,-1.6,1.3,1.6,'#ffb04a'],[0,-4,3,1.4,'#b88a34']],m:20};
-BIA20.pochodnia=(m,T)=>{m(cyl3(.016,.02,.52,8),T.dr,0,.2,0);m(cyl3(.04,.028,.15,10),T.cz,0,.5,0);for(const y of[.45,.5,.55])m(new THREE.TorusGeometry(.038,.004,5,12),T.st,0,y,0).rotation.x=Math.PI/2;const F=(r,h,c,y)=>{const o=m(new THREE.ConeGeometry(r,h,9),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.86,depthWrite:false}),0,y,0);o.castShadow=false};F(.055,.26,0xe04a18,.68);F(.036,.18,0xffa030,.65);F(.018,.1,0xfff0a8,.62)};
+BIA20.pochodnia=(m,T)=>{m(cyl3(.016,.02,.52,8),T.dr,0,.2,0);m(cyl3(.04,.028,.15,10),T.cz,0,.5,0);for(const y of[.45,.5,.55])m(new THREE.TorusGeometry(.038,.004,5,12),T.st,0,y,0).rotation.x=Math.PI/2};
 GUN20.miotacz=(m,T,Q,g)=>{m(cyl3(.02,.02,.36,12),Q.cs,0,.03,-.2,Math.PI/2);m(cyl3(.032,.032,.14,14),Q.rd,0,.03,-.42,Math.PI/2);for(let i=0;i<4;i++)m(cyl3(.034,.034,.008,14),T.black,0,.03,-.37-i*.032,Math.PI/2);m(cyl3(.038,.026,.045,14),Q.dk,0,.03,-.51,-Math.PI/2);m(cyl3(.026,.026,.004,12),new THREE.MeshBasicMaterial({color:0xff9a3a}),0,.03,-.533,Math.PI/2);m(cyl3(.004,.004,.3,6),Q.mo,.026,.006,-.36,Math.PI/2);
   m(box(.03,.09,.036),T.wood,0,-.04,.01,.25);m(box(.03,.08,.036),T.wood,0,-.03,-.26);m(cyl3(.018,.018,.012,12),Q.mo,0,.062,-.1);for(const s of[-1,1]){m(cyl3(.03,.03,.2,12),matC(s<0?'#8a2a1a':'#7a5a1c',{metalness:.35,roughness:.5}),s*.034,-.02,.16,Math.PI/2);m(sph(.03,10),matC(s<0?'#8a2a1a':'#7a5a1c',{metalness:.35,roughness:.5}),s*.034,-.02,.26)}m(new THREE.TorusGeometry(.05,.009,6,12,Math.PI),T.black,0,.03,.03,0,Math.PI/2,0);g._tip=.53;g._grip=V3(0,-.045,.015);g._fore=V3(0,-.03,-.26)};
 /* pochodnia świeci tam, gdzie jest gracz */
-{const _d=drawActor;drawActor=function(a){const r=_d.apply(this,arguments);if(a===player&&a.alive&&a.weapon&&a.weapon.id==='pochodnia'&&!FP.on){const s=iso(a.px,a.py);lights.push({x:s.x+8*a.facing,y:s.y-34,r:190+Math.sin(TIME*9)*8,c:'255,160,70',i:.75})}return r}}
+{const _d=drawActor;drawActor=function(a){const r=_d.apply(this,arguments);if(a===player&&a.alive&&a.weapon&&a.weapon.id==='pochodnia'&&!FP.on){const s=iso(a.px,a.py);OSW.l.push({x:s.x+8*a.facing,y:s.y-34,r:190+Math.sin(TIME*9)*8,c:'255,160,70',i:.75})}return r}}
 
 /* ---------- C. szafka ---------- */
 const SZF20={max:60,xy:[[12,33],[10,33],[13,33],[12,34],[9,33],[10,34],[13,34]],at:null,zm:0,tab:null},SZG20=[['weapon','Broń'],['helm','Głowa'],['kamizelka','Tułów'],['plaszcz','Płaszcz'],['rekawice','Dłonie'],['buty','Stopy']];
