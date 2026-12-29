@@ -1,11 +1,20 @@
 # Zmiany w grze
 
-## 121 · Łopata od Grabarza i nowe napisy
+## 121 · Łopata od Grabarza i ładniejszy widok z góry
 
 - **Lepsza łopata po 30 zakopanych ciałach.** Grabarz Dołek naostrzy ci saperkę i kopiesz cztery razy szybciej.
 - **Jeszcze lepsza po kolejnych 50.** Ciało zakopuje się samo, gdy tylko do niego podejdziesz. Jeśli miało przy sobie rzeczy, zostają na ziemi.
 - **Duże napisy ostrzegawcze wyglądają jak reszta gry:** starta czerwona farba z szablonu na ciemnej tabliczce z pasami. Są mniejsze i nie zasłaniają pola walki.
 - Ile ciał już zakopałeś, powie ci Grabarz. Ciała zakopane w starszych zapisach też się liczą.
+
+**Widok z góry**
+
+- **Światło zależy od pory dnia.** Chłodny świt, jasne południe i pomarańczowy zachód z długimi cieniami.
+- **Nocą świecą latarnie i okna w Zajezdni.** Latarnie widać z daleka, a pod nimi leży plama światła.
+- **Bohatera i wrogów łatwiej odróżnić od tła.** Mają delikatny obrys i mocniejszy cień pod nogami.
+- Głazy znowu widać. Wcześniej było widać tylko ciemną plamę, a przejść się nie dało.
+- Cel i podpowiedź po lewej mają ciemne tło, więc dobrze się czytają na każdym terenie.
+- Pasek szybkiego użycia nie zasłania już napisu podczas walki.
 
 ## 120 · Promieniowanie i ciała, które wstają
 

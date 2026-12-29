@@ -66,3 +66,4 @@
 - Ogień (od v120): `99zz9c-ogien.js`, opis na górze pliku. Płomień w 2D rysuj przez `plomien21`, w 3D przez `addFlame`, kłęby i iskry przez `klab21`, `iskry21`, `strumien21`, `wybuch21`. Światło w 2D dodawane spoza głównej funkcji rysującej: `OSW.l.push(...)`, bo nazwa `lights` istnieje tylko w niej.
 - Łopata (od v121): `99zz9d-lopata.js`, `player.lop` i `player.kopN`, progi `LOP21`. Ciało zakopuje zawsze `zak20(c)`.
 - Duże napisy na środku (od v121): wygląd `.doomBanner` w `99zz9e-napisy.js` (ma pierwszeństwo przed bazą dzięki `#view`). Kolor farby `--fa`, pasów `--pa`.
+- Światło w 2D (od v121): `99zz9f-swiatlo2d.js`, opis na górze pliku. Barwa dnia w `DZ22`, obrys postaci w `jaki22` i `obrys22` (postać rysuje się wtedy na osobnym płótnie, więc w `p2Human` i `p2Quad` rysuj po `c`, nie po `ctx`). Obrazek 2D budowany z brył 3D musi powstawać przy `T18.flat=1`, inaczej wysokość terenu wypchnie go z kadru.
