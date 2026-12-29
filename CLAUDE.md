@@ -67,3 +67,5 @@
 - Łopata (od v121): `99zz9d-lopata.js`, `player.lop` i `player.kopN`, progi `LOP21`. Ciało zakopuje zawsze `zak20(c)`.
 - Duże napisy na środku (od v121): wygląd `.doomBanner` w `99zz9e-napisy.js` (ma pierwszeństwo przed bazą dzięki `#view`). Kolor farby `--fa`, pasów `--pa`.
 - Światło w 2D (od v121): `99zz9f-swiatlo2d.js`, opis na górze pliku. Barwa dnia w `DZ22`, obrys postaci w `jaki22` i `obrys22` (postać rysuje się wtedy na osobnym płótnie, więc w `p2Human` i `p2Quad` rysuj po `c`, nie po `ctx`). Obrazek 2D budowany z brył 3D musi powstawać przy `T18.flat=1`, inaczej wysokość terenu wypchnie go z kadru.
+- Budynki, drzewa i plac w 2D (od v121): `99zz9g-swiat2d.js`, opis na górze pliku. Tylko wygląd. Dachy zasłaniają wyłącznie pola, których gracz nie widzi.
+- Tramwaj w 2D (od v121): `99zz9h-tramwaj2d.js`. Ten sam `wagon18` co w 3D, miejsce z `TOR18.P[Q.tramK]`, nie blokuje przejścia. Rozmiary rzeczy w 2D i 3D mają się zgadzać.
