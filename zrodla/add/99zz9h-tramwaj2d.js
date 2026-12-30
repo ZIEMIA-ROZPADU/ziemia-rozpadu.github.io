@@ -5,7 +5,7 @@
    Latarnie na dworze są w 3D wyższe niż w dawnym 2D: LAT22 = ile razy. */
 const WG22={al:1,t:0},LAT22=1.5;
 const wagSpr22=(ok,oy,jazda)=>sxGet(['wg22',ok?1:0,oy,jazda?1:0].join(),()=>{const pl=T18.flat;T18.flat=1;try{return sxGuard(()=>{const g=wagon18({L:WAG.L,drz:WAG.drz,ok,kab:1,seed:17,nr:'17',cel:ok?'LINIA 17':'ZJAZD'}),G=new THREE.Group();drzwi18(g,jazda?0:.9);g.rotation.y=oy?-Math.PI/2:0;G.add(g);return G})}finally{T18.flat=pl}},null,e=>{const g=e.cv.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(58,46,34,.2)';g.fillRect(0,0,e.cv.width,e.cv.height);g.restore();sxInk(e)});
-const wagTu22=()=>{if(!Q||!g2Surf()||mpLayer()!==0||STW.on||state.mode==='title')return null;const k=clamp(Q.tramK|0,0,TOR18.P.length-1),[o,x,y]=TOR18.P[k];return{k,x,y,oy:o==='x'?0:1,ok:trHas(0)}};
+const wagTu22=()=>null;                                 // od v121 tramwaju w bazie nie ma; po linii jeździ drezyna (99zz9m-drezyna.js)
 // (x,y) → [wzdłuż, w bok] wagonu
 const wagLok22=(w,x,y)=>w.oy?[y-w.y,x-w.x]:[x-w.x,y-w.y],wagNa22=(x,y)=>{const w=wagTu22();if(!w)return null;const[a,b]=wagLok22(w,x,y);return Math.abs(a)<WAG.L/2+.2&&Math.abs(b)<1?w:null};
 {const _t=trCar;trCar=function(c,ok,x){if(c!==ctx||FP.on)return _t.apply(this,arguments);const e=wagSpr22(ok,0,1);if(!e)return _t.apply(this,arguments);sxSoft(c,0,2,170,.42);sxPut(c,e,0,0,false)}}

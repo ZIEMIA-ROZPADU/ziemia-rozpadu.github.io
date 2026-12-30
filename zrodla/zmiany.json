@@ -53,7 +53,7 @@
  ],
  [
   "function mp(x,y){if(x<0)",
-  "/* v121: Zajezdnia ma własny, większy plan w świecie (BAZ). Pole starego planu (3..19, 15..33) trafia do niej przez bazMp:\n   ważne miejsca wprost z tabeli BAZ.T, reszta proporcjonalnie. Odwrotnie: stare(). Budynki stawia 99zz9i-zajezdnia-plan.js. */\nconst BAZ={x0:3,y0:19,x1:34,y1:47,T:{'7,19':[27,24],'6,18':[24,22],'9,18':[29,22],'14,21':[30,40],'13,20':[29,39],'18,23':[32,38],'11,28':[13,33],'14,29':[16,40],'12,31':[15,27],'13,32':[16,28],'17,25':[31,30],'15,24':[31,28],'15,26':[24,29],'17,18':[28,22],'4,24':[20,28],'11,24':[20,33],'14,24':[29,27],'7,27':[10,31],'17,22':[32,33],'18,28':[33,40],'12,25':[25,33],'20,25':[36,37],'20,24':[36,36],'8,25':[13,32],'17,26':[30,38]}};\nconst bazW=(x,y)=>x>=BAZ.x0&&x<=BAZ.x1&&y>=BAZ.y0&&y<=BAZ.y1;\nfunction bazMp(x,y){if(x<3||x>19||y<15||y>33)return null;const t=BAZ.T[x+','+y];return t?{x:t[0],y:t[1]}:{x:Math.round(3+(x-3)*31/16),y:Math.round(19+(y-15)*28/18)}}\nfunction mp(x,y){const bz=bazMp(x,y);if(bz)return bz;if(x<0)"
+  "/* v121: Zajezdnia ma własny, większy plan w świecie (BAZ). Pole starego planu (3..19, 15..33) trafia do niej przez bazMp:\n   ważne miejsca wprost z tabeli BAZ.T, reszta proporcjonalnie. Odwrotnie: stare(). Budynki stawia 99zz9i-zajezdnia-plan.js. */\nconst BAZ={x0:3,y0:19,x1:34,y1:47,T:{'7,19':[27,24],'6,18':[24,22],'9,18':[29,22],'14,21':[30,40],'13,20':[29,39],'18,23':[32,38],'11,28':[13,33],'14,29':[16,40],'12,31':[15,27],'13,32':[16,28],'17,25':[31,30],'15,24':[31,28],'15,26':[24,29],'17,18':[28,22],'4,24':[19,28],'11,24':[31,27],'14,24':[29,27],'7,27':[10,31],'17,22':[32,33],'18,28':[33,40],'12,25':[25,33],'20,25':[36,37],'20,24':[36,36],'8,25':[13,32],'17,26':[30,38]}};\nconst bazW=(x,y)=>x>=BAZ.x0&&x<=BAZ.x1&&y>=BAZ.y0&&y<=BAZ.y1;\nfunction bazMp(x,y){if(x<3||x>19||y<15||y>33)return null;const t=BAZ.T[x+','+y];return t?{x:t[0],y:t[1]}:{x:Math.round(3+(x-3)*31/16),y:Math.round(19+(y-15)*28/18)}}\nfunction mp(x,y){const bz=bazMp(x,y);if(bz)return bz;if(x<0)"
  ],
  [
   "function stare(x,y){return GEOW&&ground&&ground.B?polePl(Math.round(x),Math.round(y)):{x,y}}",
@@ -114,5 +114,9 @@
  [
   "for(const[x,y]of[[16,36],[16,38]]){const spot",
   "for(const[x,y]of[[30,36],[30,38]]){const spot"
+ ],
+ [
+  "if(f.bark){ctx.font='500 11px \"IBM Plex Mono\", monospace';const w=ctx.measureText(f.text).width+14;ctx.fillStyle='rgba(16,12,9,.88)';ctx.fillRect(f.x-w/2,yy-13,w,19);ctx.strokeStyle='rgba(106,79,55,.9)';ctx.lineWidth=1;ctx.strokeRect(f.x-w/2+.5,yy-12.5,w-1,18);",
+  "if(f.bark){const q=f.sc||1,hq=19*q;ctx.font=`${q>1?700:500} ${11*q}px \"IBM Plex Mono\", monospace`;const w=ctx.measureText(f.text).width+14*q;ctx.fillStyle='rgba(16,12,9,.88)';ctx.fillRect(f.x-w/2,yy-13*q,w,hq);ctx.strokeStyle=q>1?'rgba(200,140,60,.95)':'rgba(106,79,55,.9)';ctx.lineWidth=1;ctx.strokeRect(f.x-w/2+.5,yy-13*q+.5,w-1,hq-1);"
  ]
 ]

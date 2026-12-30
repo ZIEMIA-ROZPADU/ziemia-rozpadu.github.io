@@ -7,7 +7,7 @@
 - **Każdy budynek ma swoją działkę** i jest prawdziwym domem z drzwiami i wnętrzem. Dopóki go nie zbudujesz, stoi tam namiot albo plac budowy.
 - **Nowe mury:** kontenery, betonowy płot, blachy, opony, wagony mieszkalne z kwiatami w oknach i dwie bramy z latarniami. W 3D stoją te same mury.
 - **Nowe nawierzchnie i drobiazgi w widoku z góry:** trylinka, bruk, deski, stalowa podłoga hali, pranie na sznurze, ławki z bali, drewno, rowery i szyldy.
-- **Tramwaj do skłotu** jedzie teraz prosto przez bazę i wyjeżdża zachodnią bramą.
+- **Linia 17 naprawdę jeździ po mapie.** Zamiast filmiku cała drużyna wsiada na drezynę i przejeżdża po torach od przystanku do przystanku, w widoku z góry i w 3D. Jazdę możesz pominąć. Tramwaju w bazie już nie ma, więc nic nie zasłania placu.
 - Stare zapisy działają. Twoje budynki przenoszą się na nowe działki, a za wieżyczki, które stały w złym miejscu, dostajesz zwrot materiałów.
 
 **Naprawione zapisy**
@@ -16,8 +16,12 @@
 - **Fikoł znowu siedzi w Taborze**, a nie pod bramą Zajezdni.
 - Popsute wcześniej zapisy gra naprawia sama przy wczytaniu.
 
-**Łopata i napisy**
+**Ciała i Grabarz**
 
+- **Szczury ścierwojady przychodzą dużo później i rzadziej.** Najpierw masz kilka minut, żeby zakopać ciało.
+- **Grabarz Dołek woła cię z daleka**, a nad nim pojawia się tekst. Nie zasłania go już drzewo.
+
+**Łopata i napisy**
 
 - **Lepsza łopata po 30 zakopanych ciałach.** Grabarz Dołek naostrzy ci saperkę i kopiesz cztery razy szybciej.
 - **Jeszcze lepsza po kolejnych 50.** Ciało zakopuje się samo, gdy tylko do niego podejdziesz. Jeśli miało przy sobie rzeczy, zostają na ziemi.
@@ -32,7 +36,7 @@
 - **Budynki wyglądają na zrujnowane:** odpadający tynk, gzymsy, wyrwy w murach i resztki dachów. Dach znika, gdy zajrzysz do środka.
 - **Nowe drzewa:** brzozy, sosny, drzewa liściaste i złamane pnie. Kołyszą się na wietrze, a między nimi rosną krzaki.
 - **Plac w Zajezdni** ma popękane płyty, trawę w szczelinach, koleiny i kałuże, w których odbijają się przechodnie.
-- **Siedemnastka jest tak duża jak w 3D** i stoi na torach przy przystanku. Kliknij wagon, żeby wybrać, dokąd jedziesz. Latarnie też mają teraz ten sam wzrost w obu widokach.
+- **Latarnie i wraki tramwajów mają teraz tę samą wielkość** w obu widokach.
 - Głazy znowu widać. Wcześniej było widać tylko ciemną plamę, a przejść się nie dało.
 - Cel i podpowiedź po lewej mają ciemne tło, więc dobrze się czytają na każdym terenie.
 - Pasek szybkiego użycia nie zasłania już napisu podczas walki.

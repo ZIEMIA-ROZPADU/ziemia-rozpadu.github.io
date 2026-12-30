@@ -52,7 +52,7 @@ function hist4(){const L=[],P=(r,t,g)=>L.push({r,t,g:g||0});
   if(Q.main>=4)P('Żelazna Kolumna','Konwój rozbił się o bramę Zajezdni.',1);
   if(Q.a3===6)P('Lunapark','Megafony ogłosiły koniec sezonu. Siwi zasnęli bez jednego strzału.',2);else if(Q.a3===5)P('Lunapark','Siwy Pochód doszedł do bramy i tam się skończył.',1);
   if(mtEnd())P('MATKA',{wyl:'Głos, który liczył ludzi przez trzydzieści lat, zamilkł.',prog:'MATKA pilnuje pomp, a nie ludzi.',soj:'Zajezdni nie ma już w spisie. Inni w nim zostali.'}[Q.mt],{wyl:1,prog:2,soj:-3}[Q.mt]);
-  if(Q.tramFin)P('Linia 17','Wszystkie osiem przystanków działa. Kaśka usłyszała głos ojca.',2);else if(trN()>0)P('Linia 17',`Siedemnastka jeździ. Naprawione przystanki: ${trN()} z ${TRS.length}.`);
+  if(Q.tramFin)P('Linia 17','Wszystkie osiem przystanków działa. Kaśka usłyszała głos ojca.',2);else if(trN()>0)P('Linia 17',`Linia 17 działa. Naprawione przystanki: ${trN()} z ${TRS.length}.`);
   if(ozN())P('Zajezdnia',`${OZ_LV[ozLv()][1]}: ${ozPop()} mieszkańców, nowe budowle: ${ozN()}.`,1);
   if(Q.rop&&Q.rop.done)P('Kapitan Ropień','Ropień jest wolny i znowu marudzi przez radio.',1);
   if((Q.rjRuns|0)>0&&rjSt()>=5)P('Rajd I','Wielkie Pływanie skończone, a ludek dopłynął.');if(Q.bxDone)P('Rajd II','Bunkier Ciepłego wyczyszczony do ostatniego poziomu.');
@@ -90,7 +90,7 @@ const ZL={
   dre:{t:n=>`Przynieś na tablicę: drewno ×${n}`,n:[4,8],it:'drewno'},
   czs:{t:n=>`Przynieś na tablicę: części ×${n}`,n:[2,4],it:'czesci'},
   kro:{t:n=>`Przejdź ${n} pól`,n:[250,420],ev:'krok'},
-  tra:{t:n=>`Przejedź się Siedemnastką`,n:[1,1],ev:'tram',c:()=>trN()>=2}};
+  tra:{t:n=>`Przejedź się drezyną linii 17`,n:[1,1],ev:'tram',c:()=>trN()>=2}};
 const day4=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 SH_EX.add('zl');
 const LS4={g(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -133,7 +133,7 @@ const ACH=[
  ['hela','Bukiet z drutu','Namów Kaśkę, żeby sama powiedziała Heli.',()=>iq4('l')==='sama'],
  ['rzesa','Swój na moczarach','Zawrzyj sojusz z Bractwem Rzęsy.',()=>Q.rzesa===2],
  ['ropien','Pacjent wypisany','Uwolnij Kapitana Ropnia.',()=>!!(Q.rop&&Q.rop.done)],
- ['tram','Proszę wsiadać','Uruchom Siedemnastkę.',()=>trHas(0)],
+ ['tram','Proszę wsiadać','Uruchom linię 17.',()=>trHas(0)],
  ['linia','Ostatni kurs','Napraw całą linię 17 i oddaj taśmę.',()=>!!Q.tramFin],
  ['dom','Drzwi z kluczem','Zbuduj pierwszą budowlę w Zajezdni.',()=>ozN()>=1],
  ['miasto','Miasto Zajezdnia','Rozbuduj Zajezdnię do miasta.',()=>ozLv()>=3],

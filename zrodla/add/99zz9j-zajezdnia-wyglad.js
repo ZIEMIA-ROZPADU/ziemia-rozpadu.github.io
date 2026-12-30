@@ -88,9 +88,11 @@ const naw121=(k,a,b,br)=>spr22(['nw',k,a,b,br].join(),70,38,35,18.5,g=>{const R=
 function naw121m(){if(NAW121.gen===WORLD_GEN&&NAW121.w===walls)return NAW121;NAW121.gen=WORLD_GEN;NAW121.w=walls;const M=NAW121.m=new Map(),u=(x,y,k)=>{const i=idx(x,y);if(!walls[i]||walls[i].t==='bus'&&walls[i].hal)M.set(i,[k])};
   B121(20,27,33,33,(x,y)=>u(x,y,'try'));B121(4,38,33,40,(x,y)=>{if(y>38||x>26)u(x,y,'bruk')});for(let y=26;y<=33;y++)for(const x of[19,20])if(y<30&&ground[idx(x,y)]!=='concrete')u(x,y,'bruk');
   B121(3,36,33,37,(x,y)=>u(x,y,'zuz'));B121(8,30,14,33,(x,y)=>u(x,y,'zuz'));B121(6,22,17,28,(x,y)=>u(x,y,y===24?'kanal':'bla'));for(let y=30;y<=33;y++)u(14,y,'deski');for(let x=8;x<=14;x++)u(x,30,'deski');
-  B121(27,34,31,34,(x,y)=>M.set(idx(x,y),['kraw','pasy']));
   const F=x=>M.get(x)&&M.get(x)[0];for(const[i,q]of M){const x=xOf(i),y=yOf(i),k=q[0];if(!['try','bruk','zuz'].includes(k)){q.br=0;continue}const o=(a,b)=>{const j=idx(x+a,y+b);return F(j)||walls[j]&&k!=='zuz'?0:1};q.br=o(0,-1)|o(1,0)<<1|o(0,1)<<2|o(-1,0)<<3}
   return NAW121}
+
+/* nawierzchnie rysują się przed torami, żeby szyny zostały na wierzchu */
+{const _d=detDraw2D;detDraw2D=function(Lx,Rx,Ty,By){try{if(state.mode!=='title'&&Q&&g2Surf()&&!SX.off&&!SX.fail)for(const[i,q]of naw121m().m){if(!explored[i])continue;const x=xOf(i),y=yOf(i),sx=(x-y)*TW/2,sy=(x+y)*TH/2;if(sx<Lx-40||sx>Rx+40||sy<Ty-20||sy>By+20)continue;for(const k of q)put22(ctx,naw121(k,x%7,y%7,k===q[0]?q.br|0:0),sx,sy,!visible[i])}}catch(e){immErr('nw121',e)}return _d.apply(this,arguments)}}
 
 /* ---------- D. ozdoby ---------- */
 const lin121=(g,k,w,...p)=>{g.strokeStyle=k;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
@@ -108,15 +110,14 @@ const oz121=(k,v)=>spr22('oz'+k+v,130,120,65,100,g=>{const R=mulberry32(hs(k)+v*
     g.save();g.transform(1,.5,0,1,0,-30);if(v){ell(g,0,0,10,10,'#15100c');ell(g,0,0,8.8,8.8,'#e8dfc6');lin121(g,'#1a1410',1.6,0,0,3.6,4);lin121(g,'#1a1410',1,0,0,6.4,-1.4)}else for(let i=0;i<3;i++){g.fillStyle=['#c8b890','#a8543a','#7a8a80'][i];g.fillRect(-15+i*10,-9+(i%2)*3,8.6,12);g.fillStyle='rgba(20,14,10,.6)';for(let j=0;j<3;j++)g.fillRect(-13.6+i*10,-6+(i%2)*3+j*2.6,5.6-j,1)}g.restore()}
 },1);
 /* [rodzaj, odmiana, x, y, dz, etap: 0 zawsze, 1 po wodzie, 'dom1' po budowie] — x,y ułamkowe, dz = poprawka kolejności */
-const OZB121=[['lawa',0,24.1,31.1,0,0],['lawa',1,26,29.2,0,0],['lawa',1,24.2,29.1,0,0],['drewno',0,19.6,28.9,0,0],['drewno',1,4.6,27,0,0],['pranie',0,9.4,45.9,0,0],['pranie',1,23.6,45.9,0,1],['rower',0,22.2,27.2,0,0],['rower',1,27,40.6,0,'dom2'],
-  ['donica',0,22.1,26.9,0,0],['donica',1,25,27,0,0],['donica',2,27,27,0,0],['donica',1,13.1,40.6,0,'dom1'],['donica',3,11,40.6,0,'dom1'],['donica',2,17,40.6,0,'dom2'],['donica',4,5,40.6,0,'dom3'],['donica',5,24,40.6,0,'szkola'],['donica',0,20.2,31.1,0,'ambul'],
+const OZB121=[['lawa',0,24.1,31.1,0,0],['lawa',1,26,29.2,0,0],['lawa',1,24.2,29.1,0,0],['drewno',0,24.4,33.3,0,0],['drewno',1,4.6,27,0,0],['pranie',0,9.4,45.9,0,0],['pranie',1,23.6,45.9,0,1],['rower',0,32.6,27.2,0,0],['rower',1,27,40.6,0,'dom2'],
+  ['donica',0,22.9,27.4,0,0],['donica',1,25,27,0,0],['donica',2,27,27,0,0],['donica',1,13.1,40.6,0,'dom1'],['donica',3,11,40.6,0,'dom1'],['donica',2,17,40.6,0,'dom2'],['donica',4,5,40.6,0,'dom3'],['donica',5,24,40.6,0,'szkola'],['donica',0,20.2,31.1,0,'ambul'],
   ['taczka',0,7.3,32.2,0,0],['taczka',0,7.6,28,0,1],['skrzynki',0,32.2,40.6,0,0],['skrzynki',1,28.2,38.8,0,0],['skrzynki',2,12.2,26.2,0,1]];
 // na ścianach południowych (widoczna strona +y): [rodzaj, odmiana, x pola, y pola, etap, warunek]
 const OZS121=[['szyld',1,12,29,'kaska'],['tlo',0,7,29,0],['szyld',4,29,26,0],['tlo',1,24,26,0],['szyld',2,17,33,'ambul'],['krzyz',0,16,33,'ambul'],['szyld',3,24,45,'szkola'],['szyld',0,30,45,'bar']];
 const ozW121=w=>!w||(w===1?Q.main>=2:w==='kaska'?!!npcAt('mech'):ozHas(w));
 {const _id=immDraws;immDraws=function(draws,lights,Lx,Rx,Ty,By){const r=_id.apply(this,arguments);try{if(state.mode==='title'||!g2Surf()||SX.off||SX.fail||!Q||!NAW121)return r;const a=iso(3,47),b=iso(34,19),c=iso(3,19),d=iso(34,47);if(a.x-60>Rx||b.x+60<Lx||c.y-120>By||d.y+60<Ty)return r;
-  const hi=immHi(),M=naw121m().m,F=[],nt=nightF();for(const[i,q]of M){if(!explored[i])continue;const x=xOf(i),y=yOf(i),sx=(x-y)*TW/2,sy=(x+y)*TH/2;if(sx<Lx-40||sx>Rx+40||sy<Ty-20||sy>By+20)continue;for(const k of q)F.push([naw121(k,x%7,y%7,k===q[0]?q.br|0:0),sx,sy,!!visible[i]])}
-  if(F.length)draws.push({d:-960,k:9,fn:()=>{for(const q of F)put22(ctx,q[0],q[1],q[2],!q[3])}});
+  const hi=immHi(),nt=nightF();
   if(!hi)return r;
   for(const[k,v,x,y,dz,w]of OZB121){const i=idx(Math.round(x),Math.round(y));if(!explored[i]||!ozW121(w))continue;const s=iso(x,y);if(s.x<Lx-70||s.x>Rx+70||s.y<Ty-20||s.y>By+110)continue;const e=oz121(k,v),vi=!!visible[i];draws.push({d:x+y+dz,k:9,fn:()=>put22(ctx,e,s.x,s.y,!vi)})}
   for(const[k,v,x,y,w]of OZS121){const i=idx(x,y);if(!explored[i]||!walls[i]||!ozW121(w))continue;const s=iso(x,y+.5);if(s.x<Lx-70||s.x>Rx+70||s.y<Ty-20||s.y>By+110)continue;const e=oz121(k,v),vi=!!visible[i],oc=player.alive&&x+y>player.px+player.py+.5&&x+y-player.px-player.py<=6&&Math.abs(x-y-(player.px-player.py))<=3.3;draws.push({d:x+y+.006,k:9,fn:()=>{ctx.globalAlpha=oc?.3:1;put22(ctx,e,s.x,s.y+4,!vi);ctx.globalAlpha=1}})}

@@ -6,7 +6,7 @@
    TW18.L = wszystkie wagony, do których da się wejść: jeżdżący (TRW) i wraki (ściany 'bus'). Kolizje: wagBlok18(), podłoga: stopy18(). */
 const TOR18={P:[['x',28,35],['y',57,48],['x',33,78],['x',71,77],['x',93,36],['x',96,46],['y',76,119],['x',67,133],['x',-14,41],['y',-1,137]],
   E:[[0,1,[34,35,38,35,51,35,57,41,57,42]],[1,4,[57,42,57,28,63,22,76,22,79,25,79,33,82,36,87,36]],[4,5,[99,36,102,36,106,40,106,43,103,46,102,46]],[1,3,[57,54,57,58,61,62,61,74,64,77,65,77]],[0,2,[34,35,38,35,40,35,43,38,43,75,40,78,39,78]],[2,3,[39,78,44,78,48,74,51,74,54,77,65,77]],[3,6,[77,77,79,77,84,82,84,109,89,114,89,122,82,129,79,129,76,126,76,125]],[6,7,[76,125,76,130,73,133]],[0,8,[22,35,16,35,8,35,0,35,-3,36,-4,38,-6,41,-8,41]],[7,9,[61,133,33,133,27,127,2,127,-1,130,-1,131]]],
-  stare:[[36,77,126,77]],hal:[[7,24,17,24,20,24,22,26,22,32,25,35,26,35]],L:null,pola:null};
+  stare:[[36,77,126,77]],hal:[[7,24,17,24,19,24,21,26,21,32,24,35,26,35]],L:null,pola:null};
 const WAG={L:9.4,W:1.74,pod:.42,okno:1.04,gora:1.74,dach:2.02,drz:[-2.85,2.15],dw:.5,kab:3.15};
 function gladz18(P,n){for(let k=0;k<(n||3);k++){const o=[P[0]];for(let i=0;i+1<P.length;i++){const[a,b]=[P[i],P[i+1]];if(i)o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25]);if(i+2<P.length)o.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}o.push(P[P.length-1]);P=o}return P}
 const pary18=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
@@ -158,7 +158,7 @@ function drzwi18(G,k){for(const d of G.userData.drzwi||[]){d.g.position.x=d.x+d.
 
 /* ---------- lista wagonów, kolizje, podłoga ---------- */
 const TW18={k:'',W:[]};
-const TRW={k:0,x:28,y:35,a:0,h:0,p:0,v:0,dz:1,j:null,obj:null,sig:''};
+const TRW={stoi:false,k:0,x:28,y:35,a:0,h:0,p:0,v:0,dz:1,j:null,obj:null,sig:''};
 function wraki18(){const s=WORLD_GEN+'|'+(walls===TW18.w);if(TW18.w===walls&&TW18.k===WORLD_GEN)return TW18.W;TW18.w=walls;TW18.k=WORLD_GEN;const L=TW18.W=[],seen=new Set();if(!f3Big())return L;const bs=(x,y)=>inb(x,y)&&walls[idx(x,y)]&&walls[idx(x,y)].t==='bus';
   for(let i=0;i<N;i++){const w=walls[i];if(!w||w.t!=='bus'||seen.has(i))continue;const x=xOf(i),y=yOf(i);let x1=x,y1=y;while(bs(x1+1,y))x1++;if(x1===x)while(bs(x,y1+1))y1++;for(let b=y;b<=y1;b++)for(let a=x;a<=x1;a++)seen.add(idx(a,b));const n=Math.max(x1-x,y1-y)+1,LL=n+.35;
     L.push({x:(x+x1)/2,y:(y+y1)/2,a:y1>y?-Math.PI/2:(x*7+y)%2?Math.PI:0,L:LL,wrak:1,mur:w.mur?1:0,drz:LL>6.5?[-1.6,1.6]:[.35],seed:x*97+y,h:hTile(x,y)})}
@@ -230,15 +230,15 @@ setInterval(()=>{if(TRW.j&&(!F3.active||!FP.on))try{tramTik18(.05)}catch(e){}},3
 {const _o=f3Overlay;f3Overlay=function(){const r=_o.apply(this,arguments);try{if(state.mode!=='explore'||modalKind||!f3Big())return r;const q=wag18(FP.x,FP.y,0);if(!q)return r;const c=ctx,s=DPR,W=cv.width,H=cv.height,J=TRW.j,K=F3.mobile?'UŻYJ':'E',tx=q.t!==TRW?K+': rozejrzyj się':J?`${TRS[J.b].n} · ${Math.max(0,Math.round((J.sum-J.prz)*1.43))} m · ${K}: pomiń jazdę`:K+(trHas(0)?': wybierz przystanek':': skrzynka z bezpiecznikami');
     c.font=`600 ${13*s}px "IBM Plex Mono", monospace`;c.textAlign='center';c.lineWidth=4*s;c.strokeStyle='rgba(8,6,4,.9)';c.strokeText(tx,W/2,H*.8);c.fillStyle='#ffd98a';c.fillText(tx,W/2,H*.8)}catch(e){}return r}}
 /* obiekt w scenie */
-{const _s=f3Sync;f3Sync=function(){const r=_s.apply(this,arguments);try{const T=TRW;if(!f3Big()||!F3.scene){if(T.obj)T.obj.visible=false;return r}
+{const _s=f3Sync;f3Sync=function(){const r=_s.apply(this,arguments);try{const T=TRW;if(!f3Big()||!F3.scene||T.stoi===false){if(T.obj)T.obj.visible=false;F3.lightSrc18=null;return r}
     if(T.w!==walls){T.w=walls;naPeron18(clamp((Q&&Q.tramK)|0,0,TOR18.P.length-1))}const ok=trHas(0),cel=T.j?TRS[T.j.b].s:TRS[T.k].s,sg=ok+cel;if(!T.obj||T.sig!==sg||T.obj.parent!==F3.scene){if(T.obj&&T.obj.parent)T.obj.parent.remove(T.obj);T.obj=wagon18({L:WAG.L,drz:WAG.drz,ok,kab:1,seed:17,nr:'17',cel:ok?cel.toUpperCase():'ZJAZD'});T.sig=sg;F3.scene.add(T.obj)}
     const d=Math.hypot(T.x-FP.x,T.y-FP.y);T.obj.visible=d<60;T.obj.position.set(T.x,T.h,T.y);T.obj.rotation.set(0,-T.a,T.p||0,'YXZ');drzwi18(T.obj,T.dz);
     if(ok&&d<26){const n=.35+nightF();F3.lightSrc18=[[T.x,T.y,T.h+1.2,0xffcf8c,.34*n,6],[...swi18(T,WAG.L/2+1.2,0),T.h+.8,0xffe6b0,1.6*nightF(),9]]}else F3.lightSrc18=null}catch(e){if(!TRW.e2){TRW.e2=1;console.warn('wagon',e)}}return r}}
 /* na pętli zostaje wózek techniczny (skrzynka przystanku działa jak dawniej) */
 LORE_BY.tram17.b3=()=>{const g=new THREE.Group(),st=matC('#4a4e4c',{metalness:.6,roughness:.5}),dn=matC('#6e5236',{roughness:1}),zo=matC('#c8961e',{roughness:.6});m3b(g,2.7,.1,.8,'#6e5236',0,.42,0,{roughness:1});for(const z of[-.38,.38])m3b(g,2.8,.12,.06,'#4a4e4c',0,.32,z,{metalness:.6});for(const x of[-.9,.9])for(const z of[-.34,.34]){const w=mesh(cyl3(.19,.19,.07,16),st,x,.19,z,g);w.rotation.x=Math.PI/2}
   for(const x of[-1.25,1.25])m3b(g,.05,.6,.7,'#c8961e',x,.72,0);m3b(g,.6,.36,.5,'#7a5a34',-.7,.66,0,{roughness:1});for(let k=0;k<4;k++){const s=mesh(cyl3(.03,.03,1.5,6),st,.35,.5+(k%2)*.06,-.2+k*.12,g);s.rotation.z=Math.PI/2}mesh(cyl3(.2,.2,.3,14),matC('#7a2a1c',{metalness:.4}),.95,.62,-.15,g);return g};
-LORE_BY.tram17.t='Siedemnastka i wózek z podkładami. Szyny ukradli w pierwszym roku, więc Kaśka ułożyła nowe ze starej linii towarowej. Na fotelu motorniczego leży czapka i termos. Termos jest ciepły.';
-DLG.mech.nodes.tr17.t='(Kaśka przestaje dłubać w śrubie.) Tata ją prowadził. Szyny ukradli w pierwszym roku, więc układałam nowe, kawałek po kawałku, ze starej linii towarowej. Dojedzie wszędzie. Brakuje tylko bezpieczników: dwie części i garść śrub do skrzynki na przystanku przy bramie. Sama… jakoś nigdy nie miałam czasu.';
+LORE_BY.tram17.n='Drezyna linii 17';LORE_BY.tram17.t='Drezyna Kaśki. Szyny ukradli w pierwszym roku, więc ułożyła nowe ze starej linii towarowej. Na skrzynce leży czapka motorniczego i termos. Termos jest ciepły.';
+DLG.mech.nodes.tr17.t='(Kaśka przestaje dłubać w śrubie.) Tata prowadził tędy ostatni tramwaj. Szyny ukradli w pierwszym roku, więc układałam nowe, kawałek po kawałku, ze starej linii towarowej. Tramwaju już nie ma, ale mam drezynę. Dojedzie wszędzie, tylko zwrotnice nie mają prądu. Brakuje bezpieczników: dwie części i garść śrub do skrzynki na przystanku przy bramie. Sama… jakoś nigdy nie miałam czasu.';
 SH_EX.add('tramK');
 
 /* wrak dostawczaka (akumulator z aktu I): furgonetka w prawdziwej wielkości */

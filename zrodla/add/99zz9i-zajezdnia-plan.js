@@ -4,6 +4,7 @@
      DZ121        stałe działki pod budowy z OZ: at = rzecz do kliknięcia, r = [x0,y0,x1,y1] obrys ścian, dr = drzwi, pr = sprzęty,
      etap121()    stan bazy z postępu gry; ustaw121() przestawia działki, gdy coś się zmieni,
      PRZ121       kto kiedy przychodzi do Zajezdni (zanim przyjdzie, ma gone=true i cz121=1).
+   W hali na torze stoi drezyna Kaśki (lore tram17). Linią 17 drużyna jeździ po mapie: 99zz9m-drezyna.js.
    Bramy: wschodnia (x=34, y 34..38) z drogą i torem, zachodnia (x=3, y 34..37) dla tramwaju do skłotu. Tor przelotowy: y=35.
    Zapis: map=4. Stare zapisy przerabia mig121(). */
 const DZ121={
@@ -49,14 +50,14 @@ function baza121(){
   // plac
   B121(20,27,33,33,(x,y)=>G121(x,y,'concrete'));B121(4,30,7,33,(x,y)=>G121(x,y,'grass'));B121(8,32,12,33,(x,y)=>G121(x,y,'mud'));
   mur121();
-  // hala tramwajowa: tor do środka, wrak na kanale
-  pokoj121(HAL121,'brick',WH,'floor_m',[[18,23],[18,24],[18,25],[9,29],[14,29]]);for(let k=0;k<7;k++)walls[idx(7+k,24)]={t:'bus',h:30,v:1,hal:1};
-  P121(16,28,'workbench');P121(6,28,'piec');P121(17,21+1,'locker',{cont:0});P121(12,22,'boxes');P121(6,22,'tires');P121(13,26,'lamp');
+  // hala tramwajowa: tor do środka
+  pokoj121(HAL121,'brick',WH,'floor_m',[[18,23],[18,24],[18,25],[9,29],[14,29]]);
+  P121(16,28,'workbench');P121(6,28,'piec');P121(17,22,'locker',{cont:0});P121(6,22,'tires');P121(13,26,'lamp');
   // dyspozytornia Bronki
   pokoj121(DYS121,'brick',WH,'floor',[[26,26]]);P121(24,22,'bed');P121(29,22,'table',{cont:1});P121(24,25,'boxes');
   // plac z ogniskiem
-  P121(25,30,'fire');P121(20,28,'crate');P121(31,28,'crate',{sklad:1});P121(29,27,'board');P121(20,33,'terminal',{term:'quiz'});P121(32,33,'bell');
-  for(const[x,y]of[[31,32],[20,30],[32,39],[15,39],[9,39],[23,39],[10,31]])P121(x,y,'lamp');
+  P121(25,30,'fire');P121(19,28,'crate');P121(31,28,'crate',{sklad:1});P121(29,27,'board');P121(31,27,'terminal',{term:'quiz'});P121(32,33,'bell');
+  for(const[x,y]of[[31,32],[19,27],[32,39],[15,39],[9,39],[23,39],[10,31]])P121(x,y,'lamp');
   // woda
   P121(PURI.x,PURI.y,'purifier');for(const[x,y]of[[8,30],[12,30],[8,33]])P121(x,y,'barrel',{kind:'water'});
   // targ
@@ -65,7 +66,7 @@ function baza121(){
   P121(36,33,'sandbags');P121(36,39,'sandbags',{v:1});
   for(const k in zost){const[x,y]=k.split(',').map(Number),p=props[idx(x,y)];if(p&&!walls[idx(x,y)])containers[idx(x,y)]=zost[k]}
   // miejsca z opowieści
-  lore121('kubki',28,27);lore121('oztab',24,27);lore121('zltab',26,33);lore121('wiata',28,33);lore121('a1bec',13,32);lore121('tram17',15,24);
+  lore121('kubki',28,27);lore121('oztab',24,27);lore121('zltab',26,33);lore121('wiata',28,33);lore121('a1bec',13,32);lore121('tram17',9,24);
   lore121('rakieta',39,27);lore121('a1h0',37,44);lore121('hustawka',42,28);
   // za dekoracjami spoza listy (tablice, wraki) nikt nie zostaje w murze
   for(const a of actors){if(!a.home)continue;if(a.faction==='hostile'&&bazW(a.x,a.y)){const s=freeNear(39,41,5);if(s){a.x=a.px=s.x;a.y=a.py=s.y;a.home={x:s.x,y:s.y}}continue}

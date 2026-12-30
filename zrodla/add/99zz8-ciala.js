@@ -7,7 +7,9 @@
    golem20 — trzy popromieńce blisko siebie łączą się w golema; kolejne w niego wchodzą.
    Nie gniją: ciała z fabuły (bez pola born), bossowie, maszyny, wydarzenia i stosy rzeczy, ciała ze starych zapisów (c.k20).
    Online ciałem zajmuje się najbliższy gracz (moj20), reszta dostaje zdarzenie „cialo” (op 1 zakopane, 2 zniknęło). */
-const GN20={muchy:60,chmura:150,wstan:300},LEZ20=9,GNM20={s:1.6,n:1,b:.75},POM20={s:5,n:8,b:11},SCM20={s:3,n:5,b:7};
+const GN20={muchy:60,chmura:150,wstan:300},LEZ20=9,GNM20={s:1.6,n:1,b:.75},POM20={s:5,n:8,b:11},SCM20={s:2,n:3,b:4};
+/* ścierwojady przychodzą dopiero do starego ciała (od, w sekundach gry × GNM20), pojedynczo i co „co” sekund */
+const SCI20={od:200,co:{s:70,n:50,b:32}};
 Object.assign(ETYPE,{
   scierw:{name:'Szczur ścierwojad',beast:'rat',maxHp:18,maxAp:8,skill:58,ac:8,dr:0,dmg:[3,6],bite:3,xp:22,sight:6,sruby:[0,0],scale:1.3},
   popr20:{name:'Popromieniec',look:'popr20',maxHp:36,maxAp:6,skill:58,ac:2,dr:0,dmg:[4,9],bite:3,xp:48,sight:8,sruby:[0,0],glow:1},
@@ -102,8 +104,8 @@ function tak20(dt){const T=tr20(),m=GNM20[T],pop=zywe20('popr20'),sc=zywe20('sci
     if(e===2&&d<=1)rad20(.55*dt*oslona20());
     if(c.g20>GN20.wstan*m&&moj20(c)){if(!wst20(c)){if(!c.items.length)zdejmij20(c,2);continue}if(d<=40&&pop.length<POM20[T]&&!(state.mode==='combat'&&combat&&!combat.rt)){const a=wstaje20(c);if(a)pop.push(a)}}}
   // ścierwojady: przychodzą do zapachu
-  CIA20.sz-=dt;if(CIA20.sz<=0){CIA20.sz={s:26,n:17,b:12}[T];const c=corpses.filter(c=>etap20(c)>0&&cheb(c,player)<=26&&!sc.some(a=>a.cel===c)&&moj20(c)).sort((a,b)=>b.g20-a.g20)[0];
-    if(c&&sc.length<SCM20[T]){const n=etap20(c)>1?2:1;for(let i=0;i<n;i++){const p=gdzie20(c.x,c.y,7,13);if(p){const a=wrog20('scierw',p.x,p.y,{wander:false});a.cel=c}}}}
+  CIA20.sz-=dt;if(CIA20.sz<=0){CIA20.sz=SCI20.co[T];const c=corpses.filter(c=>etap20(c)>0&&c.g20>=SCI20.od*m&&cheb(c,player)<=26&&!sc.some(a=>a.cel===c)&&moj20(c)).sort((a,b)=>b.g20-a.g20)[0];
+    if(c&&sc.length<SCM20[T]){{const p=gdzie20(c.x,c.y,9,16);if(p){const a=wrog20('scierw',p.x,p.y,{wander:false});a.cel=c}}}}
   for(const a of sc){if(a.net||a.aware)continue;let c=a.cel;if(!c||!corpses.includes(c)){c=a.cel=corpses.filter(c=>cialo20(c)&&(c.g20||0)>20&&cheb(c,a)<=20).sort((p,q)=>cheb(p,a)-cheb(q,a))[0]||null;if(!c){a.wander=true;continue}}
     if(cheb(a,c)<=1){a.path=[];face(a,c);daj16(a,'je',1.3);c.je20=TIME+1.5;c.zj20=(c.zj20||0)+dt;if(Math.random()<dt*.9&&visible[idx(a.x,a.y)]){const s=iso(c.x,c.y);blood(s.x,s.y-3,3);dz20(q=>vnoise(q,.08,1100,2,.1*Math.max(.2,1-cheb(a,player)/14),0))}
       if(c.zj20>13){const g=(a.naj||0)+1;a.naj=g;zdejmij20(c,2);a.cel=null;if(g<=3){a.scale=1.3+.24*g;a.maxHp+=13;a.hp+=13;a.dmg=[a.dmg[0]+2,a.dmg[1]+2];a.xp+=12;floatText(a,'rośnie!','#ff9a7a',1)}}}
