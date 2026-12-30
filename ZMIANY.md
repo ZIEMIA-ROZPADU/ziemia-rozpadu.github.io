@@ -9,7 +9,7 @@
 - **Nowe nawierzchnie i drobiazgi w widoku z góry:** trylinka, bruk, deski, stalowa podłoga hali, pranie na sznurze, ławki z bali, drewno, rowery i szyldy.
 - **Linia 17 naprawdę jeździ po mapie.** Zamiast filmiku cała drużyna wsiada na drezynę i przejeżdża po torach od przystanku do przystanku, w widoku z góry i w 3D. Jazdę możesz pominąć. Tramwaju w bazie już nie ma, więc nic nie zasłania placu.
 - Stare zapisy działają. Twoje budynki przenoszą się na nowe działki, a za wieżyczki, które stały w złym miejscu, dostajesz zwrot materiałów.
-- **Stragan Mietka stoi przodem do torów.** Mietek czeka przed ladą, więc nie chowa się już za barem i łatwo do niego podejść.
+- **Stragan Mietka stoi przodem do torów.** Mietek stoi przed ladą, od strony torów, więc nie chowa się już za barem i łatwo do niego podejść.
 
 **Naprawione zapisy**
 
