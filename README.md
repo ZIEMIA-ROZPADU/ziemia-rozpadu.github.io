@@ -1,6 +1,6 @@
 # Ziemia Rozpadu
 
-Postapokaliptyczne RPG w przeglądarce. Rok 2089, Zajezdnia autobusowa za miastem i oczyszczacz, który właśnie stanął.
+Postapokaliptyczne RPG w przeglądarce. Rok 2089, stara zajezdnia tramwajowa za miastem i oczyszczacz, który właśnie stanął.
 
 **[Zagraj](https://ziemia-rozpadu.github.io/)** · [Forum](../../discussions) · [Pobierz wersję offline](../../releases/latest) · [Zmiany](ZMIANY.md)
 
