@@ -20,6 +20,7 @@
 
 - **Szczury ścierwojady przychodzą dużo później i rzadziej.** Najpierw masz kilka minut, żeby zakopać ciało.
 - **Grabarz Dołek woła cię z daleka**, a nad nim pojawia się tekst. Nie zasłania go już drzewo.
+- **Grabarz daje saperkę od razu**, gdy tylko do niego zagadasz. Nie musisz przyjmować zadania ani zdejmować opaski, a online każdy gracz dostaje swoją.
 
 **Łopata i napisy**
 

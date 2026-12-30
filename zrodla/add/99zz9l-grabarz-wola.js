@@ -14,3 +14,13 @@ function wolaj121(){const a=gbNpc20();if(!a||!player.alive||state.mode!=='explor
   const w=(t.length*8.4+24)/2,pr=CW>900?262:10,x=clamp(p.x,cam.x-(CW/2-10)/zoom+w,Math.max(cam.x-(CW/2-10)/zoom+w,cam.x+(CW/2-pr)/zoom-w));floatAt(x,p.y-78,t,'#ffd27a',1.25,4.2,true);sfx('build');face(a,player);log(`${a.name} krzyczy: „${t}”`,'l-talk');return true}
 setInterval(()=>{try{if(player&&Q&&state.mode!=='title')wolaj121()}catch(e){if(!WOL121.e){WOL121.e=1;console.warn('grabarz woła',e)}}},500);
 {const _n=newGame,_a=applySave;newGame=function(){WOL121.t=0;return _n.apply(this,arguments)};applySave=function(){WOL121.t=0;return _a.apply(this,arguments)}}
+
+/* Łopata od razu: kto zagada do Grabarza i nie ma saperki, dostaje ją na początku rozmowy. Nie zależy to od opaski, etapu zadania
+   ani od tego, kto przyjął zadanie w grze online. Kolejną daje najwcześniej po 5 minutach. */
+const LOPD={t:-1e9,p:null,n:false};
+function dajLop121(){if(!player||!player.alive||has('saperka')||LOPD.p===player&&performance.now()-LOPD.t<3e5)return false;
+  const m=plWolne({id:'saperka',qty:1});LOPD.p=player;LOPD.t=performance.now();addItem(player.inv,'saperka',1);sfx('pick');floatAt(iso(player.px,player.py).x,iso(player.px,player.py).y-86,'+ saperka','#ffd27a',1.2,2.5);
+  log(m?'Grabarz Dołek daje ci saperkę. Podejdź do pustego ciała na dworze i kliknij, żeby je zakopać.':'Grabarz Dołek daje ci saperkę, ale plecak jest pełny. Zrób miejsce, inaczej zostanie na ziemi obok ciebie.',m?'l-good':'l-bad');updateHUD();return true}
+{const _t=talkTo;talkTo=function(a){if(a&&a.dlg==='grabarz')try{LOPD.n=dajLop121()}catch(e){console.warn('łopata 121',e)}return _t.apply(this,arguments)};
+ for(const k of['hej','w1','ok1','w2','ok2','w3','ok3','praca']){const N=DLG.grabarz.nodes[k],t=N.t;N.t=function(){const x=typeof t==='function'?t.apply(this,arguments):t;return LOPD.n?'(Zanim zdążysz się odezwać, wciska ci w ręce saperkę.) Trzymaj, przyda ci się. '+x:x}}
+ const _c=closeModal;closeModal=function(){LOPD.n=false;return _c.apply(this,arguments)}}
