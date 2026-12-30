@@ -35,7 +35,7 @@
 - **Bohatera i wrogów łatwiej odróżnić od tła.** Mają delikatny obrys i mocniejszy cień pod nogami.
 - **Budynki wyglądają na zrujnowane:** odpadający tynk, gzymsy, wyrwy w murach i resztki dachów. Dach znika, gdy zajrzysz do środka.
 - **Nowe drzewa:** brzozy, sosny, drzewa liściaste i złamane pnie. Kołyszą się na wietrze, a między nimi rosną krzaki.
-- **Plac w Zajezdni** ma popękane płyty, trawę w szczelinach, koleiny i kałuże, w których odbijają się przechodnie.
+- **Plac w Zajezdni** ma popękane płyty, trawę w szczelinach, koleiny i płytkie kałuże o nieregularnych brzegach. Widać przez nie bruk i odbijają się w nich przechodnie.
 - **Latarnie i wraki tramwajów mają teraz tę samą wielkość** w obu widokach.
 - Głazy znowu widać. Wcześniej było widać tylko ciemną plamę, a przejść się nie dało.
 - Cel i podpowiedź po lewej mają ciemne tło, więc dobrze się czytają na każdym terenie.
