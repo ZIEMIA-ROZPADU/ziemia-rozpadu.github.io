@@ -71,5 +71,6 @@
 - Linia 17 (od v121): tramwaju nie ma (`TRW.stoi=false`), po torach jeździ drezyna `99zz9m-drezyna.js`, stan w `DR22.j`, krok w `krok22`. W czasie jazdy `player.ride18=1`: nowe zdarzenie, które zaczepia gracza, ma to sprawdzać. `99zz9h-tramwaj2d.js` rysuje już tylko latarnie i wózek.
 - Grabarz woła (od v121): `99zz9l-grabarz-wola.js`. Saperkę daje `dajLop121()` na początku rozmowy. Kiedy przychodzą ścierwojady: `SCI20` w `99zz8-ciala.js`.
 - Zajezdnia (od v121): `99zz9i-zajezdnia-plan.js`, opis na górze pliku. Teren bazy to prostokąt `BAZ` w świecie, mury to `MUR121`, działki budynków `DZ121`, przychodzenie postaci `PRZ121`. Punkt starego planu w bazie przenosi `bazMp` (wyjątki w `BAZ.T`). Nowa budowa w `OZ` potrzebuje działki w `DZ121`. Tor przelotowy (y=35) musi zostać wolny.
+- Targ (od v121): `99zz9n-targ.js`. Stragan Mietka to `stall` z `v:21`, odwrócony ladą do torów.
 - Wygląd bazy (od v121): `99zz9j-zajezdnia-wyglad.js`. Moduł muru to jedna bryła `mod121`, ta sama w 2D i 3D. Nawierzchnie `naw121m`, ozdoby `OZB121` i `OZS121` tylko w 2D, nic nie blokują.
 - Postacie w zapisie (od v121): `99zz9k-zapis-postaci.js`. Każda postać ze świata ma stały podpis `a.sid`. Nigdy nie rozpoznawaj postaci po numerze na liście `actors`, bo kolejność się zmienia.

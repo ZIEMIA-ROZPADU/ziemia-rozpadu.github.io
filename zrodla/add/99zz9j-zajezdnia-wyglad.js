@@ -112,7 +112,7 @@ const oz121=(k,v)=>spr22('oz'+k+v,130,120,65,100,g=>{const R=mulberry32(hs(k)+v*
 /* [rodzaj, odmiana, x, y, dz, etap: 0 zawsze, 1 po wodzie, 'dom1' po budowie] — x,y ułamkowe, dz = poprawka kolejności */
 const OZB121=[['lawa',0,24.1,31.1,0,0],['lawa',1,26,29.2,0,0],['lawa',1,24.2,29.1,0,0],['drewno',0,24.4,33.3,0,0],['drewno',1,4.6,27,0,0],['pranie',0,9.4,45.9,0,0],['pranie',1,23.6,45.9,0,1],['rower',0,32.6,27.2,0,0],['rower',1,27,40.6,0,'dom2'],
   ['donica',0,22.9,27.4,0,0],['donica',1,25,27,0,0],['donica',2,27,27,0,0],['donica',1,13.1,40.6,0,'dom1'],['donica',3,11,40.6,0,'dom1'],['donica',2,17,40.6,0,'dom2'],['donica',4,5,40.6,0,'dom3'],['donica',5,24,40.6,0,'szkola'],['donica',0,20.2,31.1,0,'ambul'],
-  ['taczka',0,7.3,32.2,0,0],['taczka',0,7.6,28,0,1],['skrzynki',0,32.2,40.6,0,0],['skrzynki',1,28.2,38.8,0,0],['skrzynki',2,12.2,26.2,0,1]];
+  ['taczka',0,7.3,32.2,0,0],['taczka',0,7.6,28,0,1],['skrzynki',0,32.2,40.6,0,0],['skrzynki',1,26,39,0,0],['skrzynki',2,12.2,26.2,0,1]];
 // na ścianach południowych (widoczna strona +y): [rodzaj, odmiana, x pola, y pola, etap, warunek]
 const OZS121=[['szyld',1,12,29,'kaska'],['tlo',0,7,29,0],['szyld',4,29,26,0],['tlo',1,24,26,0],['szyld',2,17,33,'ambul'],['krzyz',0,16,33,'ambul'],['szyld',3,24,45,'szkola'],['szyld',0,30,45,'bar']];
 const ozW121=w=>!w||(w===1?Q.main>=2:w==='kaska'?!!npcAt('mech'):ozHas(w));

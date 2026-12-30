@@ -61,7 +61,7 @@ function baza121(){
   // woda
   P121(PURI.x,PURI.y,'purifier');for(const[x,y]of[[8,30],[12,30],[8,33]])P121(x,y,'barrel',{kind:'water'});
   // targ
-  P121(30,39,'stall');P121(29,39,'boxes',{cont:1});P121(31,39,'boxes');
+  P121(29,39,'stall',{v:21});P121(28,39,'boxes',{cont:1});P121(27,39,'boxes');
   // przed bramą
   P121(36,33,'sandbags');P121(36,39,'sandbags',{v:1});
   for(const k in zost){const[x,y]=k.split(',').map(Number),p=props[idx(x,y)];if(p&&!walls[idx(x,y)])containers[idx(x,y)]=zost[k]}
