@@ -42,6 +42,7 @@
 - Głazy znowu widać. Wcześniej było widać tylko ciemną plamę, a przejść się nie dało.
 - Cel i podpowiedź po lewej mają ciemne tło, więc dobrze się czytają na każdym terenie.
 - Pasek szybkiego użycia nie zasłania już napisu podczas walki.
+- **Podczas chodzenia ręka nie wchodzi już na głowę.** Saperka i inne długie narzędzia też nie zasłaniają twarzy w marszu.
 
 ## 120 · Promieniowanie i ciała, które wstają
 

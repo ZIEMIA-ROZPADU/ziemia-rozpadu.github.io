@@ -186,7 +186,7 @@ function p2Human(c,L,o,key,a){
   if(z0){const q=Math.sin(T*1.3)*1.2;R=p2V(R,ch(-3.6,-4+q,9),.8);Lh=p2V(Lh,ch(3.4,-6-q,8),.7)}if(B.claw){R=p2V(R,ch(-7,-8+Math.sin(T*2),5),.7);Lh=p2V(Lh,ch(7,-8-Math.sin(T*2),5),.7)}
   if(rg&&!o.dead){const bob=sn*.7*wa;if(one){const dn=ch(-shW-.6,-11.6+bob,2.4),up=ch(-1.4,-1.4+rk*1.6,11.4-rk*2.6);R=p2V(dn,up,s.aim);wd=p2V([0,-.86,.5],[0,.02+rk*.4,1],s.aim);Lh=p2V(Lh,ch(.6,-2+rk*1.2,10.6-rk*2.4),s.aim)}
     else{const hv=wk==='heavy'||wk==='lmg',dn=ch(-3.4,-10.2+bob,3),up=ch(-3,hv?-6:-3+rk*.8,4.4-rk*2.6);R=p2V(dn,up,s.aim);wd=p2V([.72,-.3+(run?.5*run:0),.55],[.1,.02+rk*.22,1],s.aim);two=1;const n=Math.hypot(...wd);wd=wd.map(v=>v/n);const g=wk==='shotgun'?6.6:8.6;Lh=[R[0]+wd[0]*g,R[1]+wd[1]*g+.2,R[2]+wd[2]*g]}}
-  else if(wk&&!o.dead){const lg=P2LG[wk],kn=wk==='knife';let q=lg?p2V([.35,.94,.25],[.2,.95,-.3],s.grd):kn?p2V([0,-.3,.95],[.1,.35,.95],s.grd):p2V([0,-.55,.8],[0,.93,.3],s.grd);R=lg?p2V(p2V(R,ch(-3,-10,4.4),.85),ch(-3,-6,4.6),s.grd):p2V(R,ch(-shW+.4,kn?-6:-4.6,6),s.grd);wd=q;
+  else if(wk&&!o.dead){const lg=P2LG[wk],kn=wk==='knife';let q=lg?p2V([-.42,.86,.34],[.2,.95,-.3],s.grd):kn?p2V([0,-.3,.95],[.1,.35,.95],s.grd):p2V([0,-.55,.8],[0,.93,.3],s.grd);R=lg?p2V(p2V(R,ch(-3,-10,4.4),.85),ch(-3,-6,4.6),s.grd):p2V(R,ch(-shW+.4,kn?-6:-4.6,6),s.grd);wd=q;
     if(atk){if(kn){const k=at<.22?-at/.22*.5:p2E((at-.22)/.2)*(1-p2E((at-.6)/.4)*.9);R=ch(-2.4,-3.4,4+k*10);wd=[.05,.05,1]}
       else{const k=at<.24?p2E(at/.24):0,f=at>=.24?p2E((at-.24)/.22):0,an2=p2L(1.35,2.5,k)-f*3.35+(at>.6?p2E((at-.6)/.4)*1.7:0),rr2=lg?9.6:11;s.sa=an2;R=[p2L(-shW*.6,1,f),sR[1]+Math.sin(an2)*rr2*.86-1,sR[2]+Math.cos(an2)*rr2];wd=[.08,Math.sin(an2-.12),Math.cos(an2-.12)]}}
     if(lg||atk&&!kn){two=lg?1:0;if(lg){const n=Math.hypot(...wd);Lh=[R[0]-wd[0]/n*4.2+.8,R[1]-wd[1]/n*4.2,R[2]-wd[2]/n*4.2]}}else Lh=p2V(Lh,ch(shW-.6,-4.4,6),s.grd)}
@@ -268,8 +268,12 @@ case'grzeje':{const q=sq(T*7)*.6;W(ch(-1.4+q,-4.6,7),ch(1.4+q,-4.6,7));break}
   if(!o.big)for(const l of legs)l.d();
   const back=Z2<0;if(!back)pk();if(!back)cap2();if(!back)scT();
   if(wd&&wBack)weap();if(!near(AR))AR.d();if(!near(AL))AL.d();if(item&&!near(AL)&&!near(AR)&&!o.dead){item();item=null}
-  body();if(back)cap2();if(back)pk();nk();if(B.u20)u20Kol(B.u20,Nk);scf();p2Head(HH,L,B,s,Object.assign({ember,lau:lau*iw>.3},o),hy+tw*.4,D);if(back)scT();
-  const nR=near(AR),nL=near(AL);if(rg&&two){if(nL)AL.d();if(!wBack)weap();if(nR)AR.d()}else{if(wd&&!wBack)weap();if(nR&&nL){(AR.z<AL.z?[AR,AL]:[AL,AR]).forEach(q=>q.d())}else{if(nR)AR.d();if(nL)AL.d()}}
+  body();if(back)cap2();if(back)pk();
+  // ręka opuszczona albo wymachująca w marszu leży pod głową: przed głową rysuje się tylko ręka podniesiona wyżej niż bark
+  const nis=(q,S0,A)=>near(A)&&wa>.05&&!atk&&!czo&&s.aim<.2&&s.fear<.2&&hu<.2&&iw<.2&&CH!=='procesja'&&q[1]<S0[1]+1.5,eR=nis(R,sR,AR),eL=nis(Lh,sL,AL)&&(!(rg&&two)||eR);
+  if(rg&&two&&eR){if(eL)AL.d();if(!wBack)weap();AR.d()}else{const E=[];if(eL)E.push([AL.z,AL.d]);if(eR)E.push([AR.z,()=>{if(wd&&!wBack)weap();AR.d()}]);E.sort((p,q)=>p[0]-q[0]).forEach(q=>q[1]())}
+  nk();if(B.u20)u20Kol(B.u20,Nk);scf();p2Head(HH,L,B,s,Object.assign({ember,lau:lau*iw>.3},o),hy+tw*.4,D);if(back)scT();
+  const nR=near(AR)&&!eR,nL=near(AL)&&!eL;if(rg&&two){if(nL)AL.d();if(!wBack&&!eR)weap();if(nR)AR.d()}else{if(wd&&!wBack&&!eR)weap();if(nR&&nL){(AR.z<AL.z?[AR,AL]:[AL,AR]).forEach(q=>q.d())}else{if(nR)AR.d();if(nL)AL.d()}}
   if(cane){const q=p2P(...R),g=p2P(R[0]-.6,0,R[2]+.6);if(iw>.4){p2Limb([[q[0],q[1]-3],g],1.7,'#7a5a36',1.1)}}
   if(item)item();
   if(atk&&!rg&&wk&&wk!=='knife'&&at>.22&&at<.62){const q=s.sa||0,tl=at<.46?1.9:1.9*(1-(at-.46)/.16);p2Smear(p2P(sR[0]*.4,sR[1],sR[2]),9+(P2WM[wk]||10)*.95,q,q+tl,.42*(1-p2E((at-.4)/.22)))}
