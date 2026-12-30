@@ -47,7 +47,7 @@ GUN20.miotacz=(m,T,Q,g)=>{m(cyl3(.02,.02,.36,12),Q.cs,0,.03,-.2,Math.PI/2);m(cyl
 {const _d=drawActor;drawActor=function(a){const r=_d.apply(this,arguments);if(a===player&&a.alive&&a.weapon&&a.weapon.id==='pochodnia'&&!FP.on){const s=iso(a.px,a.py);OSW.l.push({x:s.x+8*a.facing,y:s.y-34,r:190+Math.sin(TIME*9)*8,c:'255,160,70',i:.75})}return r}}
 
 /* ---------- C. szafka ---------- */
-const SZF20={max:60,xy:[[12,33],[10,33],[13,33],[12,34],[9,33],[10,34],[13,34]],at:null,zm:0,tab:null},SZG20=[['weapon','Broń'],['helm','Głowa'],['kamizelka','Tułów'],['plaszcz','Płaszcz'],['rekawice','Dłonie'],['buty','Stopy']];
+const SZF20={max:60,xy:[[17,26],[16,22],[15,28],[13,28],[20,32],[20,30]],at:null,zm:0,tab:null},SZG20=[['weapon','Broń'],['helm','Głowa'],['kamizelka','Tułów'],['plaszcz','Płaszcz'],['rekawice','Dłonie'],['buty','Stopy']];
 Object.assign(PROPDEF,{szafT:{block:1,u3:1}});
 const szf20=()=>player.szf||(player.szf=[]),kmp20=()=>Array.isArray(player.kmp)&&player.kmp.length===3?player.kmp:(player.kmp=[null,null,null]);
 const szMozna20=e=>{const t=e&&ITEMS[e.id];return!!t&&(t.type==='weapon'||t.type==='armor')},szSlot20=e=>ITEMS[e.id].type==='weapon'?'weapon':armorSlot(e.id);

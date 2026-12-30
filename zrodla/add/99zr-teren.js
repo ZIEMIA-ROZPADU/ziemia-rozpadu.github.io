@@ -16,7 +16,7 @@ function policz18(){
   const LR=LYS.R+1.5;
   for(let j=0;j<M;j++){const x=X(j),y=Y(j),i=I(j),q=walls[i];cl[j]=q&&q.t==='cliff'?1:0;kan[j]=kanion18(x,y);
     N0[j]=(fnoise(x/27,y/27,1801)-.5)*10.5+(fnoise(x/11.5,y/11.5,1802)-.5)*2.8+(fnoise(x/4.6,y/4.6,1803)-.5)*.7;
-    if(q&&!cl[j]&&q.t!=='rock'||T18_PL.has(ground[i])||STW.dep[i]||Math.hypot(x-LYS.x,y-LYS.y)<LR)pl[j]=1}
+    if(q&&!cl[j]&&q.t!=='rock'||bazW(x,y)||T18_PL.has(ground[i])||STW.dep[i]||Math.hypot(x-LYS.x,y-LYS.y)<LR)pl[j]=1}
   for(const L of LORE_AT)if(L.at)for(const[a,b]of[[0,0],...(L.fp||[])])if(inb(L.at.x+a,L.at.y+b))pl[at(L.at.x+a,L.at.y+b)]=1;
     // --- płaskie miejsca (z marginesem) mają po jednej wysokości
   const tw0=pl.slice();{const c=tw0;for(let j=0;j<M;j++)if(c[j]&&kan[j]!==1){const x=X(j),y=Y(j);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(inb(x+a,y+b)&&!cl[at(x+a,y+b)]&&kan[at(x+a,y+b)]===kan[j])pl[at(x+a,y+b)]=1}}

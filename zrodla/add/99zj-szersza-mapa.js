@@ -73,8 +73,8 @@ function miejsca116(){
   const grzadka=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){g116(x,y,'mud');if((y-y0)%2===0&&hash2(x,y,1171)<.75)p116(x,y,'reeds')}};
   const autobus=(x,y)=>{for(let k=0;k<5;k++)w116(x+k,y,'bus',30)};
   // plac przed bramą: szeroko, z wrakami na poboczu
-  p116(24,32,'car',{v:1});p116(29,41,'car',{v:3});p116(26,31,'tires');p116(27,43,'barrel',{kind:'rust'});p116(23,41,'lamp');p116(29,33,'lamp');
-  tab116(25,41,'ZAJEZDNIA','„ZAJEZDNIA 17. Przyjmujemy: wodę, części, wiadomości. Nie przyjmujemy: wymówek”. Strzałka na północ dopisana farbą: „tam nie, tam Smolarz”.');
+  p116(38,41,'car',{v:3});p116(40,33,'tires');p116(36,42,'barrel',{kind:'rust'});p116(36,33,'lamp');p116(36,40,'lamp');
+  tab116(37,40,'ZAJEZDNIA','„ZAJEZDNIA 17. Przyjmujemy: wodę, części, wiadomości. Nie przyjmujemy: wymówek”. Strzałka na północ dopisana farbą: „tam nie, tam Smolarz”.');
   // zapas przy włazie do Kolektora: mapa jest szersza, więc po drodze zbiera się mniej amunicji
   c116(30,49,'Torba kanalarza',[{id:'a9',qty:16},{id:'bandaz',qty:3},{id:'apteczka',qty:1}]);p116(29,50,'sandbags');
   // między wysypiskiem a Zajezdnią: osmolone pole i ostrzeżenie
@@ -86,8 +86,8 @@ function miejsca116(){
   p116(9,49,'tires');p116(10,54,'barrel',{kind:'rust'});p116(4,57,'boxes');c116(9,57,'Skrzynka mechanika',[{id:'czesci',qty:3},{id:'sruby',qty:25},{id:'szmaty',qty:2}]);
   tab116(20,51,'ZŁOM MPK','„Zajezdnia złomowania MPK. Wozy czekają na części od 2061 r. Części czekają na wozy.”');
   // ogródki działkowe na północ od drogi
-  izba(33,15,37,18,35,18,'wood','planks');p116(34,16,'bed');p116(36,16,'table');grzadka(32,20,38,23);tab116(40,22,'ROD „KALINA”','„Rodzinne Ogródki Działkowe KALINA. Po Rozpadzie zebrania zarządu odbywają się w piwnicy. Nikt nie wyszedł z ostatniego.”');
-  c116(34,17,'Skrzynka działkowca',[{id:'ziola',qty:3},{id:'drewno',qty:2},{id:'woda',qty:1}]);
+  izba(37,14,41,17,39,17,'wood','planks');p116(38,15,'bed');p116(40,15,'table');grzadka(37,19,42,22);tab116(44,22,'ROD „KALINA”','„Rodzinne Ogródki Działkowe KALINA. Po Rozpadzie zebrania zarządu odbywają się w piwnicy. Nikt nie wyszedł z ostatniego.”');
+  c116(38,16,'Skrzynka działkowca',[{id:'ziola',qty:3},{id:'drewno',qty:2},{id:'woda',qty:1}]);
   izba(47,14,51,17,49,17,'wood','planks');p116(48,15,'boxes');p116(50,15,'table');grzadka(46,19,49,22);grzadka(52,19,55,22);p116(43,20,'fire');p116(43,18,'tent');
   // zagajnik pod masztem
   p116(72,19,'tent');p116(76,20,'tent');p116(74,18,'fire');c116(77,17,'Plecak zwiadowcy',[{id:'a9',qty:10},{id:'bandaz',qty:2},{id:'konserwa',qty:1}]);

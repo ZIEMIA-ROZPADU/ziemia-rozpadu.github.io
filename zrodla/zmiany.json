@@ -50,5 +50,69 @@
  [
   "'sniper','pump','arc'].includes(pr.w)?pr.w:null",
   "'sniper','pump','arc','crossbow','lmg','heavy','axe','pick'].includes(pr.w)||pr.w&&Object.prototype.hasOwnProperty.call(WYG20,pr.w)?pr.w:null"
+ ],
+ [
+  "function mp(x,y){if(x<0)",
+  "/* v121: Zajezdnia ma własny, większy plan w świecie (BAZ). Pole starego planu (3..19, 15..33) trafia do niej przez bazMp:\n   ważne miejsca wprost z tabeli BAZ.T, reszta proporcjonalnie. Odwrotnie: stare(). Budynki stawia 99zz9i-zajezdnia-plan.js. */\nconst BAZ={x0:3,y0:19,x1:34,y1:47,T:{'7,19':[27,24],'6,18':[24,22],'9,18':[29,22],'14,21':[30,40],'13,20':[29,39],'18,23':[32,38],'11,28':[13,33],'14,29':[16,40],'12,31':[15,27],'13,32':[16,28],'17,25':[31,30],'15,24':[31,28],'15,26':[24,29],'17,18':[28,22],'4,24':[20,28],'11,24':[20,33],'14,24':[29,27],'7,27':[10,31],'17,22':[32,33],'18,28':[33,40],'12,25':[25,33],'20,25':[36,37],'20,24':[36,36],'8,25':[13,32],'17,26':[30,38]}};\nconst bazW=(x,y)=>x>=BAZ.x0&&x<=BAZ.x1&&y>=BAZ.y0&&y<=BAZ.y1;\nfunction bazMp(x,y){if(x<3||x>19||y<15||y>33)return null;const t=BAZ.T[x+','+y];return t?{x:t[0],y:t[1]}:{x:Math.round(3+(x-3)*31/16),y:Math.round(19+(y-15)*28/18)}}\nfunction mp(x,y){const bz=bazMp(x,y);if(bz)return bz;if(x<0)"
+ ],
+ [
+  "function stare(x,y){return GEOW&&ground&&ground.B?polePl(Math.round(x),Math.round(y)):{x,y}}",
+  "function stare(x,y){if(!(GEOW&&ground&&ground.B))return{x,y};x=Math.round(x);y=Math.round(y);return bazW(x,y)?{x:Math.round(3+(x-3)*16/31),y:Math.round(15+(y-19)*18/28)}:polePl(x,y)}"
+ ],
+ [
+  "mieszka w murowanym domu na zachodzie osady.'",
+  "mieszka w ceglanej dyspozytorni przy placu z ogniskiem.'"
+ ],
+ [
+  "do warsztatu na południu osady. Jeśli ktoś",
+  "do warsztatu w hali tramwajowej. Jeśli ktoś"
+ ],
+ [
+  "Porozmawiaj z Babką Bronką — murowany dom na zachodzie osady.",
+  "Porozmawiaj z Babką Bronką — ceglana dyspozytornia przy placu."
+ ],
+ [
+  "Babka Bronka czeka w murowanym domu po zachodniej stronie osady.",
+  "Babka Bronka czeka w ceglanej dyspozytorni, tuż przy placu z ogniskiem."
+ ],
+ [
+  "Porozmawiaj z Babką Bronką w murowanym domu na zachodzie Zajezdni.",
+  "Porozmawiaj z Babką Bronką w ceglanej dyspozytorni przy placu."
+ ],
+ [
+  "const s=passable(15,36)?{x:15,y:36}:freeNear(15,36,3)||{x:15,y:36};L.gone=false",
+  "const q=mp(15,24),s=passable(q.x,q.y)?q:freeNear(q.x,q.y,3)||q;L.gone=false"
+ ],
+ [
+  "const w=walls[i];if(!w||w.t==='cliff')return;const hh=((x*73856093",
+  "const w=walls[i];if(!w||w.t==='cliff'||w.mu)return;const hh=((x*73856093"
+ ],
+ [
+  "const w=walls[i];if(!w||!DET.has(w.t))return;const t=w.t,Hh=",
+  "const w=walls[i];if(!w||w.mu||!DET.has(w.t))return;const t=w.t,Hh="
+ ],
+ [
+  "  else if(cheb({x,y},PURI)<2)why='Za blisko oczyszczacza';",
+  "  else if(cheb({x,y},PURI)<2)why='Za blisko oczyszczacza';\n  else if(dzialka121(x,y))why='To działka pod budynek';"
+ ],
+ [
+  "  let a=djA();if(!a){const s=freeNear(DJ_POS.x",
+  "  let a=djA();if(!a&&!pozDj121())return;if(!a){const s=freeNear(DJ_POS.x"
+ ],
+ [
+  "A:actors.slice(1).filter(a=>!a.dyn).map(a=>({x:a.x,",
+  "A:actors.filter(a=>a!==player&&!a.dyn).map(a=>({k:a.sid,x:a.x,"
+ ],
+ [
+  "  D.A.forEach((s,i)=>{const a=actors[i+1];if(a){",
+  "  const PA=dopasuj121(D.A,D.Q);D.A.forEach((s,i)=>{const a=PA[i];if(a){"
+ ],
+ [
+  "Słuchaj: brama to jedyne wejście. Wszystko, co przyjdzie po wodę, musi przejść przez nią.",
+  "Słuchaj: droga prowadzi do wschodniej bramy. Wszystko, co przyjdzie po wodę, pójdzie właśnie nią."
+ ],
+ [
+  "for(const[x,y]of[[16,36],[16,38]]){const spot",
+  "for(const[x,y]of[[30,36],[30,38]]){const spot"
  ]
 ]

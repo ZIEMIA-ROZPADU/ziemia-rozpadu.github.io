@@ -29,7 +29,7 @@ oz3('kwat',g=>{for(const x of[-.4,.4])for(const z of[-.9,.9])m3b(g,.07,z<0?1.7:1
 oz3('warsz',g=>{for(const x of[-.86,.86])m3b(g,.07,1.8,.07,'#7a5a38',x,.9,-.3);m3b(g,1.7,.8,.04,'#8a6a42',0,1.35,-.3);m3b(g,1.7,.1,.6,'#b08a52',0,.78,.02);for(const x of[-.74,.74])m3b(g,.12,.74,.46,'#6a4a2a',x,.37,.02);
   const st={metalness:.7,roughness:.4};m3b(g,.2,.2,.2,'#55646e',-.5,.93,.1,st);const q=mesh(cyl3(.018,.018,.5,8),matC('#c0bcb0',st),-.5,.95,.24,g);q.rotation.z=Math.PI/2;m3b(g,.6,.05,.07,'#7a8288',.16,.86,.04,st);m3b(g,.26,.26,.26,'#c8472e',.62,.96,.04);
   for(let k=0;k<5;k++)m3b(g,.04,.34,.03,['#d0ccc0','#c8472e','#9a9488'][k%3],-.6+k*.3,1.4,-.26,st)})}
-for(const k of OZN19){OZ[k].fp=OZD[k].fp;geo(OZ[k].at);const D=OZD[k],L=Object.assign({fp:OZ[k].fp,n:OZ[k].n,t:OZ[k].t+' '+OZ[k].e},D);L.id='oz_'+k;LORE_BY[L.id]=L;PROPDEF['lo_'+L.id]={block:1,tall:0};SHP['lo_'+L.id]=L.sh;if(!OZK.includes(k))OZK.push(k)}
+for(const k of OZN19){OZ[k].fp=OZD[k].fp;const D=OZD[k],L=Object.assign({fp:OZ[k].fp,n:OZ[k].n,t:OZ[k].t+' '+OZ[k].e},D);L.id='oz_'+k;LORE_BY[L.id]=L;PROPDEF['lo_'+L.id]={block:1,tall:0};SHP['lo_'+L.id]=L.sh;if(!OZK.includes(k))OZK.push(k)}
 OZ_L.push(['settler2','Majster Zdzich','warsz',['Imadło jest po dziadku. Ja też jestem po dziadku.','Mierzę dwa razy, tnę raz, klnę trzy.','Śruba ma się bać klucza. Nie odwrotnie.']]);
 
 /* ---------- B. ulepszenia ---------- */

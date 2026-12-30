@@ -1,9 +1,9 @@
 /* ===== 99zx: twoja skrzynia w Zajezdni (od v119) =====
-   Skrzynia (rzecz na mapie typu 'skrT') stoi na dziedzińcu, przy ścianie domu Bronki. Każdy gracz ma w niej swoje rzeczy, także online.
+   Skrzynia (rzecz na mapie typu 'skrT') stoi w hali tramwajowej, zaraz za wejściem od placu. Każdy gracz ma w niej swoje rzeczy, także online.
    Zawartość: player.skr (lista jak player.inv), w zapisie D.P.skr. Nie wchodzi do Q ani do containers, więc nikt inny jej nie widzi i nie zabierze.
    Śmierć, rabunek i nowy dzień jej nie ruszają. Rozmiar: SKR19.cols × SKR19.rows. Przedmiot przenosi się cały (ten sam obiekt), żeby niczego nie zgubić.
    Nie przyjmuje rzeczy z zadań i notatek: one i tak nie zajmują miejsca w plecaku. */
-const SKR19={cols:10,rows:20,xy:[[11,33],[11,32],[11,34],[12,34],[10,36],[13,38]],at:null,zm:0,sel:null};
+const SKR19={cols:10,rows:20,xy:[[17,27],[17,28],[14,28],[13,28],[20,30],[20,31]],at:null,zm:0,sel:null};
 Object.assign(PROPDEF,{skrT:{block:1,u3:1}});
 const skr19=()=>player?(player.skr||(player.skr=[])):[];
 /* miejsce na mapie: pierwsze wolne z listy; wieżyczka ze starego zapisu przesuwa skrzynię, a nie odwrotnie */

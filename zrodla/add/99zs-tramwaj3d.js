@@ -4,15 +4,15 @@
    Tory leżą na mapie świata (nie planu). tory18() sprząta spod nich drzewa i wraki, a teren dostaje łagodny profil (profil18).
    Wagon: 1 jednostka = 1,43 m (człowiek 1,22), więc wagon ma 9,4 × 1,74 × 2,2. Układ wagonu: x = przód, z = bok, y = 0 na szynie.
    TW18.L = wszystkie wagony, do których da się wejść: jeżdżący (TRW) i wraki (ściany 'bus'). Kolizje: wagBlok18(), podłoga: stopy18(). */
-const TOR18={P:[['x',32,35],['y',57,48],['x',33,78],['x',71,77],['x',93,36],['x',96,46],['y',76,119],['x',67,133],['x',-14,41],['y',-1,137]],
-  E:[[0,1,[38,35,51,35,57,41,57,42]],[1,4,[57,42,57,28,63,22,76,22,79,25,79,33,82,36,87,36]],[4,5,[99,36,102,36,106,40,106,43,103,46,102,46]],[1,3,[57,54,57,58,61,62,61,74,64,77,65,77]],[0,2,[38,35,40,35,43,38,43,75,40,78,39,78]],[2,3,[39,78,44,78,48,74,51,74,54,77,65,77]],[3,6,[77,77,79,77,84,82,84,109,89,114,89,122,82,129,79,129,76,126,76,125]],[6,7,[76,125,76,130,73,133]],[0,8,[38,35,40,35,43,32,43,29,38,24,3,24,-4,31,-4,38,-7,41,-8,41]],[7,9,[61,133,33,133,27,127,2,127,-1,130,-1,131]]],
-  stare:[[36,77,126,77]],L:null,pola:null};
+const TOR18={P:[['x',28,35],['y',57,48],['x',33,78],['x',71,77],['x',93,36],['x',96,46],['y',76,119],['x',67,133],['x',-14,41],['y',-1,137]],
+  E:[[0,1,[34,35,38,35,51,35,57,41,57,42]],[1,4,[57,42,57,28,63,22,76,22,79,25,79,33,82,36,87,36]],[4,5,[99,36,102,36,106,40,106,43,103,46,102,46]],[1,3,[57,54,57,58,61,62,61,74,64,77,65,77]],[0,2,[34,35,38,35,40,35,43,38,43,75,40,78,39,78]],[2,3,[39,78,44,78,48,74,51,74,54,77,65,77]],[3,6,[77,77,79,77,84,82,84,109,89,114,89,122,82,129,79,129,76,126,76,125]],[6,7,[76,125,76,130,73,133]],[0,8,[22,35,16,35,8,35,0,35,-3,36,-4,38,-6,41,-8,41]],[7,9,[61,133,33,133,27,127,2,127,-1,130,-1,131]]],
+  stare:[[36,77,126,77]],hal:[[7,24,17,24,20,24,22,26,22,32,25,35,26,35]],L:null,pola:null};
 const WAG={L:9.4,W:1.74,pod:.42,okno:1.04,gora:1.74,dach:2.02,drz:[-2.85,2.15],dw:.5,kab:3.15};
 function gladz18(P,n){for(let k=0;k<(n||3);k++){const o=[P[0]];for(let i=0;i+1<P.length;i++){const[a,b]=[P[i],P[i+1]];if(i)o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25]);if(i+2<P.length)o.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}o.push(P[P.length-1]);P=o}return P}
 const pary18=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
 // próbki co d wzdłuż łamanej: [x, y, kąt, droga]
 function probki18(P,d){const o=[];let s=0,nx=0;for(let i=0;i+1<P.length;i++){const[a,b]=[P[i],P[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;const an=Math.atan2(b[1]-a[1],b[0]-a[0]);while(nx<=s+l+1e-6){const t=(nx-s)/l;o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,an,nx]);nx+=d}s+=l}return o}
-function linie18(){if(TOR18.L)return TOR18.L;const L=[];TOR18.P.forEach(([o,x,y])=>L.push({P:o==='x'?[[x-6,y],[x+6,y]]:[[x,y-6],[x,y+6]],st:1}));for(const[a,b,q]of TOR18.E)L.push({P:gladz18(pary18(q)),a,b});for(const q of TOR18.stare)L.push({P:pary18(q),stare:1});return TOR18.L=L}
+function linie18(){if(TOR18.L)return TOR18.L;const L=[];TOR18.P.forEach(([o,x,y])=>L.push({P:o==='x'?[[x-6,y],[x+6,y]]:[[x,y-6],[x,y+6]],st:1}));for(const[a,b,q]of TOR18.E)L.push({P:gladz18(pary18(q)),a,b});for(const q of TOR18.stare)L.push({P:pary18(q),stare:1});for(const q of TOR18.hal)L.push({P:gladz18(pary18(q)),hal:1});return TOR18.L=L}
 /* miejsca pod torami: po zbudowaniu mapy */
 function tory18(){const S=new Map();for(const l of linie18())for(const[x,y]of probki18(l.P,.4))for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const X=Math.round(x)+a,Y=Math.round(y)+b,d=Math.hypot(X-x,Y-y);if(d<1.75&&inb(X,Y)){const i=idx(X,Y);if(!S.has(i)||S.get(i)>d)S.set(i,d)}}
   const lu=new Set(['tree','rock','reeds','tires','barrel','grzyb','car','sandbags']);
@@ -31,7 +31,7 @@ function naTor18(x,y){let S=TOR18.s;if(!S){S=TOR18.s=new Set();for(const l of li
    Przy peronach tor jest równiejszy i cały, żeby wagon miał na czym stać. */
 const TWARDE18=new Set(['road_l','asphalt','concrete','floor','floor_m','tiles','planks']);
 function stan18(l){if(l.z)return l.z;const S=probki18(l.P,.5),n=S.length,nr=linie18().indexOf(l),R=mulberry32(18000+nr*97),gl=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
-  const Z=S.map(([x,y,a,s],i)=>{const e=Math.min(i,n-1-i)/2,k=l.st?0:l.stare?1:gl(1,8,e),N=fnoise(x/7,y/7,1901),w=l.stare?.75+.25*N:.4+k*(.05+.55*gl(.2,.62,N)),z=k*gl(.42,.78,fnoise(x/3.6,y/3.6,1902))*(.55+.45*w),X=Math.round(x),Y=Math.round(y),t=inb(X,Y)&&TWARDE18.has(ground[idx(X,Y)]),ko=l.st?.3:Math.min(1,e/1.5);
+  const Z=S.map(([x,y,a,s],i)=>{const e=Math.min(i,n-1-i)/2,k=l.st?0:l.stare?1:gl(1,8,e),N=fnoise(x/7,y/7,1901),wB=bazW(Math.round(x),Math.round(y))?.35:1,w=(l.stare?.75+.25*N:.4+k*(.05+.55*gl(.2,.62,N)))*wB,z=wB*k*gl(.42,.78,fnoise(x/3.6,y/3.6,1902))*(.55+.45*w),X=Math.round(x),Y=Math.round(y),t=inb(X,Y)&&TWARDE18.has(ground[idx(X,Y)]),ko=l.st?.3:Math.min(1,e/1.5);
     const sz=[0,1].map(q=>({o:(fnoise(s/2.6+nr*31,q*9,1903)-.5)*.2*w*ko,h:.07-z*.105+(fnoise(s/1.7+nr*13,q*7+3,1904)-.5)*.045*w*ko,b:0}));
     let p=null;const c=R(),ma=.05+.2*w*w+(l.stare?.12:0),zl=.12+.34*w,po=.06+.2*w,kr=()=>(R()-.5)*(.1+.34*w),pn=()=>(R()-.5)*(.03+.13*w),g=()=>R()*4|0,h=()=>.026-z*.046-R()*.016;
     if(!t&&c>=ma){if(c<ma+zl){const u=(R()-.5)*.36,G=g();p=[{o:-.6+(.6+u)/2-.02,d:.57+u,k:kr(),n:pn()-.05,h:h(),g:G},{o:.6-(.6-u)/2+.02,d:.57-u,k:kr(),n:pn()+.05,h:h(),g:(G+2)%4}]}
@@ -158,10 +158,10 @@ function drzwi18(G,k){for(const d of G.userData.drzwi||[]){d.g.position.x=d.x+d.
 
 /* ---------- lista wagonów, kolizje, podłoga ---------- */
 const TW18={k:'',W:[]};
-const TRW={k:0,x:32,y:35,a:0,h:0,p:0,v:0,dz:1,j:null,obj:null,sig:''};
+const TRW={k:0,x:28,y:35,a:0,h:0,p:0,v:0,dz:1,j:null,obj:null,sig:''};
 function wraki18(){const s=WORLD_GEN+'|'+(walls===TW18.w);if(TW18.w===walls&&TW18.k===WORLD_GEN)return TW18.W;TW18.w=walls;TW18.k=WORLD_GEN;const L=TW18.W=[],seen=new Set();if(!f3Big())return L;const bs=(x,y)=>inb(x,y)&&walls[idx(x,y)]&&walls[idx(x,y)].t==='bus';
   for(let i=0;i<N;i++){const w=walls[i];if(!w||w.t!=='bus'||seen.has(i))continue;const x=xOf(i),y=yOf(i);let x1=x,y1=y;while(bs(x1+1,y))x1++;if(x1===x)while(bs(x,y1+1))y1++;for(let b=y;b<=y1;b++)for(let a=x;a<=x1;a++)seen.add(idx(a,b));const n=Math.max(x1-x,y1-y)+1,LL=n+.35;
-    L.push({x:(x+x1)/2,y:(y+y1)/2,a:y1>y?-Math.PI/2:(x*7+y)%2?Math.PI:0,L:LL,wrak:1,drz:LL>6.5?[-1.6,1.6]:[.35],seed:x*97+y,h:hTile(x,y)})}
+    L.push({x:(x+x1)/2,y:(y+y1)/2,a:y1>y?-Math.PI/2:(x*7+y)%2?Math.PI:0,L:LL,wrak:1,mur:w.mur?1:0,drz:LL>6.5?[-1.6,1.6]:[.35],seed:x*97+y,h:hTile(x,y)})}
   return L}
 const lok18=(t,x,y)=>{const c=Math.cos(t.a),s=Math.sin(t.a),dx=x-t.x,dy=y-t.y;return[dx*c+dy*s,-dx*s+dy*c]},swi18=(t,lx,lz)=>{const c=Math.cos(t.a),s=Math.sin(t.a);return[t.x+lx*c-lz*s,t.y+lx*s+lz*c]};
 function wagony18(){if(!f3Big())return[];const L=wraki18();return TRW.stoi===false?L:L.concat(TRW)}
@@ -169,6 +169,7 @@ Object.assign(TRW,{L:WAG.L,drz:WAG.drz});
 function wag18(x,y,m){for(const t of wagony18()){const dx=x-t.x,dy=y-t.y;if(dx*dx+dy*dy>40)continue;const[lx,lz]=lok18(t,x,y);if(Math.abs(lx)<t.L/2+(m||0)&&Math.abs(lz)<WAG.W/2+(m||0))return{t,lx,lz}}return null}
 function wagBlok18(x,y){const q=wag18(x,y,.34);if(!q)return;const{t,lx,lz}=q,r=.15,hw=WAG.W/2,az=Math.abs(lz),otw=t.wrak||t.dz>.6;
   const drz=t.drz.some(d=>Math.abs(lx-d)<=WAG.dw-r);
+  if(t.mur&&swi18(t,lx,lz)[1]>t.y+.1&&az>hw-.1-r)return az<hw+r+.03?true:undefined;   // wagony w murze Zajezdni: drzwi od strony pola są zaspawane
   if(az>hw-.1-r){if(drz&&otw)return az<hw+.3?false:undefined;return az<hw+r+.03&&Math.abs(lx)<t.L/2+r?true:undefined}
   const xk=t.wrak?t.L/2-.45:t.L/2-1.35;if(lx<-t.L/2+.5||lx>xk)return Math.abs(lx)<t.L/2+r?true:undefined;
   if(!t.wrak&&Math.abs(lx-WAG.kab)<.14&&lz>-.32)return true;if(!t.wrak&&lx>WAG.kab&&Math.abs(lx-WAG.kab-.42)<.3&&lz>-.16&&lz<.36)return true;

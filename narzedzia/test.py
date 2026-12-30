@@ -15,8 +15,8 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, dir
 U = f'http://127.0.0.1:{srv.server_port}/'; err = []
 MAPA = r'''(()=>{const o=[],at=d=>{const a=actors.find(a=>a.dlg===d);return a||{x:NaN,y:NaN}},zy=at('zyga'),wo=at('stWojt');
   // dawna mapa jest tylko rozsunięta: każdy mur z planu (poza skałami, te mają naturalne kształty) stoi dokładnie tam, gdzie wskazuje mp()
-  let h=5381;for(let y=0;y<128;y++)for(let x=0;x<94;x++){if(y>14&&y<33&&x<5)continue;const z=mp(x,y),w=walls[idx(z.x,z.y)];h=(h*33^(w&&!skala(w)?w.h+w.t.length:0))>>>0}if(h!==1133890878)o.push('zmienił się układ miejsc z planu '+h);
-  for(let y=0;y<156;y++)for(let x=-108;x<100;x++){const z=mp(x,y),s=stare(z.x,z.y);if(s.x!==x||s.y!==y||s.n){o.push('mp i stare nie pasują do siebie: '+x+','+y);y=999;break}}
+  let h=5381;for(let y=0;y<128;y++)for(let x=0;x<94;x++){if(x<27&&y>13&&y<36)continue;const z=mp(x,y),w=walls[idx(z.x,z.y)];h=(h*33^(w&&!skala(w)?w.h+w.t.length:0))>>>0}if(h!==1588849359)o.push('zmienił się układ miejsc z planu '+h);
+  for(let y=0;y<156;y++)for(let x=-108;x<100;x++){const z=mp(x,y),s=stare(z.x,z.y);if(bazW(z.x,z.y))continue;if(s.x!==x||s.y!==y||s.n){o.push('mp i stare nie pasują do siebie: '+x+','+y);y=999;break}}
   // wszędzie da się dojść pieszo
   const droga=(n,a,b,c,d)=>{if(!findPath(a,b,c,d,{adj:true,max:99999}))o.push('nie ma dojścia: '+n)};
   droga('skłot',2,38,zy.x,zy.y);droga('Psia Dziura',2,38,-90,18);droga('stawy',2,76,wo.x,wo.y);droga('las',2,126,54,176);droga('leśniczówka',-9,134,-96,141);droga('Promień',106,37,123,33);
@@ -25,9 +25,9 @@ MAPA = r'''(()=>{const o=[],at=d=>{const a=actors.find(a=>a.dlg===d);return a||{
   if(!passable(123,33)||!props[idx(123,32)]||!props[idx(123,32)].wrota)o.push('brak wrót Promienia');
   for(const k of['tr8','tr9'])if(!LORE_BY[k].at)o.push('brak przystanku '+k);
   // stare zapisy (siatka 100×128 i 208×156) po wczytaniu mają wszystko na swoich miejscach
-  const D=serialize(),k0=Object.keys(D.C).find(k=>{const s=stare(xOf(+k),yOf(+k));return xOf(+k)>=0&&s.y<128&&!s.n}),s0=stare(xOf(+k0),yOf(+k0)),p30=mp(30,25),e30=mp(30,26),S=JSON.parse(JSON.stringify(D));delete S.map;delete S.cz;S.C={[s0.y*100+s0.x]:{items:[{id:'konserwa',qty:9}]}};S.D=[];S.E='0'.repeat(2630)+'1'+'0'.repeat(10169);S.P.x=30;S.P.y=25;S.Q.skl={v:1,boss:1,gang:1,zyga:2};S.A=S.A.slice(0,60);
+  const D=serialize(),k0=Object.keys(D.C).find(k=>{const s=stare(xOf(+k),yOf(+k));return xOf(+k)>=0&&s.y<128&&!s.n}),s0=stare(xOf(+k0),yOf(+k0)),p30=mp(30,25),e30=mp(30,26),S=JSON.parse(JSON.stringify(D));delete S.map;delete S.cz;S.C={[s0.y*100+s0.x]:{items:[{id:'konserwa',qty:9}]}};S.D=[];S.E='0'.repeat(2630)+'1'+'0'.repeat(10169);S.P.x=30;S.P.y=25;S.Q.skl={v:1,boss:1,gang:1,zyga:2};S.A=S.A.slice(0,60).map(a=>{delete a.k;return a});
   const S2=JSON.parse(JSON.stringify(S));S2.map=2;S2.C={[s0.y*208+s0.x+108]:{items:[{id:'konserwa',qty:7}]}};S2.E='0'.repeat(26*208+138)+'1'+'0'.repeat(208*156-26*208-139);S2.P.x=-50;S2.P.y=100;S2.Q.roz={dom1:[1,5,31]};
-  applySave(S2);if(player.x!==-50||player.y!==130)o.push('zapis 115: pozycja '+player.x+','+player.y);if((containers[k0].items[0]||{}).qty!==7)o.push('zapis 115: skrzynie');if(!explored[idx(e30.x,e30.y)])o.push('zapis 115: odkryty teren');if(Q.roz.dom1[2]!==43)o.push('zapis 115: osada');
+  applySave(S2);if(player.x!==-50||player.y!==130)o.push('zapis 115: pozycja '+player.x+','+player.y);if((containers[k0].items[0]||{}).qty!==7)o.push('zapis 115: skrzynie');if(!explored[idx(e30.x,e30.y)])o.push('zapis 115: odkryty teren');if(Q.roz.dom1[2]!==DZ121.dom1.at[1]||!walls[idx(DZ121.dom1.r[0],DZ121.dom1.r[1])])o.push('zapis 115: osada');
   applySave(S);if(player.x!==p30.x||player.y!==p30.y)o.push('zapis: pozycja');if((containers[k0].items[0]||{}).qty!==9)o.push('zapis: skrzynie');if(!explored[idx(e30.x,e30.y)])o.push('zapis: odkryty teren');if(actors.some(a=>a.group==='nafta'&&a.alive))o.push('zapis: Nafciarz wrócił');
   // czas gry jedzie w zapisie; stary zapis zaczyna od zera
   if(CZ.s!==0||!CZ.od)o.push('czas gry: stary zapis');CZ.s=3725;const Z=serialize();CZ.s=0;applySave(Z);if(CZ.s!==3725||czas15(CZ.s)!=='1 h 02 min')o.push('czas gry: zapis');
@@ -193,7 +193,7 @@ WERS117 = r'''(()=>{const o=[];closeModal();state.mode='explore';
     player.inv=I;[player.weapon,player.armor,player.gear,player.sruby,player.plv,player.x,player.y]=W;corpses=C;ST18.n.clear();state.mode=md;closeModal();updateHUD()}
   // prawo pięciu: z białą opaską ludzie nie atakują i nie da się ich bić, zwierzęta tak; po pięciu opaska spada
   {const op=Q.op,px=[player.x,player.y,player.px,player.py],xp=[player.xp,player.level,player.points,player.maxHp,player.hp,player.kills,player.perkPts],qn=JSON.stringify(Q),D=[],nowy=(t,g)=>{const s=freeNear(player.x+2,player.y,3),e=enemy(t,s.x,s.y,g,{dyn:true,wander:false});D.push(e);return e},koniec=()=>{if(state.mode==='combat')endCombat();state.mode='explore'};
-    const inni=actors.filter(a=>a.kind==='enemy'&&a.alive&&!a.gone&&a.faction==='hostile');for(const a of inni)a.gone=true;const s0=freeNear(30,37,3);player.x=player.px=s0.x;player.y=player.py=s0.y;computeFOV();OP19.do=0;Q.op=0;const dr0=detectRange;detectRange=()=>9; // po wczytaniu zapisu gra przez chwilę nikogo nie wykrywa
+    const inni=actors.filter(a=>a.kind==='enemy'&&a.alive&&!a.gone&&a.faction==='hostile');for(const a of inni)a.gone=true;const s0=freeNear(41,37,3);player.x=player.px=s0.x;player.y=player.py=s0.y;computeFOV();OP19.do=0;Q.op=0;const dr0=detectRange;detectRange=()=>9; // po wczytaniu zapisu gra przez chwilę nikogo nie wykrywa
     const cz=nowy('szabrownik','t19a');checkDetection();if(state.mode==='combat'||cz.aware)o.push('opaska: człowiek atakuje świeżaka');dealDamage(cz,3,player,{});if(cz.hp!==cz.maxHp)o.push('opaska: gracz bije człowieka');alertGroup('t19a',cz);startCombat({sneakT:null});if(state.mode==='combat')o.push('opaska: walka bez wroga');koniec();
     const zw=nowy('pies','t19b');checkDetection();if(state.mode!=='combat'||!zw.aware)o.push('opaska: zwierzę nie atakuje');dealDamage(zw,1,player,{});if(zw.hp>=zw.maxHp)o.push('opaska: nie można bić zwierząt');
     for(let i=0;i<5;i++){const e=i?nowy('ryjowa','t19c'+i):zw;kill(e,player);if(i===3&&Q.op!==4)o.push('opaska: zły licznik '+Q.op)}if(Q.op!==5)o.push('opaska: nie spadła po pięciu '+Q.op);cz.aware=false;koniec();OP19.do=0;checkDetection();if(state.mode!=='combat'||!cz.aware)o.push('opaska: po pięciu człowiek dalej nie walczy');koniec();
@@ -202,10 +202,25 @@ WERS117 = r'''(()=>{const o=[];closeModal();state.mode='explore';
   // teren 3D: kanion naprawdę w dole, bez uskoków na chodzonych polach, tory drożne, łagodne i połączone
   {T18.k=null;const T=ter18();let dno=9,gora=-9,us='',um=0;for(let y=1;y<GY1-1;y++)for(let x=GX0+1;x<GX1-1;x++){const i=idx(x,y);if(isCliff(x,y)||walls[i])continue;dno=Math.min(dno,T[i]);gora=Math.max(gora,T[i]);for(const j of[idx(x+1,y),idx(x,y+1)]){if(walls[j])continue;const d=Math.abs(T[j]-T[i]);if(d>um&&Math.hypot(x-LYS.x,y-LYS.y)>LYS.R+3){um=d;us=x+','+y}}}
     if(dno>-10)o.push('kanion za płytki: '+dno);if(gora<4)o.push('za niskie wzgórza: '+gora);if(!(um<1.35))o.push('uskok terenu '+um.toFixed(2)+' przy '+us);
-    for(const l of linie18()){if(l.stare)continue;const S=probki18(l.P,.5);let po=null;for(const q of S){const x=Math.round(q[0]),y=Math.round(q[1]),i=idx(x,y);if(walls[i]||(props[i]&&solid(x,y)))o.push('tor zablokowany '+x+','+y);const h=hWalk(q[0],q[1]);if(po!=null&&Math.abs(h-po)>.22)o.push('tor za stromy '+x+','+y+' '+(h-po).toFixed(2));po=h}}
+    for(const l of linie18()){if(l.stare||l.hal)continue;const S=probki18(l.P,.5);let po=null;for(const q of S){const x=Math.round(q[0]),y=Math.round(q[1]),i=idx(x,y);if(walls[i]||(props[i]&&solid(x,y)))o.push('tor zablokowany '+x+','+y);const h=hWalk(q[0],q[1]);if(po!=null&&Math.abs(h-po)>.22)o.push('tor za stromy '+x+','+y+' '+(h-po).toFixed(2));po=h}}
     for(let a=0;a<TRS.length;a++)for(let b=0;b<TRS.length;b++){if(a===b)continue;const L=trasa18(a,b),p=TOR18.P[b];if(!L){o.push('brak torów '+a+'-'+b);continue}const l=L[L.length-1],k=pkt18(l,l.d+5);if(Math.hypot(k[0]-p[1],k[1]-p[2])>.3)o.push('tramwaj staje obok przystanku '+a+'-'+b)}
     for(let k=0;k<TRS.length;k++){const L=LORE_BY[TRS[k].id],A=L.at||L,p=TOR18.P[k];if(cheb({x:A.x,y:A.y},{x:p[1],y:p[2]})>9)o.push('przystanek daleko od torów '+TRS[k].id)}}
   return o})()'''
+NOWE121 = r'''(()=>{const o=[],nie=(a,b)=>{const p=findPath(a[0],a[1],b[0],b[1],{adj:true,max:30000,occ:()=>false});return!p};closeModal();state.mode='explore';Q.op=5;
+  // nowa Zajezdnia: do wszystkiego da się dojść, także gdy stoją wszystkie budynki; bramy są otwarte
+  const cel={bronka:[27,24],schowek:[SKR19.at.x,SKR19.at.y],szafka:[SZF20.at.x,SZF20.at.y],warsztat:[16,28],piec:[6,28],woda:[PURI.x,PURI.y],praca:[29,27],quiz:[20,33],mietek:[30,40],dzwon:[32,33],zachod:[1,36],wschod:[40,36],hydrant:[37,44],kolektor:[33,48]},m0=Q.main,r0=Q.roz;
+  for(const e of[0,1,2]){Q.main=e?Math.max(2,m0):0;Q.roz={};if(e===2)for(const k in DZ121)Q.roz[k]=[1,...DZ121[k].at];ET121.k='';ET121.w=null;etapUstaw121();if(e===2)ozSync();
+    for(const k in cel)if(nie([25,33],cel[k]))o.push('Zajezdnia, etap '+e+': nie ma dojścia do '+k);if(e===2)for(const k in DZ121){if(nie([25,33],DZ121[k].at))o.push('nie ma dojścia do budynku '+k);const p=props[idx(...DZ121[k].at)];if(!p||p.lore!=='oz_'+k)o.push('budynek nie stoi: '+k)}
+    for(const q of SPAWNS)if(nie([q.x,q.y],[PURI.x,PURI.y]))o.push('fala nie dojdzie do oczyszczacza, etap '+e);for(let x=2;x<=36;x++)if(solid(x,35))o.push('tor przez bazę zablokowany '+x)}
+  // Kaśka przychodzi po awansie
+  {const k=actors.find(a=>a.dlg==='mech'),l=player.level,a1=Q.a1;Q.main=0;Q.a1=null;player.level=1;k.gone=false;przyjdz121(true);if(!k.gone)o.push('Kaśka jest od początku');player.level=2;przyjdz121(true);if(k.gone)o.push('Kaśka nie przyszła po awansie');player.level=l;Q.a1=a1}
+  Q.main=m0;Q.roz=r0;ET121.k='';etapUstaw121();
+  // zapis: każdy wraca na swoje miejsce, towarzysz zostaje towarzyszem, Fikoł jest w taborze, także po wyjściu z podziemi i w popsutym zapisie sprzed 121
+  {for(const f of followers()){f.follower=false}const kr=actors.find(a=>a.type==='kruk');kr.gone=false;kr.alive=true;kr.hp=kr.maxHp;recruit(kr);Q.kruk=1;const gdzie=()=>new Map(actors.filter(a=>a.sid).map(a=>[a.sid,a.name+'|'+a.x+','+a.y+'|'+(a.follower?1:0)]));
+    actors=actors.filter(a=>a!==kr).concat(kr);const A=gdzie(),D=JSON.parse(JSON.stringify(serialize()));for(let i=0;i<3;i++)applySave(JSON.parse(JSON.stringify(serialize())));const B=gdzie();let z=0;for(const[k,v]of A)if(B.get(k)!==v)z++;if(z>4)o.push('zapis: '+z+' postaci w innych miejscach');if(followers().map(a=>a.type).join()!=='kruk')o.push('zapis: towarzysz '+followers().map(a=>a.name).join());
+    const f=actors.find(a=>a.fik&&!a.gone);if(f&&!f.follower&&f.x>-2)o.push('Fikoł poza taborem '+f.x+','+f.y);
+    delete D.map;const S=Object.assign({},D,{map:4,A:D.A.map(a=>{a=Object.assign({},a);delete a.k;return a})});S.A.splice(173,1);applySave(S);const C=gdzie();z=0;for(const[k,v]of A)if(C.get(k)!==v)z++;if(z>12)o.push('popsuty zapis: '+z+' postaci w innych miejscach');if(followers().map(a=>a.type).join()!=='kruk')o.push('popsuty zapis: towarzysz '+followers().map(a=>a.name).join());for(const f of followers())dismiss(f)}
+  closeModal();return o})()'''
 def mapa(b):
     tst = os.path.join(D, 'gra', '_test.html'); html = open(os.path.join(D, 'gra', 'index.html'), encoding='utf8').read()
     open(tst, 'w', encoding='utf8').write(html.replace('function boot(data){', 'window.__E=s=>eval(s);function boot(data){', 1))
@@ -214,7 +229,7 @@ def mapa(b):
         g.route('**/three.min.js', lambda r: r.fulfill(path=T, content_type='text/javascript', headers={'Access-Control-Allow-Origin': '*'}))
         g.route('**/wersja.json*', lambda r: r.abort()); g.route('**://abacus.jasoncameron.dev/**', licznik); g.set_default_timeout(120000); g.goto(U + 'gra/_test.html', wait_until='domcontentloaded', timeout=120000); g.wait_for_function('typeof window.__E==="function"'); g.wait_for_timeout(4000)
         g.click('#tNowa'); g.fill('#nameIn', 'Test'); g.click('#tStart'); g.wait_for_function('document.querySelector("#title").hidden'); g.wait_for_timeout(2500)
-        err.extend('mapa: ' + q for q in g.evaluate('s=>__E(s)', MAPA)); err.extend('akt I: ' + q for q in g.evaluate('s=>__E(s)', AKT1)); err.extend(g.evaluate('s=>__E(s)', PLECAK)); err.extend(g.evaluate('s=>__E(s)', SKRZYNIA)); err.extend('119: ' + q for q in g.evaluate('s=>__E(s)', NOWE119)); err.extend('120: ' + q for q in g.evaluate('s=>__E(s)', NOWE120)); err.extend('117: ' + q for q in g.evaluate('s=>__E(s)', WERS117)); c.close()
+        err.extend('mapa: ' + q for q in g.evaluate('s=>__E(s)', MAPA)); err.extend('akt I: ' + q for q in g.evaluate('s=>__E(s)', AKT1)); err.extend(g.evaluate('s=>__E(s)', PLECAK)); err.extend(g.evaluate('s=>__E(s)', SKRZYNIA)); err.extend('119: ' + q for q in g.evaluate('s=>__E(s)', NOWE119)); err.extend('120: ' + q for q in g.evaluate('s=>__E(s)', NOWE120)); err.extend('121: ' + q for q in g.evaluate('s=>__E(s)', NOWE121)); err.extend('117: ' + q for q in g.evaluate('s=>__E(s)', WERS117)); c.close()
     finally: os.remove(tst)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])

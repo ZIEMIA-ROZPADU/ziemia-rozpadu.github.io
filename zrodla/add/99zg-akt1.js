@@ -160,7 +160,7 @@ Object.assign(DLG,{
 
 /* ================= KASKA, BRONKA ================= */
 {const E=DLG.elder.nodes,M=DLG.mech.nodes;
- E.go.t='Masz tu mój P-64 i apteczkę. Ale nie leć od razu na wschód. Najpierw zajrzyj do Kaśki, do warsztatu na południu osady. Obejrzała stary wkład i ma minę, jakby zobaczyła ducha. Mówi, że sam filtr to dopiero połowa kłopotu.';
+ E.go.t='Masz tu mój P-64 i apteczkę. Ale nie leć od razu na wschód. Najpierw zajrzyj do Kaśki, do warsztatu w hali tramwajowej. Obejrzała stary wkład i ma minę, jakby zobaczyła ducha. Mówi, że sam filtr to dopiero połowa kłopotu.';
  const w=E.wait.t;E.wait.t=()=>!a1On()?w:Q.a1.s<=1?'Byłeś już u Kaśki? Ona wie, co się stało z wkładem. Bez niej ta stacja cię nie wpuści.':Q.a1.s===2?`Kaśka mówiła o tych trzech maszynach. Słyszałam je jako młoda dziewczyna: podawały poziom wody przez radio. Ile już się odezwało? ${a1Gotowe()} z trzech?`:'Masz zgodę maszyn. Teraz tylko wkład. Nieś go ostrożnie, dziecko, on nie lubi, jak się nim rzuca.';
  const s=DLG.mech.start;DLG.mech.start=()=>a1On()&&Q.a1.s<=1?'a1':s();
  M.a1={t:'(Na stole leży coś, co wygląda jak spalony plaster miodu.) Patrz. To jest nasz wkład. Miał wytrzymać jeszcze dwa lata. On się nie zużył. Ktoś go rozpuścił.',o:[{t:'Rozpuścił? Czym?',go:'a1b'},{t:'Bronka mówiła o zapasowym w Stacji.',go:'a1c'}]};

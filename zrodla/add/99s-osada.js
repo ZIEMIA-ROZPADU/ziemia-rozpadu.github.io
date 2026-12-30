@@ -55,8 +55,9 @@ for(const k of OZK)LORE_BY['oz_'+k].b3=OZD[k].b3;
 LORE_BY.oztab.b3=()=>{const g=new THREE.Group();for(const x of[-.4,.4])m3b(g,.07,1.6,.07,'#8a6238',x,.8,0);m3b(g,.92,.75,.05,'#c8a468',0,1.2,0);m3b(g,.46,.4,.06,'#f0e8d0',-.15,1.25,0);m3b(g,.26,.24,.06,'#e8d8a8',.27,1.36,0);return g};
 
 /* ---------- stawianie na mapie ---------- */
-const OZ_FIX=geo([[19,24],[19,25],[18,24],[18,25],[17,24],[17,25],[8,21],[8,22]]);for(const k in OZ)geo(OZ[k].at);
-function ozSpot(k){const O=OZ[k];if(O.zam)return{x:O.at[0],y:O.at[1]};const F=[[0,0],...(O.fp||[])],res=new Set(OZ_FIX.map(q=>idx(q[0],q[1])));for(const a of actors)if(a!==player&&a.alive&&!a.gone&&!a.osad&&a.home&&!a.wander)res.add(idx(a.home.x,a.home.y));
+/* od v121 każda budowa ma stałą działkę: DZ121 w 99zz9i-zajezdnia-plan.js */
+const OZ_FIX=[];
+function ozSpot(k){const D=DZ121[k];if(D)return{x:D.at[0],y:D.at[1]};const O=OZ[k];const F=[[0,0],...(O.fp||[])],res=new Set(OZ_FIX.map(q=>idx(q[0],q[1])));for(const a of actors)if(a!==player&&a.alive&&!a.gone&&!a.osad&&a.home&&!a.wander)res.add(idx(a.home.x,a.home.y));
   const free=(x,y)=>{if(x<4||x>18||y<34||y>44)return false;const i=idx(x,y);if(walls[i]||props[i]||containers[i]||res.has(i)||cheb({x,y},PURI)<=1)return false;const a=actorAt(x,y);return!a||!(a.kind==='turret'||a.kind==='struct')};
   const ok=(x,y)=>{for(const[a,b]of F)if(!free(x+a,y+b))return false;const f=new Set(F.map(q=>q+'')),ring=[];for(const[a,b]of F)for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++){const s=(a+p)+','+(b+q);if(!f.has(s)&&!ring.includes(s)&&!solid(x+a+p,y+b+q))ring.push(s)}if(ring.length<3)return false;const seen=new Set([ring[0]]),st=[ring[0]];while(st.length){const[a,b]=st.pop().split(',').map(Number);for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]]){const s=(a+p)+','+(b+q);if(ring.includes(s)&&!seen.has(s)){seen.add(s);st.push(s)}}}return seen.size===ring.length};
   for(let r=0;r<=8;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)if(Math.max(Math.abs(a),Math.abs(b))===r&&ok(O.at[0]+a,O.at[1]+b))return{x:O.at[0]+a,y:O.at[1]+b};return null}
@@ -96,6 +97,6 @@ function ozUse(k){const L=LORE_BY['oz_'+k];switch(k){
   log(`${L.n}. ${L.t}`,'l-chat')}
 {const _it=interactTile;interactTile=function(t,walk){if(inb(t.x,t.y)&&g2Surf()){const p=props[idx(t.x,t.y)],id=p&&p.lore;if(id==='oztab'||id&&id.slice(0,3)==='oz_'){approachAnd({x:t.x,y:t.y},()=>{face(player,t);sfx('ui');id==='oztab'?ozOpen():ozUse(id.slice(3))});return}}return _it.apply(this,arguments)}}
 for(const k of['wait','thanks','act2','def','after']){const n=DLG.elder.nodes[k];if(n&&Array.isArray(n.o))n.o.splice(Math.max(0,n.o.length-1),0,{t:'Pokaż księgę rozbudowy.',cond:()=>Q.main>=2,act:()=>ozOpen()})}
-{let told=0;setInterval(()=>{try{if(Q&&Q.main>=2&&!told&&player&&state.mode==='explore'&&ozIn()&&!modalKind){told=1;tip3('osada','Woda płynie, więc ludzie wracają. Przy <b>tablicy rozbudowy</b> obok domu Bronki możesz stawiać domy, bar, wieżę i ogródek.')}}catch(e){}},1500)}
+{let told=0;setInterval(()=>{try{if(Q&&Q.main>=2&&!told&&player&&state.mode==='explore'&&ozIn()&&!modalKind){told=1;tip3('osada','Woda płynie, więc ludzie wracają. Przy <b>tablicy rozbudowy</b> przed dyspozytornią Bronki możesz stawiać domy, bar, wieżę i ogródek.')}}catch(e){}},1500)}
 QUEST_BONUS.push({k:'osada',min:10,name:'Zajezdnia rośnie',c:()=>!!Q.rozFin});
 {const _qp=QPLAN;QPLAN=function(){const L=_qp.apply(this,arguments);try{L.push({id:'osada',name:'Zajezdnia rośnie',prio:4.5,lvl:1,st:()=>Q.rozFin?'done':Q.main<2?'locked':ozN()?'active':'avail',step:()=>[`Rozbuduj Zajezdnię przy tablicy (${ozN()}/${OZK.length}, ${ozPop()} mieszkańców).`,LORE_BY.oztab.at],rumor:'Bronka narysowała plan nowej Zajezdni i szuka kogoś, kto umie trzymać młotek'})}catch(e){}return L}}

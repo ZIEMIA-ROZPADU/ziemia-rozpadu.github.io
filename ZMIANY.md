@@ -1,6 +1,23 @@
 # Zmiany w grze
 
-## 121 · Łopata od Grabarza i ładniejszy widok z góry
+## 121 · Nowa Zajezdnia
+
+- **Zajezdnia jest ponad trzy razy większa i zbudowana od nowa.** Na środku jest wolny plac z ogniskiem, a wszystko inne ma swoje miejsce: hala tramwajowa z warsztatem, dyspozytornia Bronki, wodopój, przystanek, targ i osiedle.
+- **Baza rośnie razem z fabułą.** Na początku mieszka tu tylko kilka osób. Kaśka Iskra przyjeżdża po pierwszym awansie, inni dołączają później.
+- **Każdy budynek ma swoją działkę** i jest prawdziwym domem z drzwiami i wnętrzem. Dopóki go nie zbudujesz, stoi tam namiot albo plac budowy.
+- **Nowe mury:** kontenery, betonowy płot, blachy, opony, wagony mieszkalne z kwiatami w oknach i dwie bramy z latarniami. W 3D stoją te same mury.
+- **Nowe nawierzchnie i drobiazgi w widoku z góry:** trylinka, bruk, deski, stalowa podłoga hali, pranie na sznurze, ławki z bali, drewno, rowery i szyldy.
+- **Tramwaj do skłotu** jedzie teraz prosto przez bazę i wyjeżdża zachodnią bramą.
+- Stare zapisy działają. Twoje budynki przenoszą się na nowe działki, a za wieżyczki, które stały w złym miejscu, dostajesz zwrot materiałów.
+
+**Naprawione zapisy**
+
+- **Po wczytaniu gry każdy jest tam, gdzie był.** Wcześniej część postaci zamieniała się miejscami, a towarzysz potrafił zmienić się w kogoś innego.
+- **Fikoł znowu siedzi w Taborze**, a nie pod bramą Zajezdni.
+- Popsute wcześniej zapisy gra naprawia sama przy wczytaniu.
+
+**Łopata i napisy**
+
 
 - **Lepsza łopata po 30 zakopanych ciałach.** Grabarz Dołek naostrzy ci saperkę i kopiesz cztery razy szybciej.
 - **Jeszcze lepsza po kolejnych 50.** Ciało zakopuje się samo, gdy tylko do niego podejdziesz. Jeśli miało przy sobie rzeczy, zostają na ziemi.
